@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MyGit — Desktop UI reference</title>
+<title>VersionSidekick — Desktop UI reference</title>
 <!-- Native WPF reference only. Use Grid, DockPanel, GridSplitter, TreeView,
      TabControl, ListView, ContextMenu, ResourceDictionary and MVVM commands.
      No WebView2, external dependencies, live Git or remote access. -->
@@ -38,7 +38,7 @@ html[data-theme=dark]{color-scheme:dark;--chrome:#252a30;--panel:#23292f;--edito
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 </defs></svg>
 <div class="app">
-<header class="titlebar"><div class="brand" id="brandIcon"></div><span class="window-label">MyGit</span><span class="muted">—</span><span id="windowRepo">operations-workbench</span><span class="grow"></span><span class="muted small">Local workspace</span><div class="window-chrome"><span>−</span><span>□</span><span>×</span></div></header>
+<header class="titlebar"><div class="brand" id="brandIcon"></div><span class="window-label">VersionSidekick</span><span class="muted">—</span><span id="windowRepo">operations-workbench</span><span class="grow"></span><span class="muted small">Local workspace</span><div class="window-chrome"><span>−</span><span>□</span><span>×</span></div></header>
 <nav class="menubar" id="menubar"></nav>
 <div class="toolbar">
  <button title="Open repository" onclick="show('Repositories')" id="openBtn"></button><button title="Clone repository (demo)" onclick="notify('Clone repository — design reference')">Clone</button><span class="divider"></span>
@@ -62,13 +62,13 @@ html[data-theme=dark]{color-scheme:dark;--chrome:#252a30;--panel:#23292f;--edito
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icon=n=>'<svg class="ico" aria-hidden="true"><use href="#i-'+n+'"></use></svg>';
-const repositories=["operations-workbench","my-git","talent-belter","vakrokti"];
+const repositories=["operations-workbench","version-sidekick","talent-belter","vakrokti"];
 let localBranches=["main","dev","qa","feature/AB-33499-qa-environment","fix/case-validation"];
 const remoteBranches=["origin/main","origin/dev","origin/qa","origin/feature/git-ui","origin/fix/case-validation"];
 const file=(path,state,old,newLines,at=1)=>({path,name:path.split('/').pop(),state,old,new:newLines,at});
 const incoming=[
  {id:"d2f8c4a",title:"Add validation for required fields",author:"Priya S.",time:"12 min ago",files:[
- file("src/Services/CaseService.cs","M",["namespace MyGit.Demo.Services;","","public sealed class CaseService","{","    private readonly ICaseRepository repository;","","    public CaseService(ICaseRepository repository)","    {","        this.repository = repository;","    }","","    public void Save(CaseModel model)","    {","        repository.Save(model);","    }","","    public CaseModel GetById(Guid id)","    {","        return repository.GetById(id);","    }","}"],["namespace MyGit.Demo.Services;","","public sealed class CaseService","{","    private readonly ICaseRepository repository;","","    public CaseService(ICaseRepository repository)","    {","        this.repository = repository;","    }","","    public void Save(CaseModel model)","    {","        if (!model.IsValid())","            throw new ValidationException();","","        repository.Save(model);","    }","","    public CaseModel GetById(Guid id)","    {","        return repository.GetById(id);","    }","}"],1),
+ file("src/Services/CaseService.cs","M",["namespace VersionSidekick.Demo.Services;","","public sealed class CaseService","{","    private readonly ICaseRepository repository;","","    public CaseService(ICaseRepository repository)","    {","        this.repository = repository;","    }","","    public void Save(CaseModel model)","    {","        repository.Save(model);","    }","","    public CaseModel GetById(Guid id)","    {","        return repository.GetById(id);","    }","}"],["namespace VersionSidekick.Demo.Services;","","public sealed class CaseService","{","    private readonly ICaseRepository repository;","","    public CaseService(ICaseRepository repository)","    {","        this.repository = repository;","    }","","    public void Save(CaseModel model)","    {","        if (!model.IsValid())","            throw new ValidationException();","","        repository.Save(model);","    }","","    public CaseModel GetById(Guid id)","    {","        return repository.GetById(id);","    }","}"],1),
  file("src/Validation/CaseValidator.cs","A",[],["public class CaseValidator","{","    public bool IsValid(CaseModel model)","        => !string.IsNullOrWhiteSpace(model.Title);","}"]),
  file("tests/Services/CaseServiceTests.cs","M",["    public void SaveCase()","    {","        service.Save(model);","    }"],["    public void SaveCase()","    {","        Assert.True(model.IsValid());","        service.Save(model);","    }"],18)]},
  {id:"8c12de0",title:"Improve case list performance",author:"Rahul K.",time:"1 hour ago",files:[file("src/Data/CaseRepository.cs","M",["    return db.Cases.ToList();"],["    return db.Cases.AsNoTracking()","        .Take(100).ToList();"],35)]},

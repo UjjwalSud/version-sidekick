@@ -1,4 +1,4 @@
-# CLAUDE.md — `my-git`
+# CLAUDE.md — VersionSidekick
 
 @Wiki/00-START.md
 

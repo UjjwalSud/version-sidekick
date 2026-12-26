@@ -2,7 +2,7 @@
 
 The Git command behind each version 1 operation. All are implemented in `src/Infrastructure/Infrastructure` and covered by automated tests on temporary repositories.
 
-MyGit needs Git 2.32 or newer.
+VersionSidekick needs Git 2.32 or newer.
 
 | Operation | Command |
 |---|---|
@@ -54,7 +54,7 @@ Branch search filters the loaded list, and opening Windows Explorer is a UI acti
 
 ## Authentication
 
-MyGit runs the user's own Git, so it uses their existing credential helper and SSH setup. It turns off terminal prompts, which would otherwise hang.
+VersionSidekick runs the user's own Git, so it uses their existing credential helper and SSH setup. It turns off terminal prompts, which would otherwise hang.
 
 | Scenario | Result |
 |---|---|

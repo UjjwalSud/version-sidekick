@@ -1,6 +1,6 @@
 # Branding
 
-- **Status:** Icon approved by the owner 2026-12-27 (Concept D, Fork). Not used in the app yet; that waits for Phase 3 to be completed and approved.
+- **Status:** Icon approved by the owner 2026-12-27 (Concept D, Fork). Not used in the app yet; that waits for the sign-off of `MG-0007`.
 - **Last Verified:** 2026-12-27
 - **Ticket:** `MG-0006`, see the [plan](../../Plans/Active/MG-0006--application-branding.plan.md)
 
@@ -56,17 +56,12 @@ Source: the [Git Trademark Policy](https://git-scm.com/about/trademark), read on
 
 ### Product name
 
-"MyGit" is a **working name only**; the owner is choosing the final name. The policy does not allow "Git" as a syllable of another product's name, or as part of a combined word, so MyGit appears to conflict with it. The notice below does not solve that.
+The name is **VersionSidekick** (`D-017`). It replaced MyGit, because the policy does not allow "Git" as a syllable of another product's name.
 
-Before any public release, do one of these:
-
-1. Choose a name without "Git" inside it. "[Product Name] for Git" is allowed, if the rest of the policy is followed.
-2. Get written permission from the Conservancy: `trademark@sfconservancy.org`.
-
-Also search for other products that already use the chosen name.
+The owner's first search found no software with this exact name. That is not a formal trademark clearance.
 
 ### Notice
 
-For the About window and README. Replace `[Application]` with the final name.
+For the About window and README.
 
-> [Application] is an independent project and is not affiliated with or endorsed by the Git Project. Git and the Git logo are either registered trademarks or trademarks of Software Freedom Conservancy, Inc., corporate home of the Git Project, in the United States and/or other countries.
+> VersionSidekick is an independent project and is not affiliated with or endorsed by the Git Project. Git and the Git logo are either registered trademarks or trademarks of Software Freedom Conservancy, Inc., corporate home of the Git Project, in the United States and/or other countries.

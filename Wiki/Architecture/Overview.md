@@ -29,7 +29,7 @@
 
 `ArchitectureTests` fails if a layer references something it should not.
 
-Folders and project files have short names. Each project file sets its `RootNamespace` and `AssemblyName` to `MyGit.<Project>`, such as `MyGit.App`. `Infrastructure` and `Host` match the API; there is no `Migrators`, because MyGit has no database.
+Folders and project files have short names. Each project file sets its `RootNamespace` and `AssemblyName` to `VersionSidekick.<Project>`, such as `VersionSidekick.App`. `Infrastructure` and `Host` match the API; there is no `Migrators`, because VersionSidekick has no database.
 
 ## Modules
 
@@ -44,7 +44,7 @@ Each module has its own folder, with the same name, in every project where it ha
 | `Sync` | `ISyncService` | Fetch, pull, push, publish, incoming and outgoing previews |
 | `Stashes` | `IStashService` | Save, list, apply, drop |
 | `Conflicts` | `IConflictService` | Resolve, continue and abort |
-| `Settings` | `ISettingsStore` | Theme, layout, editor and recent repositories, saved in `%LocalAppData%\MyGit\settings.json`. The dummy provider keeps them in memory |
+| `Settings` | `ISettingsStore` | Theme, layout, editor and recent repositories, saved in `%LocalAppData%\VersionSidekick\settings.json`. Settings from before the rename (`MyGit` folder) are copied once. The dummy provider keeps them in memory |
 
 - Code used by several modules in one project goes in its `Common` folder.
 - Enums are in `Domain/Enums/<Module>`.
@@ -75,7 +75,7 @@ Both implement the same interfaces. `App.xaml.cs` registers one of them: `AddDum
 - Each library registers its own services in its `Startup.cs`.
 - Git calls are asynchronous, take a `CancellationToken` and never block the UI. Network operations report progress.
 - Expected failures raise a `GitException` with a `GitErrorKind` and Git's original message. Both providers use the same kinds.
-- MyGit requires Git for Windows, and never reads or stores passwords or tokens.
+- VersionSidekick requires Git for Windows, and never reads or stores passwords or tokens.
 
 ## Adding a feature
 

@@ -1,7 +1,7 @@
 # Design
 
 - **Status:** Approved by the owner 2026-12-27 (`D-009`)
-- **Reference:** [MyGit-Desktop-UI-Reference.html](MyGit-Desktop-UI-Reference.html). Open it in a browser.
+- **Reference:** [VersionSidekick-Desktop-UI-Reference.html](VersionSidekick-Desktop-UI-Reference.html). Open it in a browser.
 
 ## Rules
 

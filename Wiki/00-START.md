@@ -1,6 +1,6 @@
 # AI & Engineering Start Guide (`Wiki/00-START.md`)
 
-- **Scope:** All work in `my-git`, for people and AI tools
+- **Scope:** All work in `version-sidekick`, for people and AI tools
 - **Status:** Active
 - **Owner:** Engineering Owner
 - **Last Verified:** 2026-12-27

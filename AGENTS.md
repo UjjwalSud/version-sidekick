@@ -1,4 +1,4 @@
-# AGENTS.md — `my-git`
+# AGENTS.md — VersionSidekick
 
 > **Single mandatory entry point:** read [`Wiki/00-START.md`](Wiki/00-START.md) before starting any task. Do not guess architecture, conventions or workflow.
 

@@ -30,7 +30,7 @@ Let the user keep all their local repositories in one list, see at a glance whic
 | R11 | Work with both the dummy and live providers, in the existing compact design. |
 | R12 | List each repository only once. |
 | R13 | Handle repositories that were moved or deleted. |
-| R14 | Protect saved settings from corruption, and from several MyGit windows saving at once. |
+| R14 | Protect saved settings from corruption, and from several VersionSidekick windows saving at once. |
 | R15 | Show progress while fetching several repositories, allow cancelling, and continue when one fails. |
 | R16 | Keep commit message drafts separate for each repository. |
 
@@ -38,9 +38,9 @@ Let the user keep all their local repositories in one list, see at a glance whic
 
 | Area | Today | Effect on this feature |
 |---|---|---|
-| Saved data | `ISettingsStore` keeps one `AppSettings` record in `%LocalAppData%\MyGit\settings.json`. The dummy store keeps it in memory. | JSON storage already exists. Extend it; add no second store. |
+| Saved data | `ISettingsStore` keeps one `AppSettings` record in `%LocalAppData%\VersionSidekick\settings.json`. The dummy store keeps it in memory. | JSON storage already exists. Extend it; add no second store. |
 | Damaged or unreadable settings | `SettingsStore` falls back to defaults, and the next change overwrites the file. | Acceptable for a theme, but it would erase the user's repository list. |
-| Two MyGit windows | Each writes its own copy of all settings, also on closing. | The window closed last would undo repositories added in the other. |
+| Two VersionSidekick windows | Each writes its own copy of all settings, also on closing. | The window closed last would undo repositories added in the other. |
 | Repository list | `IRecentRepositories` keeps the last 20 opened paths. | Still used for start-up and recent order. It cannot hold groups or pins, and it drops old entries. |
 | Status | `IRepositoryService.GetStatusAsync(path)` returns the branch, counts and changed files for any path. | Covers R5 without a contract change. |
 | Fetch | `ISyncService.FetchAsync(path)` works for any path. | Covers R7 without a contract change. |
@@ -50,9 +50,9 @@ Let the user keep all their local repositories in one list, see at a glance whic
 
 Checked on the development machine:
 
-- `git fetch` succeeds silently when a repository has no remote, so MyGit must check for one or it would claim a fetch.
+- `git fetch` succeeds silently when a repository has no remote, so VersionSidekick must check for one or it would claim a fetch.
 - In a linked worktree `.git` is a file, not a folder. Discovery must accept both.
-- Windows' "App Paths" registry entries list Visual Studio, VS Code and Terminal. VS Code is not in either folder that MyGit searches today.
+- Windows' "App Paths" registry entries list Visual Studio, VS Code and Terminal. VS Code is not in either folder that VersionSidekick searches today.
 - The menu style has no template for submenus.
 
 ## Roadmap fit
@@ -94,8 +94,8 @@ Checked on the development machine:
 - **Only the user's choices are saved.** Names come from the path; branch, counts and changes are read from Git each time and kept in memory.
 - **No duplicates:** every repository is added through `OpenAsync`, which returns its top folder. A subfolder, a different letter case or a trailing slash therefore leads to the same entry. Adding it again only says that it is already listed. Duplicates found in the file are merged when it is read.
 - **First run:** the list is filled from the recent repositories, so nothing the user has disappears.
-- **Protected from corruption:** each save writes a temporary file and then replaces the old one, which is kept as `settings.json.bak`. If the file is damaged, MyGit keeps it as `settings.json.bad`, loads the backup and tells the user. If the file exists but cannot be read, MyGit does not overwrite it.
-- **Protected from other windows:** a save takes a lock shared by all MyGit windows (a named mutex), reads the latest file, applies only its own change and saves. Other windows see the change when they next show the list.
+- **Protected from corruption:** each save writes a temporary file and then replaces the old one, which is kept as `settings.json.bak`. If the file is damaged, VersionSidekick keeps it as `settings.json.bad`, loads the backup and tells the user. If the file exists but cannot be read, VersionSidekick does not overwrite it.
+- **Protected from other windows:** a save takes a lock shared by all VersionSidekick windows (a named mutex), reads the latest file, applies only its own change and saves. Other windows see the change when they next show the list.
 - **Failed saves:** the change stays in use, the user is told, and it is saved together with the next change.
 
 ### ViewModels
@@ -118,10 +118,10 @@ Checked on the development machine:
 | Fetch failure and cancel | A failure is shown on its row and the rest continue. Cancel stops the current fetch and skips the rest; repositories already fetched keep their result. Ends with a summary such as "Fetched 8 of 10. 1 failed, 1 has no remote." |
 | Uncommitted changes | The number of different files that are staged, unstaged or conflicted. |
 | No upstream | Shows "Not published" instead of 0 and 0. |
-| Removing | Removes the repository from MyGit's list and recent list only. The command says "Remove from list", and no file is changed or deleted. |
-| Moved or deleted | The row stays and shows "Folder not found". **Locate…** chooses the new folder and keeps the group, favourite and pin. If that repository is already listed, nothing changes and the user is told. MyGit never removes a row by itself, because the drive may only be disconnected. |
+| Removing | Removes the repository from VersionSidekick's list and recent list only. The command says "Remove from list", and no file is changed or deleted. |
+| Moved or deleted | The row stays and shows "Folder not found". **Locate…** chooses the new folder and keeps the group, favourite and pin. If that repository is already listed, nothing changes and the user is told. VersionSidekick never removes a row by itself, because the drive may only be disconnected. |
 | Folder is no longer a repository, or another Git error | The row stays, with a short message, and can be located or removed. |
-| Commit drafts | Each repository keeps its own message and Amend choice until MyGit closes. A message that loads late, such as the one Amend fills in, is dropped if the repository has changed meanwhile. |
+| Commit drafts | Each repository keeps its own message and Amend choice until VersionSidekick closes. A message that loads late, such as the one Amend fills in, is dropped if the repository has changed meanwhile. |
 | Pull and push | Only for the open repository, as today. |
 
 ### Screens
@@ -181,8 +181,8 @@ The owner accepted every recommendation on 2026-12-27. Q1 is recorded as `D-015`
 | One unreachable server delays the rest of a fetch | Progress names the repository, and Cancel stops the run. |
 | Commit message sent to the wrong repository after a switch | CHG-004 keeps the draft with its repository. |
 | Settings cannot be saved | The user is told; see Saved data. |
-| An older MyGit runs beside the new one | It does not use the lock. Only new versions are protected. |
-| Going back to an older MyGit | It ignores the new list, and removes it from the file when it next saves. Recent repositories are kept. |
+| An older VersionSidekick runs beside the new one | It does not use the lock. Only new versions are protected. |
+| Going back to an older VersionSidekick | It ignores the new list, and removes it from the file when it next saves. Recent repositories are kept. |
 
 ## Atomic Change Register
 

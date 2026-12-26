@@ -1,4 +1,4 @@
-# MyGit Roadmap
+# VersionSidekick Roadmap
 
 A simple, intuitive Windows desktop app for everyday Git work, built in phases. Version 1 is Phases 1 to 3. Each phase is completed, verified and approved before the next one starts.
 
@@ -18,7 +18,7 @@ A simple, intuitive Windows desktop app for everyday Git work, built in phases. 
 | History | Paged commit list, commit details and diff |
 | Branches | List and search local and remote branches, create, switch, delete, merge. Switching to a remote branch creates a local tracking branch if there isn't one |
 | Sync | Fetch, pull, push, publish a branch, ahead/behind counts. Preview incoming and outgoing commits, changed files and diffs before pulling or pushing |
-| Authentication | Reuse existing Git credentials (Git Credential Manager and SSH); no separate MyGit login |
+| Authentication | Reuse existing Git credentials (Git Credential Manager and SSH); no separate VersionSidekick login |
 | Stash | Save, list, apply, pop, drop |
 | Conflicts | List conflicted files, use ours or theirs, open in an external editor, mark resolved, abort the merge. Also continue or abort a rebase, cherry-pick or revert that is already in progress |
 

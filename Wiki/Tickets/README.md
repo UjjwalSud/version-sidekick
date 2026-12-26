@@ -13,7 +13,7 @@
 | `Title` | Short title, up to 80 characters |
 | `Description` | What and why, in 1–3 sentences |
 | `Type` | `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test` or `hotfix` |
-| `Applications` | Project names without the `MyGit.` prefix (`Shared`, `Domain`, `Application`, `Infrastructure`, `Infrastructure.Dummy`, `Presentation`, `App`, `Tests`), `All` or `Wiki`; separate several with `; `. `MG-0001` uses the original project names |
+| `Applications` | Project names without the `VersionSidekick.` prefix (`Shared`, `Domain`, `Application`, `Infrastructure`, `Infrastructure.Dummy`, `Presentation`, `App`, `Tests`), `All` or `Wiki`; separate several with `; `. `MG-0001` uses the original project names |
 | `Priority` | `P1`–`P4`, or empty until the owner sets it |
 | `Status` | `Open` → `Planned` → `Approved` → `In-Progress` → `In-Review` → `Done`; or `Rejected` / `Parked` |
 | `Branch` | `main` (`D-014`). Older rows keep the name they were planned with |

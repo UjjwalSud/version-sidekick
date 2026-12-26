@@ -3,13 +3,13 @@
 - **Ticket Number:** `MG-0006` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Approved; assets and branding page done, integration waiting for `MG-0003`
+- **Status:** Approved; assets and branding page done, integration waiting for the sign-off of `MG-0007`
 - **Last Verified:** 2026-12-27 (concepts rendered at 16 to 128 px on MyGit's light and dark colours; no application code changed)
 - **Last Checkpoint:** 2026-12-27, CHG-003
 
 ## Objective
 
-Give MyGit an original icon, use it everywhere the app is shown, and record the trademark position of the icon and the name.
+Give VersionSidekick an original icon, use it everywhere the app is shown, and record the trademark position of the icon and the name.
 
 ## Requirements
 
@@ -79,7 +79,7 @@ PNG and ICO files are made once from the SVG and saved in the repository. No pac
 | Executable and shortcuts | `ApplicationIcon` in `App.csproj`. Windows shortcuts use the executable's icon automatically. |
 | Window and taskbar | `Icon` on the main window |
 | Title bar | The app icon replaces the general branch icon |
-| About window | A small new dialog: icon, name, version, and the Git trademark notice. Opened from a new **Help → About MyGit** menu item, with its own ViewModel (`RULE-009`) |
+| About window | A small new dialog: icon, name, version, and the Git trademark notice. Opened from a new **Help → About VersionSidekick** menu item, with its own ViewModel (`RULE-009`) |
 | README | Icon at the top, trademark notice at the bottom |
 | Installer | None exists. The ICO is ready for it; recorded as a followup. |
 
@@ -98,7 +98,7 @@ Source: the [Git Trademark Policy](https://git-scm.com/about/trademark), read on
 
 Notice for the About window and README:
 
-> MyGit is an independent project and is not affiliated with or endorsed by the Git Project. Git and the Git logo are either registered trademarks or trademarks of Software Freedom Conservancy, Inc., corporate home of the Git Project, in the United States and/or other countries.
+> VersionSidekick is an independent project and is not affiliated with or endorsed by the Git Project. Git and the Git logo are either registered trademarks or trademarks of Software Freedom Conservancy, Inc., corporate home of the Git Project, in the United States and/or other countries.
 
 The notice does not solve the naming conflict.
 
@@ -107,7 +107,7 @@ The notice does not solve the naming conflict.
 | # | Question | Recommendation | Owner, 2026-12-27 |
 |---|---|---|---|
 | Q1 | Which concept? | F, from the second round | D approved, after a second round |
-| Q2 | What about the name? | Before any public release, either choose a name without "Git" inside it (optionally "[Name] for Git"), or ask the Conservancy for written permission at `trademark@sfconservancy.org`. Keep "MyGit" as the working name until then. | MyGit stays as the working name; the final name is being chosen |
+| Q2 | What about the name? | Before any public release, either choose a name without "Git" inside it (optionally "[Name] for Git"), or ask the Conservancy for written permission at `trademark@sfconservancy.org`. Keep "MyGit" as the working name until then. | Renamed to VersionSidekick in `MG-0007`. The analysis above is about the old name |
 
 ## Out of Scope
 
