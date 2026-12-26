@@ -1,6 +1,6 @@
-using MyGit.Presentation.Diffs;
+using VersionSidekick.Presentation.Diffs;
 
-namespace MyGit.Tests.Presentation;
+namespace VersionSidekick.Tests.Presentation;
 
 public class SyntaxHighlighterTests
 {

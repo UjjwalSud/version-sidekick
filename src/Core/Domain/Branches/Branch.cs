@@ -1,4 +1,4 @@
-namespace MyGit.Domain.Branches;
+namespace VersionSidekick.Domain.Branches;
 
 /// <summary>A branch. Remote branch names include the remote, such as "origin/main".</summary>
 public record Branch(

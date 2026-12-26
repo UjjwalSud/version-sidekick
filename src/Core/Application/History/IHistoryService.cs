@@ -1,4 +1,4 @@
-namespace MyGit.Application.History;
+namespace VersionSidekick.Application.History;
 
 /// <summary>Reads commits. Failures raise <see cref="GitException"/>.</summary>
 public interface IHistoryService

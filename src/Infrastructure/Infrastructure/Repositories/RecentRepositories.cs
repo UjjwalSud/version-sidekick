@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Repositories;
+namespace VersionSidekick.Infrastructure.Repositories;
 
 /// <summary>Recently opened repositories, kept in the settings.</summary>
 public class RecentRepositories(ISettingsStore settings) : IRecentRepositories

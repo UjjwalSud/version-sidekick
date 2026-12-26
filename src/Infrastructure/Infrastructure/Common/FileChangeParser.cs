@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Common;
+namespace VersionSidekick.Infrastructure.Common;
 
 /// <summary>Parses <c>git diff --name-status -z</c> and Git's change codes.</summary>
 public static class FileChangeParser

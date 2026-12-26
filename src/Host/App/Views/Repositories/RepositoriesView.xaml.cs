@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MyGit.App.Views.Repositories;
+namespace VersionSidekick.App.Views.Repositories;
 
 public partial class RepositoriesView : UserControl
 {

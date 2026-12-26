@@ -1,4 +1,4 @@
-namespace MyGit.Domain.History;
+namespace VersionSidekick.Domain.History;
 
 public record Commit(
     string Hash,

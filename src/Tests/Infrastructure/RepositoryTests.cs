@@ -1,9 +1,9 @@
-using MyGit.Infrastructure.Common;
-using MyGit.Infrastructure.Repositories;
-using MyGit.Infrastructure.Settings;
-using static MyGit.Tests.Common.TempRepositories;
+using VersionSidekick.Infrastructure.Common;
+using VersionSidekick.Infrastructure.Repositories;
+using VersionSidekick.Infrastructure.Settings;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
-namespace MyGit.Tests.Infrastructure;
+namespace VersionSidekick.Tests.Infrastructure;
 
 public sealed class RepositoryTests : LiveServices
 {

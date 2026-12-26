@@ -1,11 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.Infrastructure.Dummy.SampleData;
-using MyGit.Presentation.Changes;
-using MyGit.Presentation.Common;
-using MyGit.Presentation.Explorer;
-using MyGit.Presentation.Shell;
+using VersionSidekick.Infrastructure.Dummy.SampleData;
+using VersionSidekick.Presentation.Changes;
+using VersionSidekick.Presentation.Common;
+using VersionSidekick.Presentation.Explorer;
+using VersionSidekick.Presentation.Shell;
 
-namespace MyGit.Tests.Presentation;
+namespace VersionSidekick.Tests.Presentation;
 
 /// <summary>Every version 1 workflow, on the sample repositories.</summary>
 public class SampleWorkflowTests

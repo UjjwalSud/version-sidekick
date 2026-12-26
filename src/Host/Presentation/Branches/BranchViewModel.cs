@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Branches;
+namespace VersionSidekick.Presentation.Branches;
 
 /// <summary>A branch with its actions.</summary>
 public class BranchViewModel(Branch branch, BranchesViewModel owner)

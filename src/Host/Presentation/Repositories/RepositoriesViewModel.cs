@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Repositories;
+namespace VersionSidekick.Presentation.Repositories;
 
 /// <summary>The Repositories document: open, clone and create, with the recent list.</summary>
 public partial class RepositoriesViewModel : DocumentViewModel

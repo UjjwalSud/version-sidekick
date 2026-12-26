@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace MyGit.Infrastructure.Stashes;
+namespace VersionSidekick.Infrastructure.Stashes;
 
 /// <summary>Stash operations using the installed Git.</summary>
 public class StashService(GitRunner runner) : GitServiceBase(runner), IStashService

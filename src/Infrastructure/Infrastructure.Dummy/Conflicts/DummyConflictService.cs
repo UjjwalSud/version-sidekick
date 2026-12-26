@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Conflicts;
+namespace VersionSidekick.Infrastructure.Dummy.Conflicts;
 
 /// <summary>Conflict resolution on the in-memory sample repositories.</summary>
 public class DummyConflictService(SampleStore store) : DummyServiceBase(store), IConflictService

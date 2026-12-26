@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Changes;
+namespace VersionSidekick.Presentation.Changes;
 
 /// <summary>A changed file as shown in a list.</summary>
 public class FileChangeViewModel(FileChange change, RepositorySession session)

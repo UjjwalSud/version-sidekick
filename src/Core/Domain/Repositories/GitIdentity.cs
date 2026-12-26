@@ -1,3 +1,3 @@
-namespace MyGit.Domain.Repositories;
+namespace VersionSidekick.Domain.Repositories;
 
 public record GitIdentity(string? Name, string? Email);

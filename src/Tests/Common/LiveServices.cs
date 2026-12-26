@@ -1,13 +1,13 @@
-using MyGit.Infrastructure.Branches;
-using MyGit.Infrastructure.Changes;
-using MyGit.Infrastructure.Common;
-using MyGit.Infrastructure.Conflicts;
-using MyGit.Infrastructure.History;
-using MyGit.Infrastructure.Repositories;
-using MyGit.Infrastructure.Stashes;
-using MyGit.Infrastructure.Sync;
+using VersionSidekick.Infrastructure.Branches;
+using VersionSidekick.Infrastructure.Changes;
+using VersionSidekick.Infrastructure.Common;
+using VersionSidekick.Infrastructure.Conflicts;
+using VersionSidekick.Infrastructure.History;
+using VersionSidekick.Infrastructure.Repositories;
+using VersionSidekick.Infrastructure.Stashes;
+using VersionSidekick.Infrastructure.Sync;
 
-namespace MyGit.Tests.Common;
+namespace VersionSidekick.Tests.Common;
 
 /// <summary>Base for tests that run every live service on temporary repositories.</summary>
 public abstract class LiveServices : IDisposable

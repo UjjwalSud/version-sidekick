@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 
-namespace MyGit.Infrastructure.Common;
+namespace VersionSidekick.Infrastructure.Common;
 
 /// <summary>Runs git.exe without a console window or terminal prompts.</summary>
 public class GitRunner

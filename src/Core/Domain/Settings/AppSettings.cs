@@ -1,6 +1,6 @@
-namespace MyGit.Domain.Settings;
+namespace VersionSidekick.Domain.Settings;
 
-/// <summary>What MyGit remembers between sessions. Holds no credentials.</summary>
+/// <summary>What VersionSidekick remembers between sessions. Holds no credentials.</summary>
 public record AppSettings
 {
     public bool IsDark { get; init; }

@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Diffs;
+namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>View options shared by every diff.</summary>
 public partial class DiffSettings(ISettingsStore settings) : ObservableObject

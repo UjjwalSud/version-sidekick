@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace MyGit.App.Views.Dialogs;
+namespace VersionSidekick.App.Views.Dialogs;
 
 public partial class DialogWindow : Window
 {

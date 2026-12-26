@@ -1,19 +1,19 @@
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.Infrastructure;
-using MyGit.Infrastructure.Dummy;
-using MyGit.Infrastructure.Dummy.Common;
-using MyGit.Infrastructure.Settings;
-using MyGit.Presentation;
-using MyGit.Presentation.Common;
+using VersionSidekick.Infrastructure;
+using VersionSidekick.Infrastructure.Dummy;
+using VersionSidekick.Infrastructure.Dummy.Common;
+using VersionSidekick.Infrastructure.Settings;
+using VersionSidekick.Presentation;
+using VersionSidekick.Presentation.Common;
 
-namespace MyGit.Tests.Common;
+namespace VersionSidekick.Tests.Common;
 
 /// <summary>Builds the same service registrations as the app, without delays in the dummy provider.</summary>
 public static class TestServices
 {
     private static readonly Lazy<string> SettingsFolder = new(() =>
     {
-        var folder = Directory.CreateTempSubdirectory("mygit-tests-").FullName;
+        var folder = Directory.CreateTempSubdirectory("version-sidekick-tests-").FullName;
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Directory.Delete(folder, recursive: true);
         return folder;
     });

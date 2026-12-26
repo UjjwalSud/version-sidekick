@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.SampleData;
+namespace VersionSidekick.Infrastructure.Dummy.SampleData;
 
 /// <summary>An in-memory repository.</summary>
 public class SampleRepository

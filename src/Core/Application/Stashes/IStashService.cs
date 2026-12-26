@@ -1,4 +1,4 @@
-namespace MyGit.Application.Stashes;
+namespace VersionSidekick.Application.Stashes;
 
 /// <summary>Sets changes aside and restores them. Failures raise <see cref="GitException"/>.</summary>
 public interface IStashService

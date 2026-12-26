@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.History;
+namespace VersionSidekick.Presentation.History;
 
 /// <summary>A commit as shown in a list.</summary>
 public class CommitViewModel(Commit commit)

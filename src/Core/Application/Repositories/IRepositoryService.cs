@@ -1,4 +1,4 @@
-namespace MyGit.Application.Repositories;
+namespace VersionSidekick.Application.Repositories;
 
 /// <summary>Opens, creates and describes repositories. Failures raise <see cref="GitException"/>.</summary>
 public interface IRepositoryService

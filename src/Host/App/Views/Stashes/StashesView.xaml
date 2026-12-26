@@ -1,8 +1,8 @@
-<UserControl x:Class="MyGit.App.Views.Stashes.StashesView"
+<UserControl x:Class="VersionSidekick.App.Views.Stashes.StashesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:MyGit.App.Controls"
-             xmlns:d="clr-namespace:MyGit.App.Views.Diffs">
+             xmlns:c="clr-namespace:VersionSidekick.App.Controls"
+             xmlns:d="clr-namespace:VersionSidekick.App.Views.Diffs">
     <DockPanel>
         <Border Style="{StaticResource DocumentHeader}">
             <DockPanel>

@@ -1,7 +1,7 @@
 using System.Windows;
-using MyGit.Presentation.Shell;
+using VersionSidekick.Presentation.Shell;
 
-namespace MyGit.App.Views.Shell;
+namespace VersionSidekick.App.Views.Shell;
 
 public partial class MainWindow : Window
 {

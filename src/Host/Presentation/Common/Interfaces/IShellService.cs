@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Common.Interfaces;
+namespace VersionSidekick.Presentation.Common.Interfaces;
 
 /// <summary>Windows features. Implemented by the desktop app.</summary>
 public interface IShellService

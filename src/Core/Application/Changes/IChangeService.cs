@@ -1,4 +1,4 @@
-namespace MyGit.Application.Changes;
+namespace VersionSidekick.Application.Changes;
 
 /// <summary>Works with uncommitted changes. Failures raise <see cref="GitException"/>.</summary>
 public interface IChangeService

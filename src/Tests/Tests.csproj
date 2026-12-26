@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <RootNamespace>MyGit.Tests</RootNamespace>
-    <AssemblyName>MyGit.Tests</AssemblyName>
+    <RootNamespace>VersionSidekick.Tests</RootNamespace>
+    <AssemblyName>VersionSidekick.Tests</AssemblyName>
     <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

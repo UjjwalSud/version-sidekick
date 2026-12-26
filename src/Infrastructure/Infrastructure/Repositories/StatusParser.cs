@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace MyGit.Infrastructure.Repositories;
+namespace VersionSidekick.Infrastructure.Repositories;
 
 /// <summary>Parses <c>git status --porcelain=v2 --branch -z</c>.</summary>
 public static class StatusParser

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace MyGit.Presentation.Diffs;
+namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>Turns Git's unified diff text into lines for the side-by-side and unified views.</summary>
 public static partial class DiffParser

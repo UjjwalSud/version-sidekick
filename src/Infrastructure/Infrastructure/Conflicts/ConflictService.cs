@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Conflicts;
+namespace VersionSidekick.Infrastructure.Conflicts;
 
 /// <summary>Conflict resolution using the installed Git.</summary>
 public class ConflictService(GitRunner runner) : GitServiceBase(runner), IConflictService

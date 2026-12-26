@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.History;
+namespace VersionSidekick.Infrastructure.Dummy.History;
 
 /// <summary>Commit history on the in-memory sample repositories.</summary>
 public class DummyHistoryService(SampleStore store) : DummyServiceBase(store), IHistoryService

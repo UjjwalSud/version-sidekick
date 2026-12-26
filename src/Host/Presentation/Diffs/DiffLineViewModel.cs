@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Diffs;
+namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>One line of a diff.</summary>
 public record DiffLineViewModel(int? Number, string Text, DiffLineKind Kind, IReadOnlyList<CodeToken> Tokens)

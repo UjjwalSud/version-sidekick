@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Changes;
+namespace VersionSidekick.Infrastructure.Dummy.Changes;
 
 /// <summary>Operations on uncommitted changes on the in-memory sample repositories.</summary>
 public class DummyChangeService(SampleStore store) : DummyServiceBase(store), IChangeService

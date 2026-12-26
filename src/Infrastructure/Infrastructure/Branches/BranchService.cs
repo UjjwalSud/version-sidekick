@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Branches;
+namespace VersionSidekick.Infrastructure.Branches;
 
 /// <summary>Branch operations using the installed Git.</summary>
 public class BranchService(GitRunner runner) : GitServiceBase(runner), IBranchService

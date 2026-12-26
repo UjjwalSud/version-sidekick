@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace MyGit.Infrastructure.Dummy.SampleData;
+namespace VersionSidekick.Infrastructure.Dummy.SampleData;
 
 /// <summary>The sample repositories. Each one demonstrates a situation the UI must handle.</summary>
 public static class SampleRepositories
@@ -79,7 +79,7 @@ public static class SampleRepositories
     private static SampleRepository Workbench()
     {
         var shared = History();
-        string[] save = ["namespace MyGit.Demo.Services;", "", "public sealed class CaseService", "{", "    private readonly ICaseRepository repository;", "",
+        string[] save = ["namespace VersionSidekick.Demo.Services;", "", "public sealed class CaseService", "{", "    private readonly ICaseRepository repository;", "",
             "    public CaseService(ICaseRepository repository)", "    {", "        this.repository = repository;", "    }", "",
             "    public void Save(CaseModel model)", "    {", "        repository.Save(model);", "    }", "",
             "    public CaseModel GetById(Guid id)", "    {", "        return repository.GetById(id);", "    }", "}"];

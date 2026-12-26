@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace MyGit.App.Converters;
+namespace VersionSidekick.App.Converters;
 
 /// <summary>Visible for true, a non-zero number, text or an object. The parameter "Not" reverses it.</summary>
 public class VisibleWhenConverter : IValueConverter

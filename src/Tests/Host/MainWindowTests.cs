@@ -4,13 +4,13 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.App.Services;
-using MyGit.App.Views.Shell;
-using MyGit.Infrastructure.Dummy.SampleData;
-using MyGit.Presentation.Common;
-using MyGit.Presentation.Shell;
+using VersionSidekick.App.Services;
+using VersionSidekick.App.Views.Shell;
+using VersionSidekick.Infrastructure.Dummy.SampleData;
+using VersionSidekick.Presentation.Common;
+using VersionSidekick.Presentation.Shell;
 
-namespace MyGit.Tests.Host;
+namespace VersionSidekick.Tests.Host;
 
 /// <summary>Opens the real window, off screen, on sample data.</summary>
 public class MainWindowTests
@@ -46,7 +46,7 @@ public class MainWindowTests
 
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Colors.Light", "Icons", "Controls", "Lists", "Menus" })
-            application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/MyGit.App;component/Styles/{name}.xaml", UriKind.Relative) });
+            application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/VersionSidekick.App;component/Styles/{name}.xaml", UriKind.Relative) });
 
         using var services = TestServices.Create(dummy: true);
         var main = services.GetRequiredService<MainViewModel>();

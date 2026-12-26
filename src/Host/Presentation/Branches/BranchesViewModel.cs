@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Branches;
+namespace VersionSidekick.Presentation.Branches;
 
 /// <summary>Local and remote branches, used by the explorer and the branch picker.</summary>
 public partial class BranchesViewModel(RepositorySession session, IBranchService branches) : ScreenViewModel(session)

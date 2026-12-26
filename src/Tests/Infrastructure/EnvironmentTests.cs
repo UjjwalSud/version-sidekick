@@ -1,6 +1,6 @@
-using static MyGit.Tests.Common.TempRepositories;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
-namespace MyGit.Tests.Infrastructure;
+namespace VersionSidekick.Tests.Infrastructure;
 
 /// <summary>These change environment variables, so they never run at the same time as other tests.</summary>
 [CollectionDefinition(nameof(EnvironmentTests), DisableParallelization = true)]

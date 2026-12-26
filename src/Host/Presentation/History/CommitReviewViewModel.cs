@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace MyGit.Presentation.History;
+namespace VersionSidekick.Presentation.History;
 
 /// <summary>A list of commits, the files of the selected commit, and the comparison of the selected file.</summary>
 public partial class CommitReviewViewModel(RepositorySession session, IHistoryService history, DiffSettings settings) : ObservableObject

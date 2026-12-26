@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Common;
+namespace VersionSidekick.Presentation.Common;
 
 /// <summary>
 /// The open repository and the operation in progress, shared by all screens.
@@ -104,7 +104,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         return succeeded;
     }
 
-    /// <summary>Picks up changes made outside MyGit, without messages. Skipped while an operation is running, because that reloads anyway.</summary>
+    /// <summary>Picks up changes made outside VersionSidekick, without messages. Skipped while an operation is running, because that reloads anyway.</summary>
     public Task RefreshAsync()
     {
         if (IsReady && _refresh.IsCompleted) _refresh = RefreshCoreAsync();

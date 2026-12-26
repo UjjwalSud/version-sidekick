@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.Infrastructure.Dummy.SampleData;
-using MyGit.Presentation.Common;
-using MyGit.Presentation.Shell;
-using static MyGit.Tests.Common.TempRepositories;
+using VersionSidekick.Infrastructure.Dummy.SampleData;
+using VersionSidekick.Presentation.Common;
+using VersionSidekick.Presentation.Shell;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
-namespace MyGit.Tests.Presentation;
+namespace VersionSidekick.Tests.Presentation;
 
 /// <summary>Runs the same ViewModels against both providers.</summary>
 public sealed class MainViewModelTests : IDisposable

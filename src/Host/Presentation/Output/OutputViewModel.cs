@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace MyGit.Presentation.Output;
+namespace VersionSidekick.Presentation.Output;
 
 /// <summary>The Git Output panel.</summary>
 public partial class OutputViewModel(ISettingsStore settings) : ObservableObject

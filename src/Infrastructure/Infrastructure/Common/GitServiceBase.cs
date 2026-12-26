@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Common;
+namespace VersionSidekick.Infrastructure.Common;
 
 /// <summary>Shared by the live services: runs Git and turns failures into <see cref="GitException"/>.</summary>
 public abstract class GitServiceBase(GitRunner runner)

@@ -1,6 +1,6 @@
-using static MyGit.Tests.Common.TempRepositories;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
-namespace MyGit.Tests.Infrastructure;
+namespace VersionSidekick.Tests.Infrastructure;
 
 public sealed class DiscardAndHistoryTests : LiveServices
 {
@@ -99,7 +99,7 @@ public sealed class DiscardAndHistoryTests : LiveServices
     public async Task Commit_files_and_diffs_cover_first_renamed_binary_and_merge_commits()
     {
         var repo = await Temp.CreateAsync();
-        // The user's own diff settings must not change what MyGit reads.
+        // The user's own diff settings must not change what VersionSidekick reads.
         await GitAsync(repo, "config", "diff.noprefix", "true");
         await GitAsync(repo, "config", "color.ui", "always");
         await CommitFileAsync(repo, "one.txt", "line 1\nline 2\nline 3\nline 4\n", "Root");

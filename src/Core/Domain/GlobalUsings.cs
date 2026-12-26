@@ -1,3 +1,3 @@
-global using MyGit.Domain.Changes;
-global using MyGit.Domain.Enums.Changes;
-global using MyGit.Domain.Enums.Conflicts;
+global using VersionSidekick.Domain.Changes;
+global using VersionSidekick.Domain.Enums.Changes;
+global using VersionSidekick.Domain.Enums.Conflicts;

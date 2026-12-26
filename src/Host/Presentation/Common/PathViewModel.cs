@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Common;
+namespace VersionSidekick.Presentation.Common;
 
 /// <summary>A file or folder with its context-menu actions.</summary>
 public partial class PathViewModel(string fullPath, RepositorySession session, bool isFile = false)

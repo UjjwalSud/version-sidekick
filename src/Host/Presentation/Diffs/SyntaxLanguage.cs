@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Diffs;
+namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>What the highlighter needs to know about a file type.</summary>
 public record SyntaxLanguage(string Keywords = "", string? LineComment = null, bool HasBlockComments = false, bool HasCode = true, bool HasTags = false)

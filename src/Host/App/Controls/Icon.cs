@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
 
-namespace MyGit.App.Controls;
+namespace VersionSidekick.App.Controls;
 
 /// <summary>Draws a line icon from Styles/Icons.xaml in the current text colour.</summary>
 public class Icon : FrameworkElement

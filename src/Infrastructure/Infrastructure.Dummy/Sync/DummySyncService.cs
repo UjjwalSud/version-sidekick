@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Sync;
+namespace VersionSidekick.Infrastructure.Dummy.Sync;
 
 /// <summary>Exchange with the remote on the in-memory sample repositories.</summary>
 public class DummySyncService(SampleStore store) : DummyServiceBase(store), ISyncService

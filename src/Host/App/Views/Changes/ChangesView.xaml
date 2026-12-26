@@ -1,9 +1,9 @@
-<UserControl x:Class="MyGit.App.Views.Changes.ChangesView"
+<UserControl x:Class="VersionSidekick.App.Views.Changes.ChangesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:MyGit.App.Controls"
-             xmlns:p="clr-namespace:MyGit.Presentation.Changes;assembly=MyGit.Presentation"
-             xmlns:s="clr-namespace:MyGit.Presentation.Common;assembly=MyGit.Presentation">
+             xmlns:c="clr-namespace:VersionSidekick.App.Controls"
+             xmlns:p="clr-namespace:VersionSidekick.Presentation.Changes;assembly=VersionSidekick.Presentation"
+             xmlns:s="clr-namespace:VersionSidekick.Presentation.Common;assembly=VersionSidekick.Presentation">
     <UserControl.Resources>
         <ContextMenu x:Key="WorkingFileMenu">
             <MenuItem Header="{Binding StageText}" Command="{Binding StageCommand}" />

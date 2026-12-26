@@ -1,4 +1,4 @@
-namespace MyGit.Application.Branches;
+namespace VersionSidekick.Application.Branches;
 
 /// <summary>Works with local and remote branches. Failures raise <see cref="GitException"/>.</summary>
 public interface IBranchService

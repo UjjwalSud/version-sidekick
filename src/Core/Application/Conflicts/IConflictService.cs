@@ -1,4 +1,4 @@
-namespace MyGit.Application.Conflicts;
+namespace VersionSidekick.Application.Conflicts;
 
 /// <summary>
 /// Resolves conflicts. Staging a file marks it resolved, and committing completes a merge. Failures raise <see cref="GitException"/>.

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace MyGit.Infrastructure.Settings;
+namespace VersionSidekick.Infrastructure.Settings;
 
 /// <summary>Keeps the settings in a JSON file.</summary>
 public class SettingsStore : ISettingsStore

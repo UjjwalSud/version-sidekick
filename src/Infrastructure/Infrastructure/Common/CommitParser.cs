@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace MyGit.Infrastructure.Common;
+namespace VersionSidekick.Infrastructure.Common;
 
 /// <summary>Builds <c>git log</c> commands and parses their output.</summary>
 public static class CommitParser

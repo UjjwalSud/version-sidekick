@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Media;
-using MyGit.Presentation.Diffs;
+using VersionSidekick.Presentation.Diffs;
 
-namespace MyGit.App.Controls;
+namespace VersionSidekick.App.Controls;
 
 /// <summary>Draws one line of code with syntax colours and indent guides.</summary>
 public class CodeLine : FrameworkElement

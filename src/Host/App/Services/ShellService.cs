@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
-using MyGit.Presentation.Common.Interfaces;
+using VersionSidekick.Presentation.Common.Interfaces;
 
-namespace MyGit.App.Services;
+namespace VersionSidekick.App.Services;
 
 /// <summary>Windows Explorer and the clipboard.</summary>
 public class ShellService : IShellService

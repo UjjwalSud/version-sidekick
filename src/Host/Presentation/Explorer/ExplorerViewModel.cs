@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Explorer;
+namespace VersionSidekick.Presentation.Explorer;
 
 /// <summary>The Repository Explorer panel.</summary>
 public partial class ExplorerViewModel(RepositorySession session, BranchesViewModel branches, StashesViewModel stashes, RepositoriesViewModel repositories)

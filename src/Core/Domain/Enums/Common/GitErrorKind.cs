@@ -1,4 +1,4 @@
-namespace MyGit.Domain.Enums.Common;
+namespace VersionSidekick.Domain.Enums.Common;
 
 public enum GitErrorKind
 {

@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Stashes;
+namespace VersionSidekick.Presentation.Stashes;
 
 /// <summary>The Stashes document.</summary>
 public partial class StashesViewModel(RepositorySession session, IStashService stashes, DiffSettings settings)

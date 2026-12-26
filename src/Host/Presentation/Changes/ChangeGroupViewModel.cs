@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Changes;
+namespace VersionSidekick.Presentation.Changes;
 
 /// <summary>The heading of a group of uncommitted files.</summary>
 public class ChangeGroupViewModel(string title, IReadOnlyList<WorkingFileViewModel> files, bool isCollapsed, string? actionText, IRelayCommand toggleCommand, IRelayCommand? actionCommand)

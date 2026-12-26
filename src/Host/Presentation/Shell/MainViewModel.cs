@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace MyGit.Presentation.Shell;
+namespace VersionSidekick.Presentation.Shell;
 
 /// <summary>The main window: documents, panels, pickers and reloading.</summary>
 public partial class MainViewModel : ScreenViewModel

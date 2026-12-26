@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Sync;
+namespace VersionSidekick.Infrastructure.Sync;
 
 /// <summary>Exchange with the remote using the installed Git.</summary>
 public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncService

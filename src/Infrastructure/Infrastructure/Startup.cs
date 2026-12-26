@@ -1,14 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.Infrastructure.Branches;
-using MyGit.Infrastructure.Changes;
-using MyGit.Infrastructure.Conflicts;
-using MyGit.Infrastructure.History;
-using MyGit.Infrastructure.Repositories;
-using MyGit.Infrastructure.Settings;
-using MyGit.Infrastructure.Stashes;
-using MyGit.Infrastructure.Sync;
+using VersionSidekick.Infrastructure.Branches;
+using VersionSidekick.Infrastructure.Changes;
+using VersionSidekick.Infrastructure.Conflicts;
+using VersionSidekick.Infrastructure.History;
+using VersionSidekick.Infrastructure.Repositories;
+using VersionSidekick.Infrastructure.Settings;
+using VersionSidekick.Infrastructure.Stashes;
+using VersionSidekick.Infrastructure.Sync;
 
-namespace MyGit.Infrastructure;
+namespace VersionSidekick.Infrastructure;
 
 public static class Startup
 {

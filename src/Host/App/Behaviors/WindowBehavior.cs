@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace MyGit.App.Behaviors;
+namespace VersionSidekick.App.Behaviors;
 
 /// <summary>Window features that XAML cannot express on its own.</summary>
 public static class WindowBehavior

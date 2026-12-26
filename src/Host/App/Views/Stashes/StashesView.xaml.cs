@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MyGit.App.Views.Stashes;
+namespace VersionSidekick.App.Views.Stashes;
 
 public partial class StashesView : UserControl
 {

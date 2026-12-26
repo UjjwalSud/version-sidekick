@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace MyGit.App.Converters;
+namespace VersionSidekick.App.Converters;
 
 /// <summary>Converts between a number and a grid row height.</summary>
 public class PixelsConverter : IValueConverter

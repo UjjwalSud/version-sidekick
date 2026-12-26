@@ -1,4 +1,4 @@
-namespace MyGit.Domain.Repositories;
+namespace VersionSidekick.Domain.Repositories;
 
 /// <summary>Upstream is null when there is nothing to compare with: none configured, deleted, or no local commits.</summary>
 public record RepositoryStatus(

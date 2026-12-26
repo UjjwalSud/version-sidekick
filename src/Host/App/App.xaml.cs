@@ -1,15 +1,15 @@
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.App.Services;
-using MyGit.App.Views.Shell;
-using MyGit.Infrastructure;
-using MyGit.Infrastructure.Dummy;
-using MyGit.Presentation;
-using MyGit.Presentation.Common;
-using MyGit.Presentation.Common.Interfaces;
-using MyGit.Presentation.Shell;
+using VersionSidekick.App.Services;
+using VersionSidekick.App.Views.Shell;
+using VersionSidekick.Infrastructure;
+using VersionSidekick.Infrastructure.Dummy;
+using VersionSidekick.Presentation;
+using VersionSidekick.Presentation.Common;
+using VersionSidekick.Presentation.Common.Interfaces;
+using VersionSidekick.Presentation.Shell;
 
-namespace MyGit.App;
+namespace VersionSidekick.App;
 
 public partial class App : System.Windows.Application
 {

@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MyGit.App.Views.Explorer;
+namespace VersionSidekick.App.Views.Explorer;
 
 public partial class ExplorerView : UserControl
 {

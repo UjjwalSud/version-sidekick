@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Changes;
+namespace VersionSidekick.Presentation.Changes;
 
 /// <summary>The Git Changes panel: stage, commit, discard and resolve conflicts.</summary>
 public partial class ChangesViewModel(RepositorySession session, IChangeService changes, IHistoryService history, IConflictService conflicts, DiffSettings settings)

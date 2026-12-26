@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Common;
+namespace VersionSidekick.Infrastructure.Dummy.Common;
 
 /// <summary>Shared by the dummy services: delays, file updates and commits on the sample repositories.</summary>
 public abstract class DummyServiceBase(SampleStore store)

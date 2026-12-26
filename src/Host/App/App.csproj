@@ -3,8 +3,9 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <RootNamespace>MyGit.App</RootNamespace>
-    <AssemblyName>MyGit.App</AssemblyName>
+    <RootNamespace>VersionSidekick.App</RootNamespace>
+    <AssemblyName>VersionSidekick.App</AssemblyName>
+    <AssemblyTitle>VersionSidekick</AssemblyTitle>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 

@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Explorer;
+namespace VersionSidekick.Presentation.Explorer;
 
 /// <summary>A row in the Repository Explorer.</summary>
 public partial class TreeNodeViewModel(string title, string icon) : ObservableObject

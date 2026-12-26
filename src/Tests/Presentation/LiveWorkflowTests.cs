@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.Presentation.Shell;
-using static MyGit.Tests.Common.TempRepositories;
+using VersionSidekick.Presentation.Shell;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
-namespace MyGit.Tests.Presentation;
+namespace VersionSidekick.Tests.Presentation;
 
 /// <summary>End to end: the real ViewModels on real, temporary repositories.</summary>
 public sealed class LiveWorkflowTests : IDisposable

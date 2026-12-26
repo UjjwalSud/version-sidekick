@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>MyGit.Infrastructure.Dummy</RootNamespace>
-    <AssemblyName>MyGit.Infrastructure.Dummy</AssemblyName>
+    <RootNamespace>VersionSidekick.Infrastructure.Dummy</RootNamespace>
+    <AssemblyName>VersionSidekick.Infrastructure.Dummy</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

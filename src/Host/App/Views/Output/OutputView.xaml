@@ -1,8 +1,8 @@
-<UserControl x:Class="MyGit.App.Views.Output.OutputView"
+<UserControl x:Class="VersionSidekick.App.Views.Output.OutputView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:MyGit.App.Controls"
-             xmlns:b="clr-namespace:MyGit.App.Behaviors">
+             xmlns:c="clr-namespace:VersionSidekick.App.Controls"
+             xmlns:b="clr-namespace:VersionSidekick.App.Behaviors">
     <Border Style="{StaticResource Dock}">
         <DockPanel>
             <Border Style="{StaticResource DockHeader}" Height="25">

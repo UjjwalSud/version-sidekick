@@ -1,4 +1,4 @@
-namespace MyGit.Tests.Common;
+namespace VersionSidekick.Tests.Common;
 
 /// <summary>Stands in for the dialogs, Explorer, clipboard and theme of the desktop app.</summary>
 public sealed class FakeDesktop : IDialogService, IShellService, IThemeService

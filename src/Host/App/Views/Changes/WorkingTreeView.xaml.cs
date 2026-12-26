@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MyGit.App.Views.Changes;
+namespace VersionSidekick.App.Views.Changes;
 
 public partial class WorkingTreeView : UserControl
 {

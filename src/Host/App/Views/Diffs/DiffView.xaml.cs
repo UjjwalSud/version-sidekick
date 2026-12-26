@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MyGit.App.Views.Diffs;
+namespace VersionSidekick.App.Views.Diffs;
 
 public partial class DiffView : UserControl
 {

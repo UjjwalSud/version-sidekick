@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Repositories;
+namespace VersionSidekick.Infrastructure.Repositories;
 
 /// <summary>Repository operations using the installed Git.</summary>
 public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepositoryService

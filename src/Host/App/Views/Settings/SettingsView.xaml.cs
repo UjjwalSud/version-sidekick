@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MyGit.App.Views.Settings;
+namespace VersionSidekick.App.Views.Settings;
 
 public partial class SettingsView : UserControl
 {

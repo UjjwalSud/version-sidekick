@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Stashes;
+namespace VersionSidekick.Infrastructure.Dummy.Stashes;
 
 /// <summary>Stash operations on the in-memory sample repositories.</summary>
 public class DummyStashService(SampleStore store) : DummyServiceBase(store), IStashService

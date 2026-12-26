@@ -1,12 +1,12 @@
-using MyGit.Infrastructure.Branches;
-using MyGit.Infrastructure.Changes;
-using MyGit.Infrastructure.Common;
-using MyGit.Infrastructure.History;
-using MyGit.Infrastructure.Repositories;
-using MyGit.Infrastructure.Sync;
-using static MyGit.Tests.Common.TempRepositories;
+using VersionSidekick.Infrastructure.Branches;
+using VersionSidekick.Infrastructure.Changes;
+using VersionSidekick.Infrastructure.Common;
+using VersionSidekick.Infrastructure.History;
+using VersionSidekick.Infrastructure.Repositories;
+using VersionSidekick.Infrastructure.Sync;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
-namespace MyGit.Tests.Infrastructure;
+namespace VersionSidekick.Tests.Infrastructure;
 
 public sealed class LocalOperationTests : IDisposable
 {

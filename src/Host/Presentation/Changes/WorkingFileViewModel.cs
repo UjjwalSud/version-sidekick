@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Changes;
+namespace VersionSidekick.Presentation.Changes;
 
 /// <summary>An uncommitted file with its actions.</summary>
 public class WorkingFileViewModel(FileChange change, bool staged, RepositorySession session, ChangesViewModel owner)

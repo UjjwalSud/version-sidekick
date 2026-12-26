@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace MyGit.Infrastructure.Branches;
+namespace VersionSidekick.Infrastructure.Branches;
 
 /// <summary>Parses <c>git for-each-ref</c> with <see cref="Format"/>.</summary>
 public static class BranchParser

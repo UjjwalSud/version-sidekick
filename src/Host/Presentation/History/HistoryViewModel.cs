@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.History;
+namespace VersionSidekick.Presentation.History;
 
 /// <summary>The History document. Loads more commits as the user scrolls.</summary>
 public partial class HistoryViewModel : DocumentViewModel

@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace MyGit.App.Behaviors;
+namespace VersionSidekick.App.Behaviors;
 
 /// <summary>Scrolling features that XAML cannot express on its own.</summary>
 public static class ScrollBehavior

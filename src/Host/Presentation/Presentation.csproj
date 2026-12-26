@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>MyGit.Presentation</RootNamespace>
-    <AssemblyName>MyGit.Presentation</AssemblyName>
+    <RootNamespace>VersionSidekick.Presentation</RootNamespace>
+    <AssemblyName>VersionSidekick.Presentation</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

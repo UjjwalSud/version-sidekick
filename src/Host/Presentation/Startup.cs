@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
-using MyGit.Presentation.Shell;
+using VersionSidekick.Presentation.Shell;
 
-namespace MyGit.Presentation;
+namespace VersionSidekick.Presentation;
 
 public static class Startup
 {

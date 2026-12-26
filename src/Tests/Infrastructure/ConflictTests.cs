@@ -1,6 +1,6 @@
-using static MyGit.Tests.Common.TempRepositories;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
-namespace MyGit.Tests.Infrastructure;
+namespace VersionSidekick.Tests.Infrastructure;
 
 public sealed class ConflictTests : LiveServices
 {

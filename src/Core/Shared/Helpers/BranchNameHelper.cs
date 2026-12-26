@@ -1,4 +1,4 @@
-namespace MyGit.Shared.Helpers;
+namespace VersionSidekick.Shared.Helpers;
 
 public static class BranchNameHelper
 {

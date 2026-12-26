@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Diffs;
+namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>
 /// Splits code into coloured pieces, one line at a time. It is deliberately simple: a diff rarely

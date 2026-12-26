@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Diffs;
+namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>A parsed diff. Left and Right always have the same number of lines, so they scroll together.</summary>
 public record DiffContent(

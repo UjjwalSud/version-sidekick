@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 
-namespace MyGit.App.Behaviors;
+namespace VersionSidekick.App.Behaviors;
 
 /// <summary>Lets a click on the button of an open popup close it. Without this, the same click would open it again.</summary>
 public static class PickerBehavior

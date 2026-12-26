@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
 
-namespace MyGit.Infrastructure.Repositories;
+namespace VersionSidekick.Infrastructure.Repositories;
 
-/// <summary>Checks that the installed Git has every command MyGit uses.</summary>
+/// <summary>Checks that the installed Git has every command VersionSidekick uses.</summary>
 public static partial class GitVersion
 {
     /// <summary>The first version that can show untracked files in a stash.</summary>
@@ -12,7 +12,7 @@ public static partial class GitVersion
     {
         var match = Number().Match(text);
         if (match.Success && Version.Parse(match.Value) < Minimum)
-            throw new GitException(GitErrorKind.UnsupportedGit, $"MyGit needs Git {Minimum} or newer, but found: {text}");
+            throw new GitException(GitErrorKind.UnsupportedGit, $"VersionSidekick needs Git {Minimum} or newer, but found: {text}");
     }
 
     [GeneratedRegex(@"\d+\.\d+")]

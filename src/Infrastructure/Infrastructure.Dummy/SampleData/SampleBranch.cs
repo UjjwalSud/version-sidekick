@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.SampleData;
+namespace VersionSidekick.Infrastructure.Dummy.SampleData;
 
 public class SampleBranch(string name, IEnumerable<SampleCommit> commits, string? upstream = null)
 {

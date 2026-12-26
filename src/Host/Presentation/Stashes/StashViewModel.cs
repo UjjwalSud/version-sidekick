@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Stashes;
+namespace VersionSidekick.Presentation.Stashes;
 
 /// <summary>A stash with its actions.</summary>
 public class StashViewModel(Stash stash, StashesViewModel owner)

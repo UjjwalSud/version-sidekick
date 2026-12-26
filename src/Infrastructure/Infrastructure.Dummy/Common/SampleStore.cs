@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Common;
+namespace VersionSidekick.Infrastructure.Dummy.Common;
 
 /// <summary>
 /// Holds the sample repositories, shared by every dummy service so that an action in one is visible in the others.

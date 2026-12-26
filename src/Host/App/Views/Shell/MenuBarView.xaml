@@ -1,7 +1,7 @@
-<UserControl x:Class="MyGit.App.Views.Shell.MenuBarView"
+<UserControl x:Class="VersionSidekick.App.Views.Shell.MenuBarView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:s="clr-namespace:MyGit.Presentation.Common;assembly=MyGit.Presentation">
+             xmlns:s="clr-namespace:VersionSidekick.Presentation.Common;assembly=VersionSidekick.Presentation">
     <Border Style="{StaticResource Bar}" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource LineSoft}" Height="29">
         <Menu VerticalAlignment="Center">
             <MenuItem Header="_File">

@@ -1,7 +1,7 @@
-using MyGit.Infrastructure.Common;
+using VersionSidekick.Infrastructure.Common;
 using System.Runtime.CompilerServices;
 
-namespace MyGit.Tests.Common;
+namespace VersionSidekick.Tests.Common;
 
 /// <summary>Creates throwaway repositories and deletes them afterwards.</summary>
 public sealed class TempRepositories : IDisposable
@@ -11,14 +11,14 @@ public sealed class TempRepositories : IDisposable
     /// <summary>Starting Git is slow on Windows, so the sample repositories are created once and copied for each test.</summary>
     private static readonly Lazy<Task<string>> Samples = new(CreateSamplesAsync);
 
-    public string Root { get; } = Directory.CreateTempSubdirectory("mygit-tests-").FullName;
+    public string Root { get; } = Directory.CreateTempSubdirectory("version-sidekick-tests-").FullName;
 
     /// <summary>Keeps the user's Git configuration, credentials and prompts out of every test.</summary>
     [ModuleInitializer]
     internal static void IsolateGit()
     {
         // The test host can be stopped before it has cleaned up, so remove what older runs left behind.
-        foreach (var folder in Directory.GetDirectories(Path.GetTempPath(), "mygit-tests-*").Where(f => Directory.GetCreationTimeUtc(f) < DateTime.UtcNow.AddHours(-1)))
+        foreach (var folder in Directory.GetDirectories(Path.GetTempPath(), "version-sidekick-tests-*").Where(f => Directory.GetCreationTimeUtc(f) < DateTime.UtcNow.AddHours(-1)))
         {
             try
             {
@@ -30,7 +30,7 @@ public sealed class TempRepositories : IDisposable
             }
         }
 
-        var config = Path.Combine(Path.GetTempPath(), $"mygit-tests-{Environment.ProcessId}.gitconfig");
+        var config = Path.Combine(Path.GetTempPath(), $"version-sidekick-tests-{Environment.ProcessId}.gitconfig");
         File.WriteAllText(config, "[user]\n\tname = Test User\n\temail = test@example.com\n[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n");
         AppDomain.CurrentDomain.ProcessExit += (_, _) => File.Delete(config);
 
@@ -65,7 +65,7 @@ public sealed class TempRepositories : IDisposable
 
     private static async Task<string> CreateSamplesAsync()
     {
-        var root = Directory.CreateTempSubdirectory("mygit-tests-").FullName;
+        var root = Directory.CreateTempSubdirectory("version-sidekick-tests-").FullName;
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Delete(root);
         await GitAsync(root, "init", "--template=", "empty");
         var local = Path.Combine(root, "local");

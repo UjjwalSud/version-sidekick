@@ -1,7 +1,7 @@
-<UserControl x:Class="MyGit.App.Views.Repositories.RepositoriesView"
+<UserControl x:Class="VersionSidekick.App.Views.Repositories.RepositoriesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:MyGit.App.Controls">
+             xmlns:c="clr-namespace:VersionSidekick.App.Controls">
     <DockPanel>
         <Border Style="{StaticResource DocumentHeader}">
             <DockPanel>

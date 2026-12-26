@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.History;
+namespace VersionSidekick.Infrastructure.History;
 
 /// <summary>Commit history using the installed Git.</summary>
 public class HistoryService(GitRunner runner) : GitServiceBase(runner), IHistoryService

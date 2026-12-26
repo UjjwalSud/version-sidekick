@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace MyGit.App.Views.Sync;
+namespace VersionSidekick.App.Views.Sync;
 
 public partial class SyncView : UserControl
 {

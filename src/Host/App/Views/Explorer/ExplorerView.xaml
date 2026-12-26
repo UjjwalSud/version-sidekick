@@ -1,8 +1,8 @@
-<UserControl x:Class="MyGit.App.Views.Explorer.ExplorerView"
+<UserControl x:Class="VersionSidekick.App.Views.Explorer.ExplorerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:MyGit.App.Controls"
-             xmlns:p="clr-namespace:MyGit.Presentation.Explorer;assembly=MyGit.Presentation">
+             xmlns:c="clr-namespace:VersionSidekick.App.Controls"
+             xmlns:p="clr-namespace:VersionSidekick.Presentation.Explorer;assembly=VersionSidekick.Presentation">
     <UserControl.Resources>
         <ContextMenu x:Key="BranchMenu">
             <MenuItem Header="Switch to this branch" Command="{Binding Branch.SwitchCommand}" IsEnabled="{Binding Branch.IsOther}" />

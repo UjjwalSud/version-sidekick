@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Common;
+namespace VersionSidekick.Presentation.Common;
 
 /// <summary>Explains failures in plain words. Git's own message goes to the output panel.</summary>
 public static class ErrorText
@@ -6,7 +6,7 @@ public static class ErrorText
     public static string For(GitException error) => error.Kind switch
     {
         GitErrorKind.GitNotFound => "Git was not found. Install Git for Windows and try again.",
-        GitErrorKind.UnsupportedGit => "MyGit needs Git 2.32 or newer. Update Git for Windows and try again.",
+        GitErrorKind.UnsupportedGit => "VersionSidekick needs Git 2.32 or newer. Update Git for Windows and try again.",
         GitErrorKind.NotARepository => "This folder is not a Git repository.",
         GitErrorKind.UnsafeRepository => "Git blocked this repository because another user owns the folder.",
         GitErrorKind.RepositoryLocked => "Another Git process is using this repository. Try again shortly.",

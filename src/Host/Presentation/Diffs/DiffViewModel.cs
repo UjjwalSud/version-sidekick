@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Diffs;
+namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>The comparison of one file.</summary>
 public partial class DiffViewModel(RepositorySession session, DiffSettings settings) : ObservableObject

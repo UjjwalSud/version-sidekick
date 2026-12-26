@@ -1,3 +1,3 @@
-namespace MyGit.Domain.Enums.Conflicts;
+namespace VersionSidekick.Domain.Enums.Conflicts;
 
 public enum ConflictSide { Ours, Theirs }

@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Changes;
+namespace VersionSidekick.Infrastructure.Changes;
 
 /// <summary>Operations on uncommitted changes using the installed Git.</summary>
 public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeService

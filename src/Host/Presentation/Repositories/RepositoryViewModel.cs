@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Repositories;
+namespace VersionSidekick.Presentation.Repositories;
 
 /// <summary>A recent repository with its actions.</summary>
 public class RepositoryViewModel(string path, RepositorySession session, RepositoriesViewModel owner)

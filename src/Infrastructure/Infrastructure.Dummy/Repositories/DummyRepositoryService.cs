@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Repositories;
+namespace VersionSidekick.Infrastructure.Dummy.Repositories;
 
 /// <summary>Repository operations on the in-memory sample repositories.</summary>
 public class DummyRepositoryService(SampleStore store) : DummyServiceBase(store), IRepositoryService

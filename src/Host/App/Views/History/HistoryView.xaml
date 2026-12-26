@@ -1,7 +1,7 @@
-<UserControl x:Class="MyGit.App.Views.History.HistoryView"
+<UserControl x:Class="VersionSidekick.App.Views.History.HistoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:MyGit.App.Views.History">
+             xmlns:local="clr-namespace:VersionSidekick.App.Views.History">
     <DockPanel>
         <Border Style="{StaticResource DocumentHeader}">
             <DockPanel>

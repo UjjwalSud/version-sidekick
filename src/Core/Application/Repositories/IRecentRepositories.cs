@@ -1,4 +1,4 @@
-namespace MyGit.Application.Repositories;
+namespace VersionSidekick.Application.Repositories;
 
 /// <summary>Recently opened repository paths, newest first.</summary>
 public interface IRecentRepositories

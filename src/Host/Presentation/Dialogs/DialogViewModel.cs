@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Dialogs;
+namespace VersionSidekick.Presentation.Dialogs;
 
 /// <summary>A confirmation or a request for one line of text.</summary>
 public partial class DialogViewModel(string title, string message, string action, bool hasInput) : ObservableObject

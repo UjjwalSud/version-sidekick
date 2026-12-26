@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Common;
+namespace VersionSidekick.Presentation.Common;
 
 /// <summary>Base for every screen: gives access to the session and keeps command states current.</summary>
 public abstract class ScreenViewModel : ObservableObject

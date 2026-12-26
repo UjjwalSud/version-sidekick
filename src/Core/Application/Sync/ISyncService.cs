@@ -1,4 +1,4 @@
-namespace MyGit.Application.Sync;
+namespace VersionSidekick.Application.Sync;
 
 /// <summary>Exchanges commits with the remote and previews them. Failures raise <see cref="GitException"/>.</summary>
 public interface ISyncService

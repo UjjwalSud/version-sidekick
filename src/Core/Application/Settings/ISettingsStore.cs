@@ -1,6 +1,6 @@
-namespace MyGit.Application.Settings;
+namespace VersionSidekick.Application.Settings;
 
-/// <summary>Keeps the user's MyGit settings.</summary>
+/// <summary>Keeps the user's VersionSidekick settings.</summary>
 public interface ISettingsStore
 {
     AppSettings Current { get; }

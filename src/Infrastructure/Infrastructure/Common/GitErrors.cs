@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace MyGit.Infrastructure.Common;
+namespace VersionSidekick.Infrastructure.Common;
 
 /// <summary>Turns Git's error text into a category. The first match wins, so order matters.</summary>
 public static partial class GitErrors

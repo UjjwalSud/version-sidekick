@@ -1,14 +1,14 @@
-using MyGit.Infrastructure.Dummy.Branches;
-using MyGit.Infrastructure.Dummy.Changes;
-using MyGit.Infrastructure.Dummy.Common;
-using MyGit.Infrastructure.Dummy.Conflicts;
-using MyGit.Infrastructure.Dummy.History;
-using MyGit.Infrastructure.Dummy.Repositories;
-using MyGit.Infrastructure.Dummy.SampleData;
-using MyGit.Infrastructure.Dummy.Stashes;
-using MyGit.Infrastructure.Dummy.Sync;
+using VersionSidekick.Infrastructure.Dummy.Branches;
+using VersionSidekick.Infrastructure.Dummy.Changes;
+using VersionSidekick.Infrastructure.Dummy.Common;
+using VersionSidekick.Infrastructure.Dummy.Conflicts;
+using VersionSidekick.Infrastructure.Dummy.History;
+using VersionSidekick.Infrastructure.Dummy.Repositories;
+using VersionSidekick.Infrastructure.Dummy.SampleData;
+using VersionSidekick.Infrastructure.Dummy.Stashes;
+using VersionSidekick.Infrastructure.Dummy.Sync;
 
-namespace MyGit.Tests.Dummy;
+namespace VersionSidekick.Tests.Dummy;
 
 public class DummyServicesTests
 {

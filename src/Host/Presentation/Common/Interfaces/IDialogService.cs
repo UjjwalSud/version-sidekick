@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Common.Interfaces;
+namespace VersionSidekick.Presentation.Common.Interfaces;
 
 /// <summary>Asks the user something. Implemented by the desktop app.</summary>
 public interface IDialogService

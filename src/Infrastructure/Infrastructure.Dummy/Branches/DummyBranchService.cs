@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Branches;
+namespace VersionSidekick.Infrastructure.Dummy.Branches;
 
 /// <summary>Branch operations on the in-memory sample repositories.</summary>
 public class DummyBranchService(SampleStore store) : DummyServiceBase(store), IBranchService

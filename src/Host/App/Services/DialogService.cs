@@ -1,9 +1,9 @@
 using Microsoft.Win32;
-using MyGit.App.Views.Dialogs;
-using MyGit.Presentation.Common.Interfaces;
-using MyGit.Presentation.Dialogs;
+using VersionSidekick.App.Views.Dialogs;
+using VersionSidekick.Presentation.Common.Interfaces;
+using VersionSidekick.Presentation.Dialogs;
 
-namespace MyGit.App.Services;
+namespace VersionSidekick.App.Services;
 
 /// <summary>Shows dialogs over the main window.</summary>
 public class DialogService : IDialogService

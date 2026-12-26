@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Settings;
+namespace VersionSidekick.Presentation.Settings;
 
 /// <summary>The Settings document.</summary>
 public partial class SettingsViewModel : DocumentViewModel

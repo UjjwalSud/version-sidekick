@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Repositories;
+namespace VersionSidekick.Infrastructure.Dummy.Repositories;
 
 /// <summary>Starts with every sample repository, plus one that no longer exists.</summary>
 public class DummyRecentRepositories : IRecentRepositories

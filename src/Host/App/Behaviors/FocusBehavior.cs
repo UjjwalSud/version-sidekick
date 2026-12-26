@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-namespace MyGit.App.Behaviors;
+namespace VersionSidekick.App.Behaviors;
 
 /// <summary>Moves the keyboard focus to an element when it appears.</summary>
 public static class FocusBehavior

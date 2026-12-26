@@ -1,4 +1,4 @@
-namespace MyGit.Presentation.Sync;
+namespace VersionSidekick.Presentation.Sync;
 
 /// <summary>The Incoming / outgoing document, and the fetch, pull and push commands.</summary>
 public partial class SyncViewModel(RepositorySession session, ISyncService sync, IHistoryService history, DiffSettings settings)

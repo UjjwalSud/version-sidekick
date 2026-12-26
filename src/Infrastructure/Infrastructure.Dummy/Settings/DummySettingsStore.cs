@@ -1,4 +1,4 @@
-namespace MyGit.Infrastructure.Dummy.Settings;
+namespace VersionSidekick.Infrastructure.Dummy.Settings;
 
 /// <summary>Settings that last until the app closes.</summary>
 public class DummySettingsStore : ISettingsStore
