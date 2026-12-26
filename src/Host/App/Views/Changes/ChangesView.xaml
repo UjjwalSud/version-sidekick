@@ -1,0 +1,99 @@
+<UserControl x:Class="MyGit.App.Views.Changes.ChangesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:MyGit.App.Controls"
+             xmlns:p="clr-namespace:MyGit.Presentation.Changes;assembly=MyGit.Presentation"
+             xmlns:s="clr-namespace:MyGit.Presentation.Common;assembly=MyGit.Presentation">
+    <UserControl.Resources>
+        <ContextMenu x:Key="WorkingFileMenu">
+            <MenuItem Header="{Binding StageText}" Command="{Binding StageCommand}" />
+            <MenuItem Header="Use ours" Command="{Binding UseOursCommand}" Visibility="{Binding IsConflicted, Converter={StaticResource VisibleWhen}}" />
+            <MenuItem Header="Use theirs" Command="{Binding UseTheirsCommand}" Visibility="{Binding IsConflicted, Converter={StaticResource VisibleWhen}}" />
+            <MenuItem Header="Discard changes…" Command="{Binding DiscardCommand}" Visibility="{Binding CanDiscard, Converter={StaticResource VisibleWhen}}" />
+            <Separator />
+            <MenuItem Header="Open in Windows Explorer" Command="{Binding Location.OpenInExplorerCommand}" />
+            <MenuItem Header="Copy path" Command="{Binding Location.CopyCommand}" />
+        </ContextMenu>
+
+        <DataTemplate DataType="{x:Type p:ChangeGroupViewModel}">
+            <Border Background="{DynamicResource Toolbar}" Height="26" Padding="3,0">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="{Binding ActionText}" Command="{Binding ActionCommand}" FontSize="11"
+                            Visibility="{Binding ActionText, Converter={StaticResource VisibleWhen}}" />
+                    <ToggleButton Style="{StaticResource TreeExpander}" IsChecked="{Binding IsExpanded, Mode=OneWay}" Command="{Binding ToggleCommand}"
+                                  AutomationProperties.Name="{Binding Title}" />
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="11" Margin="4,0" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type p:WorkingFileViewModel}">
+            <Border Height="27" Padding="5,0" Background="Transparent" ToolTip="{Binding Path}" ContextMenu="{StaticResource WorkingFileMenu}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" BorderBrush="{DynamicResource Line}" c:Icon.Before="{Binding StageIcon}"
+                            Command="{Binding StageCommand}" ToolTip="{Binding StageText}" AutomationProperties.Name="{Binding StageText}" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource ChangeFlag}" />
+                    <c:Icon Kind="file" Foreground="{DynamicResource Muted}" Margin="4,0" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="Enter" Command="{Binding CommitCommand}" />
+    </UserControl.InputBindings>
+
+    <Border Style="{StaticResource Dock}">
+        <DockPanel>
+            <Border Style="{StaticResource DockHeader}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="fetch" ToolTip="Refresh changes (F5)" AutomationProperties.Name="Refresh changes"
+                            Command="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    <c:Icon Kind="file" Margin="0,0,5,0" />
+                    <TextBlock Text="Git Changes" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource Bar}" Background="Transparent" Padding="7">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="Review" VerticalAlignment="Center"
+                            Command="{Binding DataContext.ShowCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{x:Static s:DocumentKind.Incoming}" />
+                    <c:Icon Kind="branch" Margin="0,0,6,0" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding Session.BranchName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding SyncText}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource Bar}" Background="{DynamicResource Removed}" Padding="7,4" Visibility="{Binding IsMerging, Converter={StaticResource VisibleWhen}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="Abort merge" Command="{Binding AbortMergeCommand}" />
+                    <TextBlock Text="Merge in progress" Foreground="{DynamicResource Bad}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource Bar}" Background="Transparent" Padding="8">
+                <StackPanel>
+                    <TextBox Tag="Enter a commit message…" Text="{Binding CommitMessage, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                             TextWrapping="Wrap" VerticalContentAlignment="Top" MinHeight="54" MaxHeight="135" VerticalScrollBarVisibility="Auto" SpellCheck.IsEnabled="True" />
+                    <CheckBox Content="Amend last commit" IsChecked="{Binding Amend}" Margin="0,7" />
+                    <Button Style="{StaticResource PrimaryButton}" c:Icon.Before="check" Content="Commit staged" Command="{Binding CommitCommand}" ToolTip="Ctrl+Enter" />
+                </StackPanel>
+            </Border>
+
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="5">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Count, StringFormat={}{0} files changed}" Style="{StaticResource MutedText}" />
+                    <Button Style="{StaticResource OutlineButton}" HorizontalAlignment="Left" c:Icon.Before="stash" Content="Stashes"
+                            Command="{Binding DataContext.ShowCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{x:Static s:DocumentKind.Stashes}" />
+                </DockPanel>
+            </Border>
+
+            <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="Changes" />
+        </DockPanel>
+    </Border>
+</UserControl>

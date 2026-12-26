@@ -1,0 +1,72 @@
+namespace MyGit.Presentation.Diffs;
+
+/// <summary>The comparison of one file.</summary>
+public partial class DiffViewModel(RepositorySession session, DiffSettings settings) : ObservableObject
+{
+    private CancellationTokenSource? _loading;
+
+    public DiffSettings Settings { get; } = settings;
+
+    [ObservableProperty] public partial DiffContent Content { get; private set; } = DiffContent.Empty;
+    [ObservableProperty] public partial bool HasFile { get; private set; }
+    [ObservableProperty] public partial bool IsLoading { get; private set; }
+    [ObservableProperty] public partial string Name { get; private set; } = "";
+    [ObservableProperty] public partial string Path { get; private set; } = "";
+    [ObservableProperty] public partial string Description { get; private set; } = "";
+    [ObservableProperty] public partial string Before { get; private set; } = "";
+    [ObservableProperty] public partial string After { get; private set; } = "";
+
+    /// <summary>Explorer and copy actions; null when the diff covers several files.</summary>
+    [ObservableProperty] public partial PathViewModel? Location { get; private set; }
+
+    public void Clear()
+    {
+        _loading?.Cancel();
+        HasFile = false;
+        IsLoading = false;
+        Content = DiffContent.Empty;
+    }
+
+    public Task ShowFileAsync(FileChange file, string before, string after, Func<CancellationToken, Task<string>> load)
+    {
+        Location = session.CreatePath(file.Path);
+        return ShowAsync(file.Path.Split('/')[^1], file.OldPath is null ? file.Path : $"{file.OldPath} → {file.Path}",
+            $"{file.Kind} file", before, after, load, showFileNames: false);
+    }
+
+    /// <summary>Shows changes to several files as one diff.</summary>
+    public Task ShowAllAsync(string name, string before, string after, Func<CancellationToken, Task<string>> load)
+    {
+        Location = null;
+        return ShowAsync(name, "All files", "Several files", before, after, load, showFileNames: true);
+    }
+
+    /// <summary>Cancels the previous load, so that a slow diff cannot replace a newer one.</summary>
+    private async Task ShowAsync(string name, string path, string description, string before, string after,
+        Func<CancellationToken, Task<string>> load, bool showFileNames)
+    {
+        _loading?.Cancel();
+        var current = _loading = new CancellationTokenSource();
+        (Name, Path, Description, Before, After) = (name, path, description, before, after);
+        HasFile = true;
+        IsLoading = true;
+        try
+        {
+            var text = await load(current.Token);
+            var content = await Task.Run(() => DiffParser.Parse(text, name, showFileNames), current.Token);
+            if (!current.IsCancellationRequested) Content = content;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (GitException ex)
+        {
+            Content = DiffContent.Empty;
+            session.ShowError(ex);
+        }
+        finally
+        {
+            if (_loading == current) IsLoading = false;
+        }
+    }
+}

@@ -1,0 +1,108 @@
+# Architecture Overview
+
+- **Status:** Active
+- **Last Verified:** 2026-12-27
+- **Reference:** follows the clean architecture of `hiring-solution-app/API`, with MVVM for the desktop UI
+
+## Projects
+
+| Project | Contains | May reference |
+|---|---|---|
+| `src/Core/Shared` | General helpers | Nothing |
+| `src/Core/Domain` | Models and enums | Shared |
+| `src/Core/Application` | Service interfaces and exceptions | Domain, Shared |
+| `src/Infrastructure/Infrastructure` | Live services, which run the installed Git | Application, Domain, Shared |
+| `src/Infrastructure/Infrastructure.Dummy` | Dummy services and sample repositories | Application, Domain, Shared |
+| `src/Host/Presentation` | ViewModels; no WPF | Application, Domain, Shared |
+| `src/Host/App` | Views, styles, Windows services and startup | Presentation; both Infrastructure projects at startup only |
+| `src/Tests` | Automated tests, in folders matching the layers | All |
+
+```
+                 App
+        ┌─────────┼──────────────┐
+        ▼         ▼              ▼
+ Presentation  Infrastructure  Infrastructure.Dummy
+        └─────────┼──────────────┘
+                  ▼
+      Application → Domain → Shared
+```
+
+`ArchitectureTests` fails if a layer references something it should not.
+
+Folders and project files have short names. Each project file sets its `RootNamespace` and `AssemblyName` to `MyGit.<Project>`, such as `MyGit.App`. `Infrastructure` and `Host` match the API; there is no `Migrators`, because MyGit has no database.
+
+## Modules
+
+Each module has its own folder, with the same name, in every project where it has code.
+
+| Module | Interface | Responsibility |
+|---|---|---|
+| `Repositories` | `IRepositoryService`, `IRecentRepositories` | Open, clone, init, status, identity, recent list |
+| `Changes` | `IChangeService` | Diff, stage, unstage, discard, commit |
+| `History` | `IHistoryService` | Commits, their files and diffs |
+| `Branches` | `IBranchService` | List, create, switch, delete, merge |
+| `Sync` | `ISyncService` | Fetch, pull, push, publish, incoming and outgoing previews |
+| `Stashes` | `IStashService` | Save, list, apply, drop |
+| `Conflicts` | `IConflictService` | Resolve and abort |
+
+- Code used by several modules in one project goes in its `Common` folder.
+- Enums are in `Domain/Enums/<Module>`.
+- General helpers are in `Shared/Helpers`.
+- Views are in `App/Views/<Module>`, and shared styles and templates in `App/Styles`.
+- The main window's View and ViewModel are in `Shell`.
+- UI-only parts have folders of their own in `Presentation` and `App/Views`: `Diffs`, `Explorer`, `Output`, `Settings`, `Dialogs`.
+- `App` also has `Controls`, `Behaviors`, `Converters` and `Services`, for what XAML cannot do alone.
+
+## MVVM
+
+```
+View (XAML)  →  ViewModel  →  service interface  →  live or dummy service
+```
+
+- **Views bind only to ViewModels.** They never see domain models or services. List items have their own ViewModels, such as `FileChangeViewModel`.
+- **No logic in code-behind.** Views use commands, not event handlers.
+- **ViewModels have no WPF types.** Windows features are behind interfaces, such as `IDialogService`, and implemented in `App/Services`.
+- **`ScreenViewModel`** is the base for every screen, and **`RepositorySession`** holds the open repository and runs one operation at a time.
+- **`MainViewModel`** opens documents (`DocumentViewModel`) as tabs and reloads every panel after an operation.
+
+## Dummy and live providers
+
+Both implement the same interfaces. `App.xaml.cs` registers one of them: `AddDummyInfrastructure()` with `--dummy`, otherwise `AddInfrastructure()`. No View or ViewModel knows which is active.
+
+## Conventions
+
+- Each library registers its own services in its `Startup.cs`.
+- Git calls are asynchronous, take a `CancellationToken` and never block the UI. Network operations report progress.
+- Expected failures raise a `GitException` with a `GitErrorKind` and Git's original message. Both providers use the same kinds.
+- MyGit requires Git for Windows, and never reads or stores passwords or tokens.
+
+## Adding a feature
+
+1. Add models or enums to `Domain`, in the module's folder.
+2. Add the method to the module's interface in `Application`.
+3. Implement it in both Infrastructure projects.
+4. Add the ViewModel in `Presentation`, then the View in `App`.
+5. Register new services and ViewModels in their `Startup.cs`, and add tests.
+
+## Technical decisions
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Runtime | .NET 10 | Long-term support |
+| Git access | Installed `git.exe` | Reuses the user's configuration, hooks, SSH keys and Git Credential Manager |
+| MVVM | CommunityToolkit.Mvvm | Removes boilerplate without imposing a framework |
+| Object creation | Microsoft.Extensions.DependencyInjection | Same approach as the API; suits one service per module |
+| Tests | xUnit, with temporary repositories for Git tests | Exercises real Git without touching user repositories |
+
+No repositories pattern, CQRS or MediatR, the same as in the API.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `slnx` | Solution file |
+| `global.json`, `nuget.config` | .NET SDK version and package source; must stay at the root |
+| `src/` | All projects, including tests |
+| `Wiki/` | Documentation, tickets and plans |
+
+Related: [Git Operations](Git-Operations.md), [Decisions](../Decisions/INDEX.md), [Rules](../Rules/INDEX.md).

@@ -1,0 +1,9 @@
+global using MyGit.Domain.Branches;
+global using MyGit.Domain.Changes;
+global using MyGit.Domain.Enums.Changes;
+global using MyGit.Domain.Enums.Common;
+global using MyGit.Domain.Enums.Conflicts;
+global using MyGit.Domain.Enums.Sync;
+global using MyGit.Domain.History;
+global using MyGit.Domain.Repositories;
+global using MyGit.Domain.Stashes;

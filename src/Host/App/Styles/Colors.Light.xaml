@@ -1,0 +1,35 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Chrome" Color="#E9ECF0" />
+    <SolidColorBrush x:Key="Panel" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="Editor" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Line" Color="#CBD0D6" />
+    <SolidColorBrush x:Key="LineSoft" Color="#E2E5E9" />
+    <SolidColorBrush x:Key="Text" Color="#26313D" />
+    <SolidColorBrush x:Key="Muted" Color="#657181" />
+    <SolidColorBrush x:Key="Accent" Color="#126C78" />
+    <SolidColorBrush x:Key="AccentText" Color="#126C78" />
+    <SolidColorBrush x:Key="AccentSoft" Color="#D8ECEE" />
+    <SolidColorBrush x:Key="AccentHover" Color="#0B5964" />
+    <SolidColorBrush x:Key="Selected" Color="#E0EBED" />
+    <SolidColorBrush x:Key="Hover" Color="#EDF1F3" />
+    <SolidColorBrush x:Key="Toolbar" Color="#F0F2F4" />
+    <SolidColorBrush x:Key="Added" Color="#E4F4E6" />
+    <SolidColorBrush x:Key="Removed" Color="#FBE4E6" />
+    <SolidColorBrush x:Key="Good" Color="#21723A" />
+    <SolidColorBrush x:Key="Bad" Color="#A63243" />
+    <!-- Code -->
+    <SolidColorBrush x:Key="Code.Keyword" Color="#0000FF" />
+    <SolidColorBrush x:Key="Code.Text" Color="#A31515" />
+    <SolidColorBrush x:Key="Code.Comment" Color="#008000" />
+    <SolidColorBrush x:Key="Code.Number" Color="#098658" />
+    <SolidColorBrush x:Key="Code.Tag" Color="#800000" />
+    <SolidColorBrush x:Key="Code.Bracket" Color="#0000FF" />
+    <SolidColorBrush x:Key="Code.Attribute" Color="#D00000" />
+    <SolidColorBrush x:Key="Code.Type" Color="#1F7188" />
+    <SolidColorBrush x:Key="Code.Method" Color="#74531F" />
+    <SolidColorBrush x:Key="Code.Name" Color="#1F377F" />
+    <SolidColorBrush x:Key="Code.Guide" Color="#D5D9DE" />
+    <!-- Used by Windows for the corner between two scroll bars. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#F8F9FA" />
+</ResourceDictionary>

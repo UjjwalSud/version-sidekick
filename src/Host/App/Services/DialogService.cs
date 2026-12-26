@@ -1,0 +1,28 @@
+using Microsoft.Win32;
+using MyGit.App.Views.Dialogs;
+using MyGit.Presentation.Common.Interfaces;
+using MyGit.Presentation.Dialogs;
+
+namespace MyGit.App.Services;
+
+/// <summary>Shows dialogs over the main window.</summary>
+public class DialogService : IDialogService
+{
+    public bool Confirm(string title, string message, string action) =>
+        Show(new DialogViewModel(title, message, action, hasInput: false));
+
+    public string? Prompt(string title, string label, string action)
+    {
+        var dialog = new DialogViewModel(title, label, action, hasInput: true);
+        return Show(dialog) ? dialog.Input.Trim() : null;
+    }
+
+    public string? PickFolder(string title)
+    {
+        var dialog = new OpenFolderDialog { Title = title };
+        return dialog.ShowDialog() == true ? dialog.FolderName : null;
+    }
+
+    private static bool Show(DialogViewModel viewModel) =>
+        new DialogWindow { DataContext = viewModel, Owner = System.Windows.Application.Current.MainWindow }.ShowDialog() == true;
+}

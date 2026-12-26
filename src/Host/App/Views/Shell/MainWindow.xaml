@@ -1,0 +1,156 @@
+<Window x:Class="MyGit.App.Views.Shell.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:MyGit.App.Controls"
+        xmlns:b="clr-namespace:MyGit.App.Behaviors"
+        xmlns:shell="clr-namespace:MyGit.App.Views.Shell"
+        xmlns:explorer="clr-namespace:MyGit.App.Views.Explorer"
+        xmlns:changes="clr-namespace:MyGit.App.Views.Changes"
+        xmlns:output="clr-namespace:MyGit.App.Views.Output"
+        xmlns:sync="clr-namespace:MyGit.App.Views.Sync"
+        xmlns:history="clr-namespace:MyGit.App.Views.History"
+        xmlns:repositories="clr-namespace:MyGit.App.Views.Repositories"
+        xmlns:stashes="clr-namespace:MyGit.App.Views.Stashes"
+        xmlns:settings="clr-namespace:MyGit.App.Views.Settings"
+        xmlns:s="clr-namespace:MyGit.Presentation.Common;assembly=MyGit.Presentation"
+        xmlns:changesVm="clr-namespace:MyGit.Presentation.Changes;assembly=MyGit.Presentation"
+        xmlns:syncVm="clr-namespace:MyGit.Presentation.Sync;assembly=MyGit.Presentation"
+        xmlns:historyVm="clr-namespace:MyGit.Presentation.History;assembly=MyGit.Presentation"
+        xmlns:repositoriesVm="clr-namespace:MyGit.Presentation.Repositories;assembly=MyGit.Presentation"
+        xmlns:stashesVm="clr-namespace:MyGit.Presentation.Stashes;assembly=MyGit.Presentation"
+        xmlns:settingsVm="clr-namespace:MyGit.Presentation.Settings;assembly=MyGit.Presentation"
+        Title="{Binding Session.RepositoryName, StringFormat=MyGit — {0}}"
+        Width="1280" Height="800" MinWidth="960" MinHeight="480" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Chrome}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="12"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+        b:WindowBehavior.HasTitleBarCommands="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="31" ResizeBorderThickness="5" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="O" Command="{Binding Repositories.BrowseCommand}" />
+        <KeyBinding Modifiers="Ctrl" Key="B" Command="{Binding OpenBranchPickerCommand}" />
+        <KeyBinding Modifiers="Ctrl" Key="N" Command="{Binding Branches.CreateCommand}" />
+        <KeyBinding Modifiers="Ctrl+Shift" Key="F" Command="{Binding Sync.FetchCommand}" />
+        <KeyBinding Modifiers="Ctrl+Shift" Key="L" Command="{Binding Sync.PullCommand}" />
+        <KeyBinding Modifiers="Ctrl+Shift" Key="P" Command="{Binding Sync.PushCommand}" />
+        <KeyBinding Modifiers="Ctrl" Key="D1" Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.Incoming}" />
+        <KeyBinding Modifiers="Ctrl" Key="D2" Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.History}" />
+        <KeyBinding Modifiers="Ctrl" Key="D3" Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.Working}" />
+        <KeyBinding Modifiers="Ctrl" Key="OemTilde" Command="{Binding Output.ToggleCommand}" />
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding ClosePickersCommand}" />
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type syncVm:SyncViewModel}"><sync:SyncView /></DataTemplate>
+        <DataTemplate DataType="{x:Type historyVm:HistoryViewModel}"><history:HistoryView /></DataTemplate>
+        <DataTemplate DataType="{x:Type changesVm:WorkingTreeViewModel}"><changes:WorkingTreeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type repositoriesVm:RepositoriesViewModel}"><repositories:RepositoriesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type stashesVm:StashesViewModel}"><stashes:StashesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type settingsVm:SettingsViewModel}"><settings:SettingsView /></DataTemplate>
+    </Window.Resources>
+
+    <Border BorderBrush="{DynamicResource Line}">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="BorderThickness" Value="1" />
+                <Style.Triggers>
+                    <!-- Windows extends a maximized window past the screen edges. -->
+                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Margin" Value="7" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <DockPanel>
+                <!-- Title bar -->
+                <Border Style="{StaticResource Bar}" Background="{DynamicResource Chrome}" Height="31" Padding="8,0,0,0">
+                    <DockPanel>
+                        <Border Width="20" Height="20" CornerRadius="3" Background="{DynamicResource Accent}">
+                            <c:Icon Kind="branch" Width="14" Height="14" Foreground="White" />
+                        </Border>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource TitleBarButton}" c:Icon.Before="close" AutomationProperties.Name="Close"
+                                Command="{x:Static SystemCommands.CloseWindowCommand}" />
+                        <Button DockPanel.Dock="Right" c:Icon.Before="maximize" AutomationProperties.Name="Maximize or restore">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TitleBarButton}">
+                                    <Setter Property="Command" Value="{x:Static SystemCommands.MaximizeWindowCommand}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                            <Setter Property="Command" Value="{x:Static SystemCommands.RestoreWindowCommand}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource TitleBarButton}" c:Icon.Before="minus" AutomationProperties.Name="Minimize"
+                                Command="{x:Static SystemCommands.MinimizeWindowCommand}" />
+                        <TextBlock DockPanel.Dock="Right" Text="Local workspace" Style="{StaticResource MutedText}" Margin="0,0,8,0" />
+                        <TextBlock Text="MyGit" FontWeight="SemiBold" Margin="7,0" VerticalAlignment="Center" />
+                        <TextBlock Text="—" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Session.RepositoryName}" Margin="7,0" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <shell:MenuBarView DockPanel.Dock="Top" />
+                <shell:ToolBarView DockPanel.Dock="Top" />
+                <shell:StatusBarView DockPanel.Dock="Bottom" />
+
+                <!-- Docked panels -->
+                <Grid Margin="4,4,4,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition MinHeight="200" />
+                        <RowDefinition Height="4" />
+                        <RowDefinition Height="{Binding Output.Height, Mode=TwoWay, Converter={StaticResource Pixels}}" MinHeight="27" MaxHeight="300" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="244" MinWidth="170" MaxWidth="420" />
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition MinWidth="300" />
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition Width="288" MinWidth="170" MaxWidth="420" />
+                    </Grid.ColumnDefinitions>
+
+                    <explorer:ExplorerView DataContext="{Binding Explorer}" />
+                    <GridSplitter Grid.Column="1" AutomationProperties.Name="Resize explorer" />
+                    <Border Grid.Column="2" Style="{StaticResource Dock}">
+                        <TabControl ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}">
+                            <TabControl.ItemContainerStyle>
+                                <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                                </Style>
+                            </TabControl.ItemContainerStyle>
+                            <TabControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Kind="{Binding Icon}" Margin="0,0,5,0" />
+                                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                        <Button Style="{StaticResource IconButton}" c:Icon.Before="close" MinWidth="18" MinHeight="18" Padding="0" Margin="6,0,-5,0"
+                                                ToolTip="Close" AutomationProperties.Name="Close tab"
+                                                Visibility="{Binding CanClose, Converter={StaticResource VisibleWhen}}"
+                                                Command="{Binding DataContext.CloseCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </TabControl.ItemTemplate>
+                        </TabControl>
+                    </Border>
+                    <GridSplitter Grid.Column="3" AutomationProperties.Name="Resize Git Changes" />
+                    <changes:ChangesView Grid.Column="4" DataContext="{Binding Changes}" />
+
+                    <GridSplitter Grid.Row="1" Grid.ColumnSpan="5" AutomationProperties.Name="Resize output" />
+                    <output:OutputView Grid.Row="2" Grid.ColumnSpan="5" DataContext="{Binding Output}" />
+                </Grid>
+            </DockPanel>
+
+            <!-- Notification -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,30" MaxWidth="360" Padding="12,9"
+                    Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Accent}" BorderThickness="3,1,1,1"
+                    AutomationProperties.LiveSetting="Polite" Visibility="{Binding Session.Notification, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Text="{Binding Session.Notification}" TextWrapping="Wrap" AutomationProperties.AutomationId="NotificationText" />
+            </Border>
+        </Grid>
+    </Border>
+</Window>

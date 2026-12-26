@@ -1,0 +1,80 @@
+<UserControl x:Class="MyGit.App.Views.Shell.ToolBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:MyGit.App.Controls"
+             xmlns:b="clr-namespace:MyGit.App.Behaviors"
+             xmlns:s="clr-namespace:MyGit.Presentation.Common;assembly=MyGit.Presentation">
+    <UserControl.Resources>
+        <DataTemplate x:Key="BranchItem">
+            <Button Style="{StaticResource PickerItem}" c:Icon.Before="branch" Content="{Binding Name}" Command="{Binding SwitchCommand}" ToolTip="{Binding Name}" />
+        </DataTemplate>
+        <Style x:Key="GroupTitle" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="Margin" Value="5,6,5,3" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource Bar}" Height="36">
+        <DockPanel LastChildFill="False">
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="sun" ToolTip="Toggle theme" AutomationProperties.Name="Toggle theme"
+                    Command="{Binding Settings.ToggleThemeCommand}" VerticalAlignment="Center" />
+            <Button Style="{StaticResource IconButton}" c:Icon.Before="folder" ToolTip="Open repository (Ctrl+O)" AutomationProperties.Name="Open repository"
+                    Command="{Binding Repositories.BrowseCommand}" VerticalAlignment="Center" />
+            <Button Content="Clone" ToolTip="Clone repository" Command="{Binding Repositories.CloneCommand}" VerticalAlignment="Center" />
+            <Rectangle Style="{StaticResource Divider}" />
+
+            <TextBlock Text="Repository:" Style="{StaticResource MutedText}" Margin="3,0,4,0" />
+            <Grid VerticalAlignment="Center">
+                <ToggleButton x:Name="RepositoryPicker" Style="{StaticResource Picker}" Width="180" Height="25" c:Icon.Before="repo"
+                              Content="{Binding Session.RepositoryName}" IsChecked="{Binding IsRepositoryPickerOpen}" AutomationProperties.Name="Choose repository" />
+                <Popup IsOpen="{Binding IsRepositoryPickerOpen}" StaysOpen="False" PlacementTarget="{Binding ElementName=RepositoryPicker}" AllowsTransparency="True">
+                    <Border Style="{StaticResource PopupPanel}" Width="280" Focusable="True" FocusVisualStyle="{x:Null}" b:FocusBehavior.WhenShown="True">
+                        <Border.InputBindings><KeyBinding Key="Escape" Command="{Binding ClosePickersCommand}" /></Border.InputBindings>
+                        <StackPanel>
+                            <TextBlock Text="Recent repositories" Style="{StaticResource GroupTitle}" />
+                            <ItemsControl ItemsSource="{Binding Repositories.Recent}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource PickerItem}" c:Icon.Before="repo" Content="{Binding Name}" Command="{Binding OpenCommand}" ToolTip="{Binding FullPath}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
+
+            <TextBlock Text="Branch:" Style="{StaticResource MutedText}" Margin="8,0,4,0" />
+            <Grid VerticalAlignment="Center">
+                <ToggleButton x:Name="BranchPicker" Style="{StaticResource Picker}" Width="171" Height="25" c:Icon.Before="branch"
+                              Content="{Binding Session.BranchName}" IsChecked="{Binding IsBranchPickerOpen}" AutomationProperties.Name="Choose branch" />
+                <Popup IsOpen="{Binding IsBranchPickerOpen}" StaysOpen="False" PlacementTarget="{Binding ElementName=BranchPicker}" AllowsTransparency="True">
+                    <Border Style="{StaticResource PopupPanel}" Width="300">
+                        <Border.InputBindings><KeyBinding Key="Escape" Command="{Binding ClosePickersCommand}" /></Border.InputBindings>
+                        <DockPanel MaxHeight="420">
+                            <TextBox DockPanel.Dock="Top" Tag="Search local and remote branches…" Text="{Binding Branches.Search, UpdateSourceTrigger=PropertyChanged}"
+                                     b:FocusBehavior.WhenShown="True" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <StackPanel>
+                                    <TextBlock Text="Local" Style="{StaticResource GroupTitle}" />
+                                    <ItemsControl ItemsSource="{Binding Branches.Local}" ItemTemplate="{StaticResource BranchItem}" Focusable="False" />
+                                    <TextBlock Text="Remote" Style="{StaticResource GroupTitle}" />
+                                    <ItemsControl ItemsSource="{Binding Branches.Remote}" ItemTemplate="{StaticResource BranchItem}" Focusable="False" />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Popup>
+            </Grid>
+
+            <Rectangle Style="{StaticResource Divider}" />
+            <Button c:Icon.Before="fetch" Content="Fetch" ToolTip="Fetch (Ctrl+Shift+F)" Command="{Binding Sync.FetchCommand}" VerticalAlignment="Center" />
+            <Button c:Icon.Before="down" Content="{Binding Sync.PullText}" ToolTip="Pull (Ctrl+Shift+L)" Command="{Binding Sync.PullCommand}" VerticalAlignment="Center" />
+            <Button c:Icon.Before="up" Content="{Binding Sync.PushText}" ToolTip="Push (Ctrl+Shift+P)" Command="{Binding Sync.PushCommand}" VerticalAlignment="Center" />
+            <Rectangle Style="{StaticResource Divider}" />
+            <Button c:Icon.Before="compare" Content="Review" ToolTip="Review incoming and outgoing commits" VerticalAlignment="Center"
+                    Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.Incoming}" />
+            <Button c:Icon.Before="history" Content="History" VerticalAlignment="Center"
+                    Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.History}" />
+        </DockPanel>
+    </Border>
+</UserControl>

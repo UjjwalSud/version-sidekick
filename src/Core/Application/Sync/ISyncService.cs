@@ -1,0 +1,15 @@
+namespace MyGit.Application.Sync;
+
+/// <summary>Exchanges commits with the remote and previews them. Failures raise <see cref="GitException"/>.</summary>
+public interface ISyncService
+{
+    Task FetchAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
+    Task PullAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
+    Task PushAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
+    Task PublishBranchAsync(string repository, string remote, IProgress<string>? progress = null, CancellationToken ct = default);
+
+    // Preview against the upstream as of the last fetch
+    Task<IReadOnlyList<Commit>> GetSyncCommitsAsync(string repository, SyncDirection direction, CancellationToken ct = default);
+    Task<IReadOnlyList<FileChange>> GetSyncFilesAsync(string repository, SyncDirection direction, CancellationToken ct = default);
+    Task<string> GetSyncFileDiffAsync(string repository, SyncDirection direction, FileChange file, CancellationToken ct = default);
+}

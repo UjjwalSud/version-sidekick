@@ -1,0 +1,14 @@
+<UserControl x:Class="MyGit.App.Views.Changes.WorkingTreeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="clr-namespace:MyGit.App.Views.Diffs">
+    <DockPanel>
+        <Border Style="{StaticResource DocumentHeader}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Changes.Count, StringFormat={}{0} changes}" Style="{StaticResource MutedText}" />
+                <TextBlock Text="Working tree comparison" Style="{StaticResource DocumentTitle}" />
+            </DockPanel>
+        </Border>
+        <d:DiffView DataContext="{Binding Changes.Diff}" />
+    </DockPanel>
+</UserControl>

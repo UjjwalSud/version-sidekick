@@ -1,0 +1,271 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyGit.Infrastructure.Dummy.SampleData;
+using MyGit.Presentation.Changes;
+using MyGit.Presentation.Common;
+using MyGit.Presentation.Explorer;
+using MyGit.Presentation.Shell;
+
+namespace MyGit.Tests.Presentation;
+
+/// <summary>Every version 1 workflow, on the sample repositories.</summary>
+public class SampleWorkflowTests
+{
+    private readonly FakeDesktop _desktop = new();
+
+    [Fact]
+    public async Task Starts_with_the_most_recent_repository()
+    {
+        var main = await OpenAsync(null);
+        Assert.Equal("operations-workbench", main.Session.RepositoryName);
+        Assert.Equal(["Incoming / outgoing", "History", "Working tree"], main.Documents.Select(d => d.Title));
+        Assert.Equal(("Incoming (3)", "Outgoing (1)"), (main.Sync.IncomingText, main.Sync.OutgoingText));
+        Assert.Equal("main is 3 behind and 1 ahead of origin/main.", main.Sync.StatusText);
+    }
+
+    [Fact]
+    public async Task Incoming_and_outgoing_commits_can_be_reviewed_before_pull_and_push()
+    {
+        var main = await OpenAsync();
+        var review = main.Sync.Review;
+        Assert.Equal("Add validation for required fields", review.SelectedCommit!.Subject);
+        await WaitUntil(() => review.Files.Count == 3 && review.Diff.Content.Added == 3);
+        review.SelectedFile = review.Files[1];
+        await WaitUntil(() => review.Diff.Name == "CaseValidator.cs" && review.Diff.Content.Added == 5);
+
+        main.Sync.IsOutgoing = true;
+        Assert.Equal("Fix case title display", Assert.Single(review.Commits).Subject);
+
+        await main.Sync.FetchCommand.ExecuteAsync(null);
+        Assert.Equal("Pull (4)", main.Sync.PullText);
+        Assert.StartsWith("Last fetched", main.Sync.LastFetched);
+        await main.Sync.PullCommand.ExecuteAsync(null);
+        Assert.Equal("Pull", main.Sync.PullText);
+        await main.Sync.PushCommand.ExecuteAsync(null);
+        Assert.Equal("Push", main.Sync.PushText);
+        Assert.Contains("up to date", main.Sync.StatusText);
+    }
+
+    [Fact]
+    public async Task Declining_a_confirmation_changes_nothing()
+    {
+        var main = await OpenAsync();
+        _desktop.Accept = false;
+        await main.Sync.PullCommand.ExecuteAsync(null);
+        await main.Sync.PushCommand.ExecuteAsync(null);
+        await main.Changes.Unstaged[0].DiscardCommand.ExecuteAsync(null);
+        await main.Branches.Local.First(b => b.Name == "dev").DeleteCommand.ExecuteAsync(null);
+        await main.Branches.Local.First(b => b.Name == "dev").MergeCommand.ExecuteAsync(null);
+        await main.Stashes.Stashes[0].DropCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Pull", "Push", "Discard changes", "Delete branch", "Merge branch", "Drop stash"], _desktop.Asked);
+        Assert.Equal((3, 5, 1), (main.Changes.Unstaged.Count, main.Branches.Local.Count, main.Stashes.Stashes.Count));
+        Assert.Equal("Pull (3)", main.Sync.PullText);
+    }
+
+    [Fact]
+    public async Task Files_can_be_staged_unstaged_and_discarded()
+    {
+        var main = await OpenAsync();
+        await main.Changes.Unstaged[0].StageCommand.ExecuteAsync(null);
+        Assert.Equal(2, main.Changes.Staged.Count);
+        await main.Changes.UnstageAllCommand.ExecuteAsync(null);
+        Assert.Empty(main.Changes.Staged);
+        await main.Changes.Unstaged[0].DiscardCommand.ExecuteAsync(null);
+        Assert.Equal(3, main.Changes.Count);
+
+        var group = main.Changes.Rows.OfType<ChangeGroupViewModel>().Last();
+        group.ToggleCommand.Execute(null);
+        Assert.Empty(main.Changes.Rows.OfType<WorkingFileViewModel>());
+    }
+
+    [Fact]
+    public async Task Amend_starts_from_the_last_message()
+    {
+        var main = await OpenAsync();
+        main.Changes.Amend = true;
+        await WaitUntil(() => main.Changes.CommitMessage.StartsWith("Fix case title display"));
+        main.Changes.CommitMessage = "Reworded";
+        await main.Changes.CommitCommand.ExecuteAsync(null);
+        Assert.Equal("Reworded", main.History.Review.Commits[0].Subject);
+        Assert.Equal("Push (1)", main.Sync.PushText);
+    }
+
+    [Fact]
+    public async Task Branches_can_be_searched_switched_created_published_and_deleted()
+    {
+        var main = await OpenAsync();
+        main.Branches.Search = "GIT-UI";
+        Assert.Empty(main.Branches.Local);
+        await Assert.Single(main.Branches.Remote).SwitchCommand.ExecuteAsync(null);
+        Assert.Equal("feature/git-ui", main.Session.BranchName);
+
+        _desktop.Input = "topic";
+        await main.Branches.CreateCommand.ExecuteAsync(null);
+        Assert.Equal(("topic", "Publish"), (main.Session.BranchName, main.Sync.PushText));
+        await main.Sync.PushCommand.ExecuteAsync(null);
+        Assert.Equal("Push", main.Sync.PushText);
+
+        // This branch is not merged, so a second confirmation is needed.
+        main.Branches.Search = "";
+        _desktop.Asked.Clear();
+        await main.Branches.Local.First(b => b.Name.Contains("AB-33499")).DeleteCommand.ExecuteAsync(null);
+        Assert.Equal(["Delete branch", "Branch not merged"], _desktop.Asked);
+        Assert.DoesNotContain(main.Branches.Local, b => b.Name.Contains("AB-33499"));
+    }
+
+    [Fact]
+    public async Task Switch_that_would_lose_changes_is_refused()
+    {
+        var main = await OpenAsync();
+        await main.Branches.Local.First(b => b.Name == "fix/case-validation").SwitchCommand.ExecuteAsync(null);
+        Assert.StartsWith("This would overwrite", main.Session.Notification);
+        Assert.Equal("main", main.Session.BranchName);
+    }
+
+    [Fact]
+    public async Task Stashes_can_be_saved_viewed_and_popped()
+    {
+        var main = await OpenAsync();
+        await WaitUntil(() => main.Stashes.Diff.Content.Added > 0);
+        _desktop.Input = "later";
+        await main.Stashes.SaveCommand.ExecuteAsync(null);
+        Assert.Equal((0, 2), (main.Changes.Count, main.Stashes.Stashes.Count));
+        await main.Stashes.Stashes[0].PopCommand.ExecuteAsync(null);
+        Assert.Equal((4, 1), (main.Changes.Count, main.Stashes.Stashes.Count));
+    }
+
+    [Fact]
+    public async Task Conflicts_can_be_resolved_and_committed_or_aborted()
+    {
+        var main = await OpenAsync("merge-conflict");
+        Assert.True(main.Changes.IsMerging);
+        main.Changes.CommitMessage = "Merge";
+        Assert.False(main.Changes.CommitCommand.CanExecute(null));
+        while (main.Changes.Conflicted.Count > 0) await main.Changes.Conflicted[0].UseOursCommand.ExecuteAsync(null);
+        await main.Changes.CommitCommand.ExecuteAsync(null);
+        Assert.False(main.Changes.IsMerging);
+
+        var other = await OpenAsync("merge-conflict");
+        await other.Changes.AbortMergeCommand.ExecuteAsync(null);
+        Assert.False(other.Changes.IsMerging);
+    }
+
+    [Fact]
+    public async Task History_loads_more_as_it_scrolls()
+    {
+        var main = await OpenAsync("large-history");
+        Assert.Equal("100+ commits", main.History.CountText);
+        main.History.Review.LoadMoreCommand!.Execute(null);
+        await WaitUntil(() => main.History.Review.Commits.Count == 200);
+    }
+
+    [Fact]
+    public async Task Empty_failing_and_missing_repositories_are_handled()
+    {
+        var empty = await OpenAsync("brand-new");
+        Assert.True(empty.Sync.Review.IsEmpty && empty.History.Review.IsEmpty && empty.Stashes.IsEmpty);
+
+        var failing = await OpenAsync("failing-remote");
+        await failing.Sync.FetchCommand.ExecuteAsync(null);
+        Assert.StartsWith("Sign-in to the remote failed", failing.Session.Notification);
+
+        await failing.Repositories.OpenAsync(SampleRepositories.MissingPath);
+        Assert.Equal("failing-remote", failing.Session.RepositoryName);
+        failing.Repositories.Remove(SampleRepositories.MissingPath);
+        Assert.DoesNotContain(failing.Repositories.Recent, r => r.FullPath == SampleRepositories.MissingPath);
+    }
+
+    [Fact]
+    public async Task Repositories_can_be_opened_cloned_and_created()
+    {
+        var main = await OpenAsync();
+        await main.Repositories.BrowseCommand.ExecuteAsync(null); // Cancelled.
+        Assert.Equal("operations-workbench", main.Session.RepositoryName);
+
+        _desktop.Folder = SampleRepositories.Folder + "clean";
+        await main.Repositories.BrowseCommand.ExecuteAsync(null);
+        Assert.Equal("clean", main.Session.RepositoryName);
+
+        _desktop.Folder = @"C:\Work";
+        _desktop.Input = "https://example.com/team/tools.git";
+        await main.Repositories.CloneCommand.ExecuteAsync(null);
+        Assert.Equal(@"C:\Work\tools", main.Session.Repository);
+
+        _desktop.Folder = @"C:\Work\fresh";
+        await main.Repositories.CreateCommand.ExecuteAsync(null);
+        Assert.Equal("fresh", main.Repositories.Recent[0].Name);
+    }
+
+    [Fact]
+    public async Task Explorer_lists_pages_branches_and_repositories()
+    {
+        var main = await OpenAsync();
+        var root = main.Explorer.Nodes[0];
+        Assert.Equal(["Incoming / outgoing", "History", "Branches", "Stashes (1)"], root.Children.Select(n => n.Title));
+        Assert.Equal(["Local (5)", "Remote (5)"], root.Children[2].Children.Select(n => n.Title));
+
+        root.Children[1].IsSelected = true;
+        main.Explorer.ActivateSelectedCommand.Execute(null);
+        Assert.Same(main.History, main.ActiveDocument);
+        Assert.True(root.Children[1].IsActive);
+
+        root.Children[2].IsExpanded = false;
+        await main.RefreshCommand.ExecuteAsync(null);
+        Assert.False(main.Explorer.Nodes[0].Children[2].IsExpanded);
+        main.Explorer.Search = "dev";
+        Assert.True(main.Explorer.Nodes[0].Children[0].IsExpanded);
+        Assert.Equal(["dev", "origin/dev"], Leaves(main.Explorer.Nodes).Select(n => n.Title));
+    }
+
+    [Fact]
+    public async Task Documents_open_and_close_and_theme_and_paths_work()
+    {
+        var main = await OpenAsync();
+        main.ShowCommand.Execute(DocumentKind.Settings);
+        Assert.Same(main.Settings, main.ActiveDocument);
+        main.CloseCommand.Execute(main.Settings);
+        Assert.Same(main.Sync, main.ActiveDocument);
+        Assert.Equal(3, main.Documents.Count);
+
+        main.Settings.ToggleThemeCommand.Execute(null);
+        Assert.True(_desktop.IsDark);
+
+        var location = main.Changes.Staged[0].Location;
+        location.OpenInExplorerCommand.Execute(null);
+        Assert.StartsWith("Location not found", main.Session.Notification);
+        location.CopyCommand.Execute(null);
+        Assert.Equal(SampleRepositories.DefaultPath + @"\src\ViewModels\CaseViewModel.cs", _desktop.Copied);
+    }
+
+    [Fact]
+    public async Task Fetch_can_be_cancelled()
+    {
+        var main = Create(simulateDelays: true);
+        await main.StartAsync();
+        var fetch = main.Sync.FetchCommand.ExecuteAsync(null);
+        Assert.True(main.Sync.CancelCommand.CanExecute(null));
+        main.Sync.CancelCommand.Execute(null);
+        await fetch;
+        Assert.Equal("Cancelled", main.Session.Message);
+    }
+
+    private MainViewModel Create(bool simulateDelays = false) =>
+        TestServices.Create(dummy: true, simulateDelays, _desktop).GetRequiredService<MainViewModel>();
+
+    private async Task<MainViewModel> OpenAsync(string? name = "operations-workbench")
+    {
+        var main = Create();
+        if (name is null) await main.StartAsync();
+        else await main.Repositories.OpenAsync(SampleRepositories.Folder + name);
+        return main;
+    }
+
+    private static IEnumerable<TreeNodeViewModel> Leaves(IEnumerable<TreeNodeViewModel> nodes) =>
+        nodes.SelectMany(n => n.Children.Count == 0 ? [n] : Leaves(n.Children));
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        for (var i = 0; i < 100 && !condition(); i++) await Task.Delay(50);
+        Assert.True(condition());
+    }
+}

@@ -1,0 +1,31 @@
+<UserControl x:Class="MyGit.App.Views.Sync.SyncView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:MyGit.App.Controls"
+             xmlns:h="clr-namespace:MyGit.App.Views.History">
+    <DockPanel>
+        <Border Style="{StaticResource DocumentHeader}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton Style="{StaticResource Segment}" Content="{Binding IncomingText}" IsChecked="{Binding IsIncoming}" />
+                    <RadioButton Style="{StaticResource Segment}" Content="{Binding OutgoingText}" IsChecked="{Binding IsOutgoing}" Margin="-1,0,0,0" />
+                </StackPanel>
+                <TextBlock Text="Incoming / outgoing" Style="{StaticResource DocumentTitle}" />
+            </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Bar}" Background="{DynamicResource AccentSoft}" Padding="9,2">
+            <DockPanel>
+                <c:Icon Kind="info" Foreground="{DynamicResource AccentText}" Margin="0,0,8,0" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource OutlineButton}" Content="Fetch" Command="{Binding FetchCommand}" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding PullText}" Command="{Binding PullCommand}" Margin="5,0,0,0"
+                            Visibility="{Binding IsIncoming, Converter={StaticResource VisibleWhen}}" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding PushText}" Command="{Binding PushCommand}" Margin="5,0,0,0"
+                            Visibility="{Binding IsOutgoing, Converter={StaticResource VisibleWhen}}" />
+                </StackPanel>
+                <TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+        <h:CommitReviewView DataContext="{Binding Review}" />
+    </DockPanel>
+</UserControl>

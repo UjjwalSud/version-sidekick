@@ -1,0 +1,106 @@
+<UserControl x:Class="MyGit.App.Views.History.CommitReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:MyGit.App.Controls"
+             xmlns:b="clr-namespace:MyGit.App.Behaviors"
+             xmlns:d="clr-namespace:MyGit.App.Views.Diffs">
+    <UserControl.Resources>
+        <Style x:Key="PanelTitle" TargetType="Border" BasedOn="{StaticResource Bar}">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="TextElement.FontSize" Value="11" />
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="158" MinHeight="90" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition MinHeight="120" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="62*" MinWidth="200" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="38*" MinWidth="120" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel>
+                <Border Style="{StaticResource PanelTitle}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Commits.Count}" Style="{StaticResource MutedText}" />
+                        <TextBlock Text="Commits" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Bar}" Background="{DynamicResource Panel}" Height="23" Padding="0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="58*" /><ColumnDefinition Width="22*" /><ColumnDefinition Width="20*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Message" Margin="6,0" Style="{StaticResource MutedText}" />
+                        <TextBlock Grid.Column="1" Text="Author" Margin="6,0" Style="{StaticResource MutedText}" />
+                        <TextBlock Grid.Column="2" Text="Commit" Margin="6,0" Style="{StaticResource MutedText}" />
+                    </Grid>
+                </Border>
+                <Grid>
+                    <TextBlock Style="{StaticResource EmptyText}" Text="No commits to review." Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" />
+                    <ListBox ItemsSource="{Binding Commits}" SelectedItem="{Binding SelectedCommit}" AutomationProperties.Name="Commits"
+                             b:ScrollBehavior.LoadMoreCommand="{Binding LoadMoreCommand}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="Height" Value="27" />
+                                <Setter Property="FontSize" Value="11" />
+                                <Setter Property="ToolTip" Value="{Binding Details}" />
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Subject}" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="58*" /><ColumnDefinition Width="22*" /><ColumnDefinition Width="20*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Subject}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Author}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding ShortHash}" Margin="6,0" FontFamily="{StaticResource CodeFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="3" AutomationProperties.Name="Resize commits" />
+
+            <DockPanel Grid.Column="2">
+                <Border Style="{StaticResource PanelTitle}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Files.Count}" Style="{StaticResource MutedText}" />
+                        <TextBlock Text="Changed files" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <ListBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" AutomationProperties.Name="Changed files">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Height" Value="25" />
+                            <Setter Property="ToolTip" Value="{Binding Path}" />
+                            <Setter Property="ContextMenu" Value="{StaticResource LocationMenu}" />
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Path}" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="6,0">
+                                <TextBlock Style="{StaticResource ChangeFlag}" />
+                                <c:Icon Kind="file" Margin="4,0" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Grid>
+
+        <GridSplitter Grid.Row="1" Height="4" AutomationProperties.Name="Resize review" />
+        <d:DiffView Grid.Row="2" DataContext="{Binding Diff}" />
+    </Grid>
+</UserControl>

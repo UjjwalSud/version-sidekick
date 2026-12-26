@@ -1,0 +1,44 @@
+<UserControl x:Class="MyGit.App.Views.Settings.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <Border Style="{StaticResource DocumentHeader}">
+            <TextBlock Text="Settings" Style="{StaticResource DocumentTitle}" />
+        </Border>
+        <StackPanel>
+            <Border Style="{StaticResource ListRow}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segment}" Content="Light" IsChecked="{Binding IsLight}" />
+                        <RadioButton Style="{StaticResource Segment}" Content="Dark" IsChecked="{Binding IsDark}" Margin="-1,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="Theme" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource ListRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Identity}" Style="{StaticResource MutedText}" />
+                    <TextBlock Text="Commit author" />
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource ListRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding GitVersion}" Style="{StaticResource MutedText}" />
+                    <TextBlock Text="Git version" />
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource ListRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="Existing Git credentials" Style="{StaticResource MutedText}" />
+                    <TextBlock Text="Authentication" />
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource ListRow}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Provider}" Style="{StaticResource MutedText}" />
+                    <TextBlock Text="Data provider" />
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </DockPanel>
+</UserControl>

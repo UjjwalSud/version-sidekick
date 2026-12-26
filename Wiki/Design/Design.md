@@ -1,0 +1,42 @@
+# Design
+
+- **Status:** Approved by the owner 2026-12-27 (`D-009`)
+- **Reference:** [MyGit-Desktop-UI-Reference.html](MyGit-Desktop-UI-Reference.html). Open it in a browser.
+
+## Rules
+
+- A compact desktop layout with docked panels, tree views, resizable splitters, a toolbar and a code comparison. Not a web-style dashboard.
+- Native WPF and XAML only. No WebView2 or embedded HTML.
+- Keep it simple, consistent and developer-friendly.
+
+## Where it lives in `src/Host/App`
+
+| Part of the design | File |
+|---|---|
+| Light and dark colours | `Styles/Colors.Light.xaml`, `Styles/Colors.Dark.xaml` (same names in both) |
+| Icons | `Styles/Icons.xaml`, drawn by `Controls/Icon.cs` |
+| Buttons, text boxes, panels, scroll bars | `Styles/Controls.xaml` |
+| Lists, tree and document tabs | `Styles/Lists.xaml` |
+| Menus | `Styles/Menus.xaml` |
+| Window layout | `Views/Shell/MainWindow.xaml` |
+| Code comparison | `Views/Diffs/DiffView.xaml` |
+| Syntax colours and indent guides | `Controls/CodeLine.cs`; code is split up by `SyntaxHighlighter` in `Presentation/Diffs` |
+
+Use the named colours through `DynamicResource`, so that a theme change applies at once. Never write a colour in a View, except the status light.
+
+## Code comparison
+
+Shown as in Visual Studio, at the owner's request: syntax colours, indent guides every four columns, and 13 px code. Added and removed lines have a tinted background and keep their code colours. File types are listed in `SyntaxLanguage`; other files are shown plain. No package is used.
+
+## Additions to the reference
+
+The reference does not show these version 1 features. They use the same styles.
+
+| Feature | Where |
+|---|---|
+| Conflicts and abort merge | A bar and a Conflicts group in Git Changes; right-click a file to use ours or theirs |
+| Merge, delete and switch branch | Right-click or double-click a branch in the explorer |
+| New branch | Button in the explorer header |
+| Discard changes | Right-click a file in Git Changes |
+| Create repository; stash, view and drop | Repositories and Stashes documents |
+| Progress and cancel | Status bar |

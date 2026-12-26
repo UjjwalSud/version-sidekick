@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="src/Core/Shared/Shared.csproj" />
+    <Project Path="src/Core/Domain/Domain.csproj" />
+    <Project Path="src/Core/Application/Application.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="src/Infrastructure/Infrastructure/Infrastructure.csproj" />
+    <Project Path="src/Infrastructure/Infrastructure.Dummy/Infrastructure.Dummy.csproj" />
+  </Folder>
+  <Folder Name="/Host/">
+    <Project Path="src/Host/Presentation/Presentation.csproj" />
+    <Project Path="src/Host/App/App.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="src/Tests/Tests.csproj" />
+  </Folder>
+</Solution>

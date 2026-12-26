@@ -1,0 +1,128 @@
+using System.Collections.ObjectModel;
+
+namespace MyGit.Presentation.Shell;
+
+/// <summary>The main window: documents, panels, pickers and reloading.</summary>
+public partial class MainViewModel : ScreenViewModel
+{
+    private readonly IRepositoryService _repositoryService;
+
+    public MainViewModel(RepositorySession session, IRepositoryService repositoryService, ExplorerViewModel explorer, ChangesViewModel changes,
+        BranchesViewModel branches, SyncViewModel sync, HistoryViewModel history, WorkingTreeViewModel working, StashesViewModel stashes,
+        RepositoriesViewModel repositories, SettingsViewModel settings, OutputViewModel output) : base(session)
+    {
+        _repositoryService = repositoryService;
+        (Explorer, Changes, Branches, Output) = (explorer, changes, branches, output);
+        (Sync, History, Working, Stashes, Repositories, Settings) = (sync, history, working, stashes, repositories, settings);
+        Documents = [sync, history, working];
+        ActiveDocument = sync;
+        session.ReloadAsync = ReloadAsync;
+        session.Show = Show;
+        session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RepositorySession.IsBusy) && session.IsBusy) ClosePickers();
+        };
+    }
+
+    public ExplorerViewModel Explorer { get; }
+
+    public ChangesViewModel Changes { get; }
+
+    public BranchesViewModel Branches { get; }
+
+    public OutputViewModel Output { get; }
+
+    public SyncViewModel Sync { get; }
+
+    public HistoryViewModel History { get; }
+
+    public WorkingTreeViewModel Working { get; }
+
+    public StashesViewModel Stashes { get; }
+
+    public RepositoriesViewModel Repositories { get; }
+
+    public SettingsViewModel Settings { get; }
+
+    public ObservableCollection<DocumentViewModel> Documents { get; }
+
+    [ObservableProperty] public partial DocumentViewModel? ActiveDocument { get; set; }
+
+    [ObservableProperty] public partial bool IsRepositoryPickerOpen { get; set; }
+
+    [ObservableProperty] public partial bool IsBranchPickerOpen { get; set; }
+
+    protected override IEnumerable<IRelayCommand> Commands => [RefreshCommand];
+
+    /// <summary>Opens the most recent repository.</summary>
+    public async Task StartAsync()
+    {
+        if (Repositories.Recent.FirstOrDefault() is { } recent) await Repositories.OpenAsync(recent.FullPath);
+        else Show(DocumentKind.Repositories);
+    }
+
+    public override async Task LoadAsync(RepositoryStatus status)
+    {
+        await Task.WhenAll(Changes.LoadAsync(status), Branches.LoadAsync(status), Sync.LoadAsync(status), History.LoadAsync(status),
+            Stashes.LoadAsync(status), Repositories.LoadAsync(status), Settings.LoadAsync(status));
+        await Explorer.LoadAsync(status);
+    }
+
+    [RelayCommand]
+    private void Show(DocumentKind kind)
+    {
+        DocumentViewModel document = kind switch
+        {
+            DocumentKind.History => History,
+            DocumentKind.Working => Working,
+            DocumentKind.Repositories => Repositories,
+            DocumentKind.Stashes => Stashes,
+            DocumentKind.Settings => Settings,
+            _ => Sync,
+        };
+        if (kind is DocumentKind.Incoming or DocumentKind.Outgoing) Sync.IsIncoming = kind == DocumentKind.Incoming;
+        if (!Documents.Contains(document)) Documents.Add(document);
+        ActiveDocument = document;
+    }
+
+    [RelayCommand]
+    private void ClosePickers()
+    {
+        IsRepositoryPickerOpen = false;
+        IsBranchPickerOpen = false;
+    }
+
+    [RelayCommand]
+    private void OpenBranchPicker() => IsBranchPickerOpen = IsReady;
+
+    [RelayCommand]
+    private void Close(DocumentViewModel document)
+    {
+        if (ActiveDocument == document) ActiveDocument = Sync;
+        Documents.Remove(document);
+    }
+
+    [RelayCommand(CanExecute = nameof(IsReady))]
+    private Task RefreshAsync() => Session.RunAsync("git status", "Refreshed", _ => Task.CompletedTask);
+
+    partial void OnActiveDocumentChanged(DocumentViewModel? value)
+    {
+        if (value is null) return;
+        if (value != Working) Changes.ClearSelection();
+        Explorer.SetDocument(value == History ? DocumentKind.History : value == Working ? DocumentKind.Working
+            : value == Stashes ? DocumentKind.Stashes : value == Repositories ? DocumentKind.Repositories
+            : value == Settings ? DocumentKind.Settings : DocumentKind.Incoming);
+    }
+
+    partial void OnIsBranchPickerOpenChanged(bool value)
+    {
+        if (value) Branches.Search = "";
+    }
+
+    private async Task ReloadAsync()
+    {
+        var status = await _repositoryService.GetStatusAsync(Repository);
+        Session.Status = status;
+        await LoadAsync(status);
+    }
+}

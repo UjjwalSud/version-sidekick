@@ -1,0 +1,21 @@
+# Decisions Index
+
+- **Last Verified:** 2026-12-27
+
+Use the [Decision Record](../Templates/Decision-Record.md) template when a decision needs more than a row.
+
+| ID | Decision | Status | Reason |
+|---|---|---|---|
+| `D-001` | .NET 10 and WPF with CommunityToolkit.Mvvm | Approved 2026-12-27 | Long-term support; little boilerplate |
+| `D-002` | Run the installed `git.exe` instead of LibGit2Sharp | Approved 2026-12-27 | Reuses the user's configuration, SSH keys and credentials |
+| `D-003` | One `IGitService` with dummy and live providers | Interface split by `D-011`; two providers kept | The UI does not change between providers |
+| `D-004` | Three projects, with services created by hand in `App.xaml.cs` | Superseded by `D-011` 2026-12-27 | |
+| `D-005` | Three phases, each approved before the next | Approved 2026-12-27 | Owner's development approach |
+| `D-006` | Pull requests stay out of version 1 | Approved 2026-12-27 | Keeps the scope small; incoming and outgoing previews are included |
+| `D-007` | Solution file at the root, all projects under `src/` | Approved 2026-12-27 | Owner's request |
+| `D-008` | Wiki, tickets and plans follow `hiring-solution-app` | Approved 2026-12-27 | Same way of working across projects |
+| `D-009` | The owner's [UI reference](../Design/Design.md) is the visual design, rebuilt in native WPF without WebView2 | Approved 2026-12-27 | Compact, developer-friendly desktop layout |
+| `D-010` | How pull combines diverged branches | Open, decided before `MG-0003` | See `FU-002` |
+| `D-011` | Clean architecture as in `hiring-solution-app/API`: separate class libraries, a folder per module, one interface per module, dependency injection | Approved 2026-12-27 | Owner's request; same structure across projects |
+| `D-012` | Strict MVVM: Views bind only to ViewModels, which live in a library without WPF | Approved 2026-12-27 | Owner's request |
+| `D-013` | Projects grouped in `Core`, `Infrastructure`, `Host` and `Tests`, with short names and `MyGit.*` namespaces set in each project file | Approved 2026-12-27 | Owner's request; matches `hiring-solution-app/API` |
