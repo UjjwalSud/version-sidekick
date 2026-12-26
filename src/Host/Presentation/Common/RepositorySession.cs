@@ -4,15 +4,18 @@ namespace MyGit.Presentation.Common;
 /// The open repository and the operation in progress, shared by all screens.
 /// Runs one operation at a time and reloads the screens afterwards.
 /// </summary>
-public partial class RepositorySession(IDialogService dialogs, IShellService shell, OutputViewModel output) : ObservableObject
+public partial class RepositorySession(IDialogService dialogs, IShellService shell, ISettingsStore settings, OutputViewModel output) : ObservableObject
 {
     private static readonly TimeSpan NotificationTime = TimeSpan.FromSeconds(3);
     private CancellationTokenSource? _operation;
     private int _notifications;
+    private Task _refresh = Task.CompletedTask;
 
     public IDialogService Dialogs { get; } = dialogs;
 
     public IShellService Shell { get; } = shell;
+
+    public ISettingsStore Settings { get; } = settings;
 
     /// <summary>Root path of the open repository, or null.</summary>
     [ObservableProperty]
@@ -68,6 +71,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         var result = doneMessage;
         try
         {
+            await _refresh;
             await operation(cancellation.Token);
             succeeded = true;
         }
@@ -100,6 +104,13 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         return succeeded;
     }
 
+    /// <summary>Picks up changes made outside MyGit, without messages. Skipped while an operation is running, because that reloads anyway.</summary>
+    public Task RefreshAsync()
+    {
+        if (IsReady && _refresh.IsCompleted) _refresh = RefreshCoreAsync();
+        return _refresh;
+    }
+
     public void Cancel() => _operation?.Cancel();
 
     public void ShowError(GitException error)
@@ -116,9 +127,21 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         if (id == _notifications) Notification = "";
     }
 
+    private async Task RefreshCoreAsync()
+    {
+        try
+        {
+            await ReloadAsync();
+        }
+        catch (GitException ex)
+        {
+            output.Write(ex.Message);
+        }
+    }
+
     // Progress arrives through the UI queue, so late updates must not replace the final message.
     public IProgress<string> CreateProgress() => new Progress<string>(text => { if (IsBusy) Message = text; });
 
     public PathViewModel CreatePath(string relativePath) =>
-        new(Path.Combine(Repository ?? "", relativePath.Replace('/', '\\')), this);
+        new(Path.Combine(Repository ?? "", relativePath.Replace('/', '\\')), this, isFile: true);
 }

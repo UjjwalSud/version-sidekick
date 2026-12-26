@@ -10,5 +10,5 @@
 
 | Ticket | Plan |
 |---|---|
-| `MG-0002` | [Phase 2: UI/UX with Dummy Data](Active/MG-0002--ui-with-dummy-data.plan.md) |
-| `MG-0003` | [Phase 3: Live Git Integration](Active/MG-0003--live-git-integration.plan.md) |
+| `MG-0005` | [Multi-Repository Workspace](Active/MG-0005--multi-repository-workspace.plan.md) |
+| `MG-0006` | [Application Branding and Icons](Active/MG-0006--application-branding.plan.md) |

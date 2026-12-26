@@ -11,7 +11,7 @@ public class GitRunner
 
     public async Task<GitResult> RunAsync(
         string workingDirectory,
-        IEnumerable<string> arguments,
+        IReadOnlyCollection<string> arguments,
         string? input = null,
         IProgress<string>? progress = null,
         CancellationToken ct = default)
@@ -38,13 +38,18 @@ public class GitRunner
         // Show non-English file names as they are, not as escape codes.
         startInfo.ArgumentList.Add("-c");
         startInfo.ArgumentList.Add("core.quotepath=false");
-        // File names are always exact, never wildcard patterns.
-        startInfo.ArgumentList.Add("--literal-pathspecs");
+        // File names are always exact, never wildcard patterns. Commands without file names must not get this option:
+        // it also reaches the user's hooks, and it stops "git stash" from removing the untracked files it has saved.
+        if (arguments.Any(a => a == "--" || a.StartsWith("--pathspec-from-file", StringComparison.Ordinal)))
+            startInfo.ArgumentList.Add("--literal-pathspecs");
         foreach (var argument in arguments)
             startInfo.ArgumentList.Add(argument);
 
         // Without a terminal, a prompt would hang. Credential Manager windows still work.
         startInfo.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        // Git would open a text editor for some messages. Accept its suggested text instead.
+        startInfo.Environment["GIT_EDITOR"] = ":";
+        startInfo.Environment["GIT_SEQUENCE_EDITOR"] = ":";
         // Background status checks must not take locks needed by the user's other Git tools.
         startInfo.Environment["GIT_OPTIONAL_LOCKS"] = "0";
         // Error classification relies on English messages.

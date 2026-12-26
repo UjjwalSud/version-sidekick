@@ -1,9 +1,17 @@
 namespace MyGit.Presentation.Common;
 
 /// <summary>A file or folder with its context-menu actions.</summary>
-public partial class PathViewModel(string fullPath, RepositorySession session)
+public partial class PathViewModel(string fullPath, RepositorySession session, bool isFile = false)
 {
     public string FullPath { get; } = fullPath;
+
+    public bool IsFile { get; } = isFile;
+
+    [RelayCommand]
+    private void OpenInEditor()
+    {
+        if (!session.Shell.OpenInEditor(FullPath, session.Settings.Current.Editor)) session.Notify($"Could not open {FullPath}");
+    }
 
     [RelayCommand]
     private void OpenInExplorer()

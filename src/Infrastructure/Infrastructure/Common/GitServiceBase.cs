@@ -3,11 +3,13 @@ namespace MyGit.Infrastructure.Common;
 /// <summary>Shared by the live services: runs Git and turns failures into <see cref="GitException"/>.</summary>
 public abstract class GitServiceBase(GitRunner runner)
 {
-    protected static readonly string[] DiffCommand = ["diff", "--no-color", "--no-ext-diff"];
+    /// <summary>Fixes the output format, whatever the user's own diff settings are.</summary>
+    protected static readonly string[] DiffOptions = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "-M"];
+    protected static readonly string[] DiffCommand = ["diff", .. DiffOptions];
 
     protected GitRunner Runner { get; } = runner;
 
-    protected async Task<string> RunAsync(string repository, IEnumerable<string> arguments, string? input = null,
+    protected async Task<string> RunAsync(string repository, IReadOnlyCollection<string> arguments, string? input = null,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
         var result = await Runner.RunAsync(repository, arguments, input, progress, ct);
@@ -25,5 +27,14 @@ public abstract class GitServiceBase(GitRunner runner)
 
     protected static string[] Paths(FileChange file) => file.OldPath is null ? [file.Path] : [file.OldPath, file.Path];
 
-    protected static GitException Phase3() => new(GitErrorKind.Other, "This operation arrives with live Git integration in Phase 3.");
+    /// <summary>Reads one Git setting, or null if it is not set.</summary>
+    protected async Task<string?> GetConfigAsync(string repository, string name, CancellationToken ct)
+    {
+        var result = await Runner.RunAsync(repository, ["config", "--get", name], ct: ct);
+        var value = result.Output.Trim();
+        return result.ExitCode == 0 && value.Length > 0 ? value : null;
+    }
+
+    protected async Task<IReadOnlyList<string>> GetRemoteNamesAsync(string repository, CancellationToken ct) =>
+        (await RunAsync(repository, ["remote"], ct: ct)).Split('\n', StringSplitOptions.RemoveEmptyEntries);
 }

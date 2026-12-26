@@ -138,16 +138,16 @@ public class SampleWorkflowTests
     public async Task Conflicts_can_be_resolved_and_committed_or_aborted()
     {
         var main = await OpenAsync("merge-conflict");
-        Assert.True(main.Changes.IsMerging);
+        Assert.True(main.Changes.IsPaused);
         main.Changes.CommitMessage = "Merge";
         Assert.False(main.Changes.CommitCommand.CanExecute(null));
         while (main.Changes.Conflicted.Count > 0) await main.Changes.Conflicted[0].UseOursCommand.ExecuteAsync(null);
         await main.Changes.CommitCommand.ExecuteAsync(null);
-        Assert.False(main.Changes.IsMerging);
+        Assert.False(main.Changes.IsPaused);
 
         var other = await OpenAsync("merge-conflict");
-        await other.Changes.AbortMergeCommand.ExecuteAsync(null);
-        Assert.False(other.Changes.IsMerging);
+        await other.Changes.AbortCommand.ExecuteAsync(null);
+        Assert.False(other.Changes.IsPaused);
     }
 
     [Fact]

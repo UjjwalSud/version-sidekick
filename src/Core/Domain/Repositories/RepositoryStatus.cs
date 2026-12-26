@@ -7,7 +7,7 @@ public record RepositoryStatus(
     string? Upstream,
     int Ahead,
     int Behind,
-    bool MergeInProgress,
+    PausedOperation Operation,
     IReadOnlyList<FileChange> Staged,
     IReadOnlyList<FileChange> Unstaged,
     IReadOnlyList<FileChange> Conflicted);

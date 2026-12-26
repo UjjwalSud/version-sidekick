@@ -6,7 +6,10 @@ public class DummyConflictService(SampleStore store) : DummyServiceBase(store), 
     public Task ResolveConflictAsync(string repository, FileChange file, ConflictSide side, CancellationToken ct = default) =>
         UpdateFilesAsync(repository, [file], staged: false, f => Restage(f, true), ct);
 
-    public async Task AbortMergeAsync(string repository, CancellationToken ct = default)
+    // The samples only have a merge, which is completed by committing.
+    public Task ContinueAsync(string repository, PausedOperation operation, CancellationToken ct = default) => Task.CompletedTask;
+
+    public async Task AbortAsync(string repository, PausedOperation operation, CancellationToken ct = default)
     {
         await LocalAsync(ct);
         var repo = Find(repository);

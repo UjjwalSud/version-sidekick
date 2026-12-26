@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Application icon</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#178290"/>
+  <g fill="none" stroke-width="22">
+    <path d="M112 156 C112 104 188 128 188 64" stroke="#A9E8E4"/>
+    <path d="M112 196 V152 C112 124 64 136 64 100" stroke="#FFFFFF"/>
+  </g>
+  <circle cx="112" cy="196" r="28" fill="#FFFFFF"/>
+  <circle cx="64" cy="96" r="26" fill="#FFFFFF"/>
+  <circle cx="188" cy="64" r="28" fill="#A9E8E4"/>
+</svg>

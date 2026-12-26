@@ -7,3 +7,4 @@ global using MyGit.Domain.Enums.Sync;
 global using MyGit.Domain.History;
 global using MyGit.Domain.Repositories;
 global using MyGit.Domain.Stashes;
+global using MyGit.Domain.Settings;

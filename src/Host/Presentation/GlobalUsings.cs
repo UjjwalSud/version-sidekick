@@ -29,3 +29,5 @@ global using MyGit.Presentation.Settings;
 global using MyGit.Presentation.Stashes;
 global using MyGit.Presentation.Sync;
 global using MyGit.Presentation.Common.Interfaces;
+global using MyGit.Domain.Settings;
+global using MyGit.Application.Settings;

@@ -4,6 +4,8 @@ namespace MyGit.Presentation.Stashes;
 public partial class StashesViewModel(RepositorySession session, IStashService stashes, DiffSettings settings)
     : DocumentViewModel(session, "Stashes", "stash", canClose: true)
 {
+    private string? _repository;
+
     public DiffViewModel Diff { get; } = new(session, settings);
 
     [ObservableProperty] public partial IReadOnlyList<StashViewModel> Stashes { get; private set; } = [];
@@ -14,15 +16,10 @@ public partial class StashesViewModel(RepositorySession session, IStashService s
 
     public override async Task LoadAsync(RepositoryStatus status)
     {
-        try
-        {
-            Stashes = [.. (await stashes.GetStashesAsync(Repository)).Select(s => new StashViewModel(s, this))];
-        }
-        catch (GitException ex)
-        {
-            Stashes = [];
-            Session.ShowError(ex);
-        }
+        var stashList = await stashes.GetStashesAsync(Repository);
+        if (_repository == Repository && stashList.SequenceEqual(Stashes.Select(s => s.Stash))) return;
+        _repository = Repository;
+        Stashes = [.. stashList.Select(s => new StashViewModel(s, this))];
         IsEmpty = Stashes.Count == 0;
         Selected = Stashes.FirstOrDefault();
         if (IsEmpty) Diff.Clear();

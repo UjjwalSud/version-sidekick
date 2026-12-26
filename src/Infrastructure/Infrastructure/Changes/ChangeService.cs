@@ -13,7 +13,7 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
         }
 
         string[] cached = staged ? ["--cached"] : [];
-        return await RunAsync(repository, [.. DiffCommand, "-M", .. cached, "--", .. Paths(file)], ct: ct);
+        return await RunAsync(repository, [.. DiffCommand, .. cached, "--", .. Paths(file)], ct: ct);
     }
 
     public Task StageAsync(string repository, IReadOnlyList<FileChange> files, CancellationToken ct = default) =>
@@ -22,7 +22,16 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
     public Task UnstageAsync(string repository, IReadOnlyList<FileChange> files, CancellationToken ct = default) =>
         RunOnFilesAsync(repository, ["reset", "--quiet"], files, ct);
 
-    public Task DiscardAsync(string repository, IReadOnlyList<FileChange> files, CancellationToken ct = default) => throw Phase3();
+    public async Task DiscardAsync(string repository, IReadOnlyList<FileChange> files, CancellationToken ct = default)
+    {
+        foreach (var file in files.Where(f => f.Kind == ChangeKind.Untracked))
+        {
+            // Git lists another repository inside this one as a folder. Never delete that.
+            if (file.Path.EndsWith('/')) throw new GitException(GitErrorKind.Other, $"'{file.Path}' is a separate repository, so it was not deleted.");
+            await RunAsync(repository, ["clean", "--force", "--quiet", "--", file.Path], ct: ct);
+        }
+        await RunOnFilesAsync(repository, ["restore"], [.. files.Where(f => f.Kind != ChangeKind.Untracked)], ct);
+    }
 
     public Task CommitAsync(string repository, string message, bool amend = false, CancellationToken ct = default)
     {

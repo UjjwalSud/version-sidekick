@@ -14,6 +14,11 @@ public class WorkingFileViewModel(FileChange change, bool staged, RepositorySess
 
     public string StageIcon => IsStaged ? "minus" : IsConflicted ? "check" : "plus";
 
+    /// <summary>In a rebase Git swaps the two sides, so the labels say whose version each one is.</summary>
+    public string OursText { get; } = owner.Operation == PausedOperation.Rebase ? "Use the updated branch's version (ours)" : "Use the current version (ours)";
+
+    public string TheirsText { get; } = owner.Operation == PausedOperation.Rebase ? "Use my commit's version (theirs)" : "Use the incoming version (theirs)";
+
     public IAsyncRelayCommand StageCommand { get; } = new AsyncRelayCommand(() => owner.ToggleStageAsync([change], staged));
 
     public IAsyncRelayCommand DiscardCommand { get; } = new AsyncRelayCommand(() => owner.DiscardAsync(change));

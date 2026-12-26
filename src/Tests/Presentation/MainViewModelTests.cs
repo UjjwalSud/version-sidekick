@@ -54,18 +54,6 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Unfinished_live_operation_is_reported_without_breaking_the_window()
-    {
-        var (_, local, _) = await _temp.CreateWithRemoteAsync();
-        using var services = TestServices.Create(dummy: false, desktop: new FakeDesktop { Input = "topic" });
-        var main = services.GetRequiredService<MainViewModel>();
-        await main.Repositories.OpenAsync(local);
-        await main.Branches.CreateCommand.ExecuteAsync(null);
-        Assert.Contains("Phase 3", main.Session.Notification);
-        Assert.True(main.Sync.FetchCommand.CanExecute(null));
-    }
-
-    [Fact]
     public async Task Failure_is_explained_and_logged()
     {
         using var services = TestServices.Create(dummy: false);

@@ -5,7 +5,9 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
     : ScreenViewModel(session)
 {
     private readonly HashSet<string> _collapsed = [];
+    private readonly Dictionary<string, string> _drafts = [];
     private IReadOnlyList<WorkingFileViewModel> _staged = [], _unstaged = [], _conflicted = [];
+    private string? _repository;
     private WorkingFileViewModel? _shown;
     private bool _loading;
 
@@ -18,7 +20,22 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
 
     [ObservableProperty] public partial int Count { get; private set; }
 
-    [ObservableProperty] public partial bool IsMerging { get; private set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPaused), nameof(OperationText), nameof(AbortText), nameof(CanBeContinued))]
+    public partial PausedOperation Operation { get; private set; }
+
+    public bool IsPaused => Operation != PausedOperation.None;
+
+    /// <summary>A merge is completed by committing instead.</summary>
+    public bool CanBeContinued => Operation is not (PausedOperation.None or PausedOperation.Merge);
+
+    public string OperationText => $"{OperationName} in progress";
+
+    public string AbortText => $"Abort {OperationName.ToLowerInvariant()}";
+
+    private string CommandName => OperationName.ToLowerInvariant();
+
+    private string OperationName => Operation == PausedOperation.CherryPick ? "Cherry-pick" : Operation.ToString();
 
     [ObservableProperty] public partial string SyncText { get; private set; } = "";
 
@@ -36,20 +53,32 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
 
     public IReadOnlyList<WorkingFileViewModel> Conflicted => _conflicted;
 
-    protected override IEnumerable<IRelayCommand> Commands => [StageAllCommand, UnstageAllCommand, CommitCommand, AbortMergeCommand];
+    protected override IEnumerable<IRelayCommand> Commands => [StageAllCommand, UnstageAllCommand, CommitCommand, ContinueCommand, AbortCommand];
 
     private bool CanCommit => IsReady && !string.IsNullOrWhiteSpace(CommitMessage)
-        && _conflicted.Count == 0 && (_staged.Count > 0 || Amend || IsMerging);
+        && _conflicted.Count == 0 && (_staged.Count > 0 || Amend || Operation == PausedOperation.Merge);
+
+    private bool CanContinue => IsReady && CanBeContinued && _conflicted.Count == 0;
 
     public override Task LoadAsync(RepositoryStatus status)
     {
+        // A refresh that finds nothing new must not disturb the list.
+        var isSame = _repository == Repository && Operation == status.Operation && status.Staged.SequenceEqual(_staged.Select(f => f.Change))
+            && status.Unstaged.SequenceEqual(_unstaged.Select(f => f.Change)) && status.Conflicted.SequenceEqual(_conflicted.Select(f => f.Change));
+        if (_repository != Repository) SwitchDraft();
+        Operation = status.Operation;
+        SyncText = status.Upstream is null ? "Not published" : $"↓ {status.Behind} incoming · ↑ {status.Ahead} outgoing";
+        if (isSame && _shown is not null)
+        {
+            ShowDiff(_shown);
+            return Task.CompletedTask;
+        }
         _staged = Create(status.Staged, staged: true);
         _unstaged = Create(status.Unstaged, staged: false);
         _conflicted = Create(status.Conflicted, staged: false);
         Count = _staged.Count + _unstaged.Count + _conflicted.Count;
-        IsMerging = status.MergeInProgress;
-        SyncText = status.Upstream is null ? "Not published" : $"↓ {status.Behind} incoming · ↑ {status.Ahead} outgoing";
         CommitCommand.NotifyCanExecuteChanged();
+        ContinueCommand.NotifyCanExecuteChanged();
         BuildRows();
         return Task.CompletedTask;
     }
@@ -84,11 +113,15 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
         Amend = false;
     }
 
+    [RelayCommand(CanExecute = nameof(CanContinue))]
+    private Task ContinueAsync() =>
+        Session.RunAsync($"git {CommandName} --continue", $"{OperationName} completed", _ => conflicts.ContinueAsync(Repository, Operation));
+
     [RelayCommand(CanExecute = nameof(IsReady))]
-    private async Task AbortMergeAsync()
+    private async Task AbortAsync()
     {
-        if (Session.Dialogs.Confirm("Abort merge", "The merge and any conflicts you have resolved will be undone.", "Abort merge"))
-            await Session.RunAsync("git merge --abort", "Merge aborted", _ => conflicts.AbortMergeAsync(Repository));
+        if (Session.Dialogs.Confirm(AbortText, $"The {OperationName.ToLowerInvariant()} and any conflicts you have resolved will be undone.", AbortText))
+            await Session.RunAsync($"git {CommandName} --abort", $"{OperationName} aborted", _ => conflicts.AbortAsync(Repository, Operation));
     }
 
     /// <summary>Clears the selection, so that clicking the same file opens it again.</summary>
@@ -100,12 +133,22 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
         BuildRows();
     }
 
+    /// <summary>A message or the amend option meant for one repository must never be used in another.</summary>
+    private void SwitchDraft()
+    {
+        if (_repository is not null) _drafts[_repository] = Amend ? "" : CommitMessage;
+        _repository = Repository;
+        Amend = false;
+        CommitMessage = _drafts.GetValueOrDefault(Repository, "");
+    }
+
     async partial void OnAmendChanged(bool value)
     {
         if (!value || CommitMessage.Length > 0 || !IsReady) return;
+        var repository = Repository;
         try
         {
-            if (await history.GetCommitsAsync(Repository, 0, 1) is [var last] && CommitMessage.Length == 0)
+            if (await history.GetCommitsAsync(repository, 0, 1) is [var last] && CommitMessage.Length == 0 && Amend && Repository == repository)
                 CommitMessage = $"{last.Subject}\n\n{last.Body}".Trim();
         }
         catch (GitException ex)
@@ -142,7 +185,11 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
         SelectedRow = selected is null ? null : file;
         _loading = false;
         if (file is not null) ShowDiff(file);
-        else Diff.Clear();
+        else
+        {
+            _shown = null;
+            Diff.Clear();
+        }
 
         void AddGroup(string title, IReadOnlyList<WorkingFileViewModel> group, string? action, IRelayCommand? command)
         {

@@ -17,6 +17,14 @@
             </Border>
             <Border Style="{StaticResource ListRow}">
                 <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="Use default" Command="{Binding ResetEditorCommand}" Margin="5,0,0,0" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="Choose…" Command="{Binding ChooseEditorCommand}" Margin="8,0,0,0" />
+                    <TextBlock Text="Editor" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Editor}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource ListRow}">
+                <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Identity}" Style="{StaticResource MutedText}" />
                     <TextBlock Text="Commit author" />
                 </DockPanel>

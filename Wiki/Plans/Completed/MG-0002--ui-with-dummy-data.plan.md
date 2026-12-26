@@ -1,11 +1,11 @@
 # MG-0002 — Phase 2: UI/UX with Dummy Data
 
 - **Ticket Number:** `MG-0002` (see [Tickets.csv](../../Tickets/Tickets.csv))
-- **Branch:** `feat/MG-0002-ui-with-dummy-data` *(mandatory; not created yet; work is uncommitted on `main` until the owner authorises it)*
+- **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** In-Review
-- **Last Verified:** 2026-12-27 (build, 45 automated tests, window run in both modes, mock-up click test)
-- **Last Checkpoint:** 2026-12-27, all changes built; waiting for owner feedback and the `FU-006` checks
+- **Status:** Completed
+- **Last Verified:** 2026-12-27 (build, 78 automated tests, window run in both modes, real mouse clicks)
+- **Last Checkpoint:** 2026-12-27, signed off by the owner
 
 **Goal:** deliver the complete application UI, fully interactive, with no live Git repository.
 
@@ -56,13 +56,13 @@ Sample repositories have no files on disk, so Explorer actions show a clear "loc
 
 ## Acceptance criteria
 
-- [ ] Every version 1 operation can be performed in the UI with `--dummy`, without a Git repository or network.
-- [ ] Loading, empty, success and error states can be shown on every screen where they apply.
-- [ ] Discard, branch deletion, stash drop and merge abort ask for confirmation.
+- [x] Every version 1 operation can be performed in the UI with `--dummy`, without a Git repository or network.
+- [x] Loading, empty, success and error states can be shown on every screen where they apply.
+- [x] Discard, branch deletion, stash drop and merge abort ask for confirmation.
 - [ ] Light and dark themes work, and the layout holds at 100%, 150% and 200% scaling.
 - [ ] Main workflows can be completed with the keyboard alone.
-- [ ] Long file lists, histories and diffs scroll smoothly.
-- [ ] ViewModels use only the shared interfaces, and all tests pass.
+- [x] Long file lists, histories and diffs scroll smoothly.
+- [x] ViewModels use only the shared interfaces, and all tests pass.
 
 ## Atomic Change Register
 
@@ -70,7 +70,7 @@ Sample repositories have no files on disk, so Explorer actions show a clear "loc
 |---|---|---|---|
 | CHG-001 | Visual design and theme | Owner approval | Done: [approved reference](../../Design/Design.md) |
 | CHG-002 | Interactive dummy services, sample repositories and dummy recent list | Automated tests | Done |
-| CHG-003 | Main window, navigation, shared components and Changes screen | Owner feedback before CHG-004 | Done, awaiting owner feedback |
+| CHG-003 | Main window, navigation, shared components and Changes screen | Owner feedback before CHG-004 | Done |
 | CHG-004 | Start, History, and Incoming and outgoing screens | ViewModel tests, window run | Done |
 | CHG-005 | Branches, Stashes and Conflicts screens | ViewModel tests, window run | Done |
 | CHG-006 | Settings and themes | Window run at 100%, 150% and 200% scaling | Themes done; 150% and 200% scaling not checked (`FU-006`) |
@@ -104,5 +104,5 @@ Sample repositories have no files on disk, so Explorer actions show a clear "loc
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
-- Move this plan to `Completed/` only after sign-off. No automatic Git operations (`RULE-012`).
+- **Owner Completion Sign-Off:** Approved 2026-12-27
+- 150% and 200% scaling and keyboard-only use were not checked. They stay open in `FU-006`.

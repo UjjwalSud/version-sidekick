@@ -1,15 +1,21 @@
+using System.Text.RegularExpressions;
+
 namespace MyGit.Infrastructure.Common;
 
 /// <summary>Turns Git's error text into a category. The first match wins, so order matters.</summary>
-public static class GitErrors
+public static partial class GitErrors
 {
     private static readonly (string Text, GitErrorKind Kind)[] Rules =
     [
         ("dubious ownership", GitErrorKind.UnsafeRepository),
         ("not a git repository", GitErrorKind.NotARepository),
+        ("must be run in a work tree", GitErrorKind.NotARepository),
         (".lock': File exists", GitErrorKind.RepositoryLocked),
         ("Please tell me who you are", GitErrorKind.MissingIdentity),
         ("unable to auto-detect email address", GitErrorKind.MissingIdentity),
+        // Before "no changes added to commit", which Git also prints when a stash conflicts.
+        ("CONFLICT (", GitErrorKind.Conflict),
+        ("edit all merge conflicts", GitErrorKind.Conflict),
         ("nothing to commit", GitErrorKind.NothingToCommit),
         ("no changes added to commit", GitErrorKind.NothingToCommit),
         ("nothing added to commit", GitErrorKind.NothingToCommit),
@@ -18,7 +24,9 @@ public static class GitErrors
         ("HEAD does not point to a branch", GitErrorKind.NoUpstream),
         ("You are not currently on a branch", GitErrorKind.NoUpstream),
         ("would be overwritten", GitErrorKind.WouldOverwriteChanges),
-        ("CONFLICT (", GitErrorKind.Conflict),
+        ("cannot pull with rebase", GitErrorKind.WouldOverwriteChanges),
+        ("cannot rebase: You have", GitErrorKind.WouldOverwriteChanges),
+        ("Not possible to fast-forward", GitErrorKind.Diverged),
         ("unmerged files", GitErrorKind.Conflict),
         ("not fully merged", GitErrorKind.BranchNotMerged),
         ("Authentication failed", GitErrorKind.Authentication),
@@ -35,15 +43,18 @@ public static class GitErrors
         ("Connection refused", GitErrorKind.Network),
         ("Repository not found", GitErrorKind.RemoteNotFound),
         ("does not appear to be a git repository", GitErrorKind.RemoteNotFound),
+        ("No remote repository specified", GitErrorKind.RemoteNotFound),
+        ("No configured push destination", GitErrorKind.RemoteNotFound),
+        ("error: branch '", GitErrorKind.Other),
         ("' not found", GitErrorKind.RemoteNotFound),
         ("[rejected]", GitErrorKind.PushRejected),
-        ("[remote rejected]", GitErrorKind.PushRejected),
+        ("[remote rejected]", GitErrorKind.PushDeclined),
     ];
 
     public static GitException Create(GitResult result)
     {
         // Some failures, such as "nothing to commit", are written to standard output.
-        var message = $"{result.Error}\n{result.Output}".Trim();
+        var message = WithoutPasswords($"{result.Error}\n{result.Output}".Trim());
         foreach (var (text, kind) in Rules)
         {
             if (message.Contains(text, StringComparison.OrdinalIgnoreCase))
@@ -51,4 +62,10 @@ public static class GitErrors
         }
         return new GitException(GitErrorKind.Other, message.Length > 0 ? message : $"Git failed with exit code {result.ExitCode}.");
     }
+
+    /// <summary>Removes the user name and password from addresses such as https://user:token@host.</summary>
+    public static string WithoutPasswords(string text) => UserInfo().Replace(text, "://");
+
+    [GeneratedRegex(@"://[^/\s]+@")]
+    private static partial Regex UserInfo();
 }

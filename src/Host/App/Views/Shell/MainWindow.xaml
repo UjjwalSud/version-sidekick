@@ -23,7 +23,7 @@
         Width="1280" Height="800" MinWidth="960" MinHeight="480" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Chrome}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="12"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
-        b:WindowBehavior.HasTitleBarCommands="True">
+        b:WindowBehavior.HasTitleBarCommands="True" b:WindowBehavior.ActivatedCommand="{Binding ActivatedCommand}">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="31" ResizeBorderThickness="5" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
@@ -107,11 +107,11 @@
                         <RowDefinition Height="{Binding Output.Height, Mode=TwoWay, Converter={StaticResource Pixels}}" MinHeight="27" MaxHeight="300" />
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="244" MinWidth="170" MaxWidth="420" />
+                        <ColumnDefinition Width="{Binding ExplorerWidth, Mode=TwoWay, Converter={StaticResource Pixels}}" MinWidth="170" MaxWidth="420" />
                         <ColumnDefinition Width="4" />
                         <ColumnDefinition MinWidth="300" />
                         <ColumnDefinition Width="4" />
-                        <ColumnDefinition Width="288" MinWidth="170" MaxWidth="420" />
+                        <ColumnDefinition Width="{Binding ChangesWidth, Mode=TwoWay, Converter={StaticResource Pixels}}" MinWidth="170" MaxWidth="420" />
                     </Grid.ColumnDefinitions>
 
                     <explorer:ExplorerView DataContext="{Binding Explorer}" />

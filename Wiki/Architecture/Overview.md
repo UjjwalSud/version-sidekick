@@ -43,7 +43,8 @@ Each module has its own folder, with the same name, in every project where it ha
 | `Branches` | `IBranchService` | List, create, switch, delete, merge |
 | `Sync` | `ISyncService` | Fetch, pull, push, publish, incoming and outgoing previews |
 | `Stashes` | `IStashService` | Save, list, apply, drop |
-| `Conflicts` | `IConflictService` | Resolve and abort |
+| `Conflicts` | `IConflictService` | Resolve, continue and abort |
+| `Settings` | `ISettingsStore` | Theme, layout, editor and recent repositories, saved in `%LocalAppData%\MyGit\settings.json`. The dummy provider keeps them in memory |
 
 - Code used by several modules in one project goes in its `Common` folder.
 - Enums are in `Domain/Enums/<Module>`.

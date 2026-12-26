@@ -18,3 +18,5 @@ global using MyGit.Domain.Stashes;
 global using MyGit.Shared.Helpers;
 global using MyGit.Infrastructure.Dummy.Common;
 global using MyGit.Infrastructure.Dummy.SampleData;
+global using MyGit.Domain.Settings;
+global using MyGit.Application.Settings;

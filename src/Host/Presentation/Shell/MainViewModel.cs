@@ -16,6 +16,7 @@ public partial class MainViewModel : ScreenViewModel
         (Sync, History, Working, Stashes, Repositories, Settings) = (sync, history, working, stashes, repositories, settings);
         Documents = [sync, history, working];
         ActiveDocument = sync;
+        (ExplorerWidth, ChangesWidth) = (session.Settings.Current.ExplorerWidth, session.Settings.Current.ChangesWidth);
         session.ReloadAsync = ReloadAsync;
         session.Show = Show;
         session.PropertyChanged += (_, e) =>
@@ -46,6 +47,10 @@ public partial class MainViewModel : ScreenViewModel
 
     public ObservableCollection<DocumentViewModel> Documents { get; }
 
+    [ObservableProperty] public partial double ExplorerWidth { get; set; }
+
+    [ObservableProperty] public partial double ChangesWidth { get; set; }
+
     [ObservableProperty] public partial DocumentViewModel? ActiveDocument { get; set; }
 
     [ObservableProperty] public partial bool IsRepositoryPickerOpen { get; set; }
@@ -58,8 +63,11 @@ public partial class MainViewModel : ScreenViewModel
     public async Task StartAsync()
     {
         if (Repositories.Recent.FirstOrDefault() is { } recent) await Repositories.OpenAsync(recent.FullPath);
-        else Show(DocumentKind.Repositories);
+        if (Session.Repository is null) Show(DocumentKind.Repositories);
     }
+
+    /// <summary>Remembers the panel sizes. Call when the app closes.</summary>
+    public void SaveLayout() => Session.Settings.Update(s => s with { ExplorerWidth = ExplorerWidth, ChangesWidth = ChangesWidth, OutputHeight = Output.Height });
 
     public override async Task LoadAsync(RepositoryStatus status)
     {
@@ -101,6 +109,10 @@ public partial class MainViewModel : ScreenViewModel
         if (ActiveDocument == document) ActiveDocument = Sync;
         Documents.Remove(document);
     }
+
+    /// <summary>Runs when the window becomes active, because files may have changed meanwhile.</summary>
+    [RelayCommand]
+    private Task ActivatedAsync() => Session.RefreshAsync();
 
     [RelayCommand(CanExecute = nameof(IsReady))]
     private Task RefreshAsync() => Session.RunAsync("git status", "Refreshed", _ => Task.CompletedTask);

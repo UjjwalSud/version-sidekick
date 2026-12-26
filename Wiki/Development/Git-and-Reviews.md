@@ -4,10 +4,9 @@ Agents never change Git state without explicit permission (`RULE-012`).
 
 ## Branches and commits
 
-- **Branch:** `<type>/<ticket-id>-<short-description>`, such as `feat/MG-0002-ui-with-dummy-data`
-- **Types:** `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`, `hotfix`
-- **Description:** lowercase kebab-case, 2–5 words
-- One branch per ticket. Put the ticket ID in commit messages and pull requests.
+- **Branch:** `main` for all work (`D-014`)
+- **Commit types:** `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`, `hotfix`
+- Put the ticket ID in commit messages, such as `feat(MG-0002): add the branch picker`.
 - Keep each commit to one logical change.
 
 ## Review checklist

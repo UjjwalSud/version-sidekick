@@ -4,6 +4,7 @@ using MyGit.Infrastructure.Dummy.Changes;
 using MyGit.Infrastructure.Dummy.Conflicts;
 using MyGit.Infrastructure.Dummy.History;
 using MyGit.Infrastructure.Dummy.Repositories;
+using MyGit.Infrastructure.Dummy.Settings;
 using MyGit.Infrastructure.Dummy.Stashes;
 using MyGit.Infrastructure.Dummy.Sync;
 
@@ -21,5 +22,6 @@ public static class Startup
         .AddSingleton<ISyncService, DummySyncService>()
         .AddSingleton<IStashService, DummyStashService>()
         .AddSingleton<IConflictService, DummyConflictService>()
+        .AddSingleton<ISettingsStore, DummySettingsStore>()
         .AddSingleton<IRecentRepositories, DummyRecentRepositories>();
 }

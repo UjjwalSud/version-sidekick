@@ -5,6 +5,9 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     : DocumentViewModel(session, "Incoming / outgoing", "compare")
 {
     private const string DefaultRemote = "origin";
+    private const string NotFetched = "Not fetched in this session";
+    private string? _repository;
+    private int _behind, _ahead;
     private IReadOnlyList<Commit> _incoming = [], _outgoing = [];
 
     public CommitReviewViewModel Review { get; } = new(session, history, settings);
@@ -25,25 +28,33 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     [ObservableProperty] public partial string PushText { get; private set; } = "Push";
     [ObservableProperty] public partial string StatusText { get; private set; } = "";
     [ObservableProperty] public partial string CountsText { get; private set; } = "";
-    [ObservableProperty] public partial string LastFetched { get; private set; } = "Not fetched in this session";
+    [ObservableProperty] public partial string LastFetched { get; private set; } = NotFetched;
 
     protected override IEnumerable<IRelayCommand> Commands => [FetchCommand, PullCommand, PushCommand, CancelCommand];
+
+    /// <summary>Only a branch with commits can be exchanged with a remote.</summary>
+    private bool CanSync => IsReady && Session.Status is { Branch: not null, HeadCommit: not null };
 
     private bool CanCancel => Session.CanCancel;
 
     public override async Task LoadAsync(RepositoryStatus status)
     {
+        if (_repository != Repository) LastFetched = NotFetched;
+        _repository = Repository;
         var published = status.Upstream is not null;
         _incoming = published ? await sync.GetSyncCommitsAsync(Repository, SyncDirection.Incoming) : [];
         _outgoing = published ? await sync.GetSyncCommitsAsync(Repository, SyncDirection.Outgoing) : [];
-        int behind = _incoming.Count, ahead = _outgoing.Count;
+        (_behind, _ahead) = (status.Behind, status.Ahead);
+        int behind = _behind, ahead = _ahead;
 
         IncomingText = $"Incoming ({behind})";
         OutgoingText = $"Outgoing ({ahead})";
         PullText = behind > 0 ? $"Pull ({behind})" : "Pull";
-        PushText = !published ? "Publish" : ahead > 0 ? $"Push ({ahead})" : "Push";
+        PushText = !published && status.Branch is not null ? "Publish" : ahead > 0 ? $"Push ({ahead})" : "Push";
         CountsText = $"↓ {behind} incoming   ↑ {ahead} outgoing";
-        StatusText = !published ? $"{Session.BranchName} is not published yet. Publish it to compare with the remote."
+        StatusText = status.Branch is null ? "No branch is checked out. Switch to a branch, or create one, to pull and push."
+            : status.HeadCommit is null ? $"{Session.BranchName} has no commits yet."
+            : !published ? $"{Session.BranchName} is not published yet. Publish it to compare with the remote."
             : behind + ahead == 0 ? $"{Session.BranchName} is up to date with {status.Upstream}."
             : $"{Session.BranchName} is {behind} behind and {ahead} ahead of {status.Upstream}.";
         ShowCommits();
@@ -60,27 +71,39 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
             LastFetched = $"Last fetched {DateTime.Now:HH:mm}";
     }
 
-    [RelayCommand(CanExecute = nameof(IsReady))]
+    [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task PullAsync()
     {
-        if (_incoming.Count > 0 && !Session.Dialogs.Confirm("Pull", $"Pull {Commits(_incoming.Count)} into {Session.BranchName}?", "Pull")) return;
+        if (_behind > 0 && !Session.Dialogs.Confirm("Pull", $"Pull {Commits(_behind)} into {Session.BranchName}?", "Pull")) return;
         if (await Session.RunAsync("git pull", "Pull completed", ct => sync.PullAsync(Repository, Session.CreateProgress(), ct), canCancel: true))
             LastFetched = $"Last fetched {DateTime.Now:HH:mm}";
     }
 
-    [RelayCommand(CanExecute = nameof(IsReady))]
+    [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task PushAsync()
     {
         if (Session.Status?.Upstream is null)
         {
-            if (Session.Dialogs.Confirm("Publish branch", $"Publish {Session.BranchName} to {DefaultRemote}?", "Publish"))
-                await Session.RunAsync($"git push -u {DefaultRemote}", "Branch published",
-                    ct => sync.PublishBranchAsync(Repository, DefaultRemote, Session.CreateProgress(), ct), canCancel: true);
+            await PublishAsync();
             return;
         }
-        if (_outgoing.Count == 0) Session.Notify("No outgoing commits");
-        else if (Session.Dialogs.Confirm("Push", $"Push {Commits(_outgoing.Count)} to {Session.Status.Upstream}?", "Push"))
+        if (_ahead == 0) Session.Notify("No outgoing commits");
+        else if (Session.Dialogs.Confirm("Push", $"Push {Commits(_ahead)} to {Session.Status.Upstream}?", "Push"))
             await Session.RunAsync("git push", "Push completed", ct => sync.PushAsync(Repository, Session.CreateProgress(), ct), canCancel: true);
+    }
+
+    private async Task PublishAsync()
+    {
+        var remotes = await sync.GetRemotesAsync(Repository);
+        if (remotes.Count == 0)
+        {
+            Session.Notify("This repository has no remote to publish to.");
+            return;
+        }
+        var remote = remotes.Contains(DefaultRemote) ? DefaultRemote : remotes[0];
+        if (Session.Dialogs.Confirm("Publish branch", $"Publish {Session.BranchName} to {remote}?", "Publish"))
+            await Session.RunAsync($"git push -u {remote}", "Branch published",
+                ct => sync.PublishBranchAsync(Repository, remote, Session.CreateProgress(), ct), canCancel: true);
     }
 
     [RelayCommand(CanExecute = nameof(CanCancel))]

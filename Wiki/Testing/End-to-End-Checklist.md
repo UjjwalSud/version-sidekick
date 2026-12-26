@@ -1,0 +1,25 @@
+# End-to-End Checklist
+
+- **Last Run:** 2026-12-27, for `MG-0003`, with Git 2.53 on Windows 11
+- **Data:** temporary repositories and local remotes only
+
+**Automated** means a test in `src/Tests` covers it with real Git. **Window** means it was seen in the running window.
+
+| Check | Result |
+|---|---|
+| Open, clone, cancel a clone, create | Pass (automated) |
+| Stage, unstage, discard, commit, amend | Pass (automated) |
+| History, with merge, first, renamed and binary changes | Pass (automated) |
+| Create, switch, merge and delete branches, local and remote | Pass (automated) |
+| Fetch, pull (fast-forward, merge, rebase), push, publish, previews | Pass (automated) |
+| Save, view, apply, pop and drop stashes | Pass (automated) |
+| Resolve, continue and abort merges, rebases, cherry-picks and reverts | Pass (automated); rebase banner also seen in the window |
+| Refresh keeps the user's place, and notices outside changes | Pass (automated) |
+| Theme, layout, editor and last repository return after a restart | Pass (automated) |
+| Git missing or too old; another owner; locked; no identity; failing hook | Pass (automated) |
+| No commits, no remote, no upstream, detached HEAD | Pass (automated) |
+| Push rejected or refused; switch, pull or stash that would lose work | Pass (automated) |
+| Long paths (with `core.longpaths`), non-English names, very large comparison | Pass (automated) |
+| 60,000 commits | Pass (window): opens in 0.7 s; the UI never paused longer than 0.2 s |
+| Private remote with saved credentials; sign-in window; real push; SSH key | **Not checked** (`FU-001`) |
+| 150% and 200% scaling; keyboard only; screen reader | **Not checked** (`FU-006`) |

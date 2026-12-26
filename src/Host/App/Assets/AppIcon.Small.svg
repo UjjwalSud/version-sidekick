@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Application icon for 16 and 24 pixels</title>
+  <rect width="16" height="16" rx="3.5" fill="#178290"/>
+  <g fill="none" stroke-width="1.8">
+    <path d="M7 10 C7 7.4 12 9 12 4" stroke="#A9E8E4"/>
+    <path d="M7 12 V10 C7 8.4 4 8.8 4 6" stroke="#FFFFFF"/>
+  </g>
+  <circle cx="7" cy="12" r="2" fill="#FFFFFF"/>
+  <circle cx="4" cy="6" r="2" fill="#FFFFFF"/>
+  <circle cx="12" cy="4" r="2" fill="#A9E8E4"/>
+</svg>

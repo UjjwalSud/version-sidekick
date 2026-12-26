@@ -6,21 +6,33 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
     public Task FetchAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default) =>
         RunAsync(repository, ["fetch", "--progress"], progress: progress, ct: ct);
 
-    public Task PullAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default) => throw Phase3();
+    /// <summary>Follows the user's Git settings, and merges if they do not say how to combine the two sides.</summary>
+    public async Task PullAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        var branch = (await Runner.RunAsync(repository, ["symbolic-ref", "--quiet", "--short", "HEAD"], ct: ct)).Output.Trim();
+        var hasSetting = false;
+        foreach (var name in new[] { $"branch.{branch}.rebase", "pull.rebase", "pull.ff" })
+            hasSetting = hasSetting || await GetConfigAsync(repository, name, ct) is not null;
+        string[] merge = hasSetting ? [] : ["--no-rebase"];
+        await RunAsync(repository, ["pull", "--progress", "--no-edit", .. merge], progress: progress, ct: ct);
+    }
 
     public Task PushAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default) =>
         RunAsync(repository, ["push", "--progress"], progress: progress, ct: ct);
 
-    public Task PublishBranchAsync(string repository, string remote, IProgress<string>? progress = null, CancellationToken ct = default) => throw Phase3();
+    public Task PublishBranchAsync(string repository, string remote, IProgress<string>? progress = null, CancellationToken ct = default) =>
+        RunAsync(repository, ["push", "--progress", "--set-upstream", remote, "HEAD"], progress: progress, ct: ct);
+
+    public Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default) => GetRemoteNamesAsync(repository, ct);
 
     public async Task<IReadOnlyList<Commit>> GetSyncCommitsAsync(string repository, SyncDirection direction, CancellationToken ct = default) =>
-        CommitParser.Parse(await RunAsync(repository, CommitParser.LogCommand(direction == SyncDirection.Incoming ? "HEAD..@{upstream}" : "@{upstream}..HEAD"), ct: ct));
+        CommitParser.Parse(await RunAsync(repository, CommitParser.LogCommand($"--max-count={ISyncService.MaxCommits}", direction == SyncDirection.Incoming ? "HEAD..@{upstream}" : "@{upstream}..HEAD"), ct: ct));
 
     public async Task<IReadOnlyList<FileChange>> GetSyncFilesAsync(string repository, SyncDirection direction, CancellationToken ct = default) =>
-        FileChangeParser.Parse(await RunAsync(repository, [.. DiffCommand, "-M", "--name-status", "-z", SyncDiffRange(direction)], ct: ct));
+        FileChangeParser.Parse(await RunAsync(repository, [.. DiffCommand, "--name-status", "-z", SyncDiffRange(direction)], ct: ct));
 
     public Task<string> GetSyncFileDiffAsync(string repository, SyncDirection direction, FileChange file, CancellationToken ct = default) =>
-        RunAsync(repository, [.. DiffCommand, "-M", SyncDiffRange(direction), "--", .. Paths(file)], ct: ct);
+        RunAsync(repository, [.. DiffCommand, SyncDiffRange(direction), "--", .. Paths(file)], ct: ct);
 
     /// <summary>Three dots compare against the common ancestor, so the other side's changes are left out.</summary>
     private static string SyncDiffRange(SyncDirection direction) =>

@@ -170,16 +170,16 @@ public class DummyServicesTests
         foreach (var file in (await _repositories.GetStatusAsync(path)).Conflicted)
             await _conflicts.ResolveConflictAsync(path, file, ConflictSide.Ours);
         await _changes.CommitAsync(path, "Merge");
-        Assert.False((await _repositories.GetStatusAsync(path)).MergeInProgress);
+        Assert.False((await _repositories.GetStatusAsync(path)).Operation != PausedOperation.None);
     }
 
     [Fact]
     public async Task Merge_can_be_aborted()
     {
         var path = Sample("merge-conflict");
-        await _conflicts.AbortMergeAsync(path);
+        await _conflicts.AbortAsync(path, PausedOperation.Merge);
         var status = await _repositories.GetStatusAsync(path);
-        Assert.False(status.MergeInProgress);
+        Assert.Equal(PausedOperation.None, status.Operation);
         Assert.Empty(status.Conflicted);
     }
 

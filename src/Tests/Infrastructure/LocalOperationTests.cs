@@ -186,13 +186,13 @@ public sealed class LocalOperationTests : IDisposable
         await new GitRunner().RunAsync(repo, ["merge", "feature"]);
 
         var status = await _repositories.GetStatusAsync(repo);
-        Assert.True(status.MergeInProgress);
+        Assert.Equal(PausedOperation.Merge, status.Operation);
         Assert.Equal(new FileChange("a.txt", ChangeKind.Conflicted), Assert.Single(status.Conflicted));
 
         await GitAsync(repo, "merge", "--abort");
         await GitAsync(repo, "switch", "--detach");
         status = await _repositories.GetStatusAsync(repo);
         Assert.Null(status.Branch);
-        Assert.False(status.MergeInProgress);
+        Assert.Equal(PausedOperation.None, status.Operation);
     }
 }

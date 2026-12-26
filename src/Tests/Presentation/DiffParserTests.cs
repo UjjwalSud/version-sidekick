@@ -41,5 +41,12 @@ public class DiffParserTests
     }
 
     [Fact]
+    public void File_headings_show_the_exact_name()
+    {
+        var diff = DiffParser.Parse("--- a/lib/a b.cs\t\n+++ b/lib/a b.cs\t\n@@ -1 +1 @@\n-1\n+2\n--- a/old.cs\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n", "Stash", showFileNames: true);
+        Assert.Equal(["lib/a b.cs", "old.cs"], diff.Unified.Where(l => l.Kind == DiffLineKind.Heading && !l.Text.StartsWith("@@")).Select(l => l.Text));
+    }
+
+    [Fact]
     public void Empty_diff_has_no_lines() => Assert.Empty(DiffParser.Parse("", "x.cs").Unified);
 }

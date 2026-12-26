@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Concept E: Split and merge</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#178290"/>
+  <g fill="none" stroke-width="20" stroke-linejoin="round">
+    <path d="M56 128 L100 76 H156 L200 128" stroke="#A9E8E4"/>
+    <path d="M56 128 L100 180 H156 L200 128" stroke="#FFFFFF"/>
+  </g>
+  <circle cx="128" cy="76" r="27" fill="#A9E8E4"/>
+  <circle cx="128" cy="180" r="27" fill="#FFFFFF"/>
+  <circle cx="56" cy="128" r="27" fill="#FFFFFF"/>
+  <circle cx="200" cy="128" r="27" fill="#FFFFFF"/>
+</svg>

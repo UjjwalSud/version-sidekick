@@ -7,10 +7,11 @@
     <UserControl.Resources>
         <ContextMenu x:Key="WorkingFileMenu">
             <MenuItem Header="{Binding StageText}" Command="{Binding StageCommand}" />
-            <MenuItem Header="Use ours" Command="{Binding UseOursCommand}" Visibility="{Binding IsConflicted, Converter={StaticResource VisibleWhen}}" />
-            <MenuItem Header="Use theirs" Command="{Binding UseTheirsCommand}" Visibility="{Binding IsConflicted, Converter={StaticResource VisibleWhen}}" />
+            <MenuItem Header="{Binding OursText}" Command="{Binding UseOursCommand}" Visibility="{Binding IsConflicted, Converter={StaticResource VisibleWhen}}" />
+            <MenuItem Header="{Binding TheirsText}" Command="{Binding UseTheirsCommand}" Visibility="{Binding IsConflicted, Converter={StaticResource VisibleWhen}}" />
             <MenuItem Header="Discard changes…" Command="{Binding DiscardCommand}" Visibility="{Binding CanDiscard, Converter={StaticResource VisibleWhen}}" />
             <Separator />
+            <MenuItem Header="Open in editor" Command="{Binding Location.OpenInEditorCommand}" />
             <MenuItem Header="Open in Windows Explorer" Command="{Binding Location.OpenInExplorerCommand}" />
             <MenuItem Header="Copy path" Command="{Binding Location.CopyCommand}" />
         </ContextMenu>
@@ -68,10 +69,12 @@
                 </DockPanel>
             </Border>
 
-            <Border Style="{StaticResource Bar}" Background="{DynamicResource Removed}" Padding="7,4" Visibility="{Binding IsMerging, Converter={StaticResource VisibleWhen}}">
+            <Border Style="{StaticResource Bar}" Background="{DynamicResource Removed}" Padding="7,4" Visibility="{Binding IsPaused, Converter={StaticResource VisibleWhen}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="Abort merge" Command="{Binding AbortMergeCommand}" />
-                    <TextBlock Text="Merge in progress" Foreground="{DynamicResource Bad}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="{Binding AbortText}" Command="{Binding AbortCommand}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="Continue" Command="{Binding ContinueCommand}" Margin="0,0,5,0"
+                            Visibility="{Binding CanBeContinued, Converter={StaticResource VisibleWhen}}" />
+                    <TextBlock Text="{Binding OperationText}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Bad}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </DockPanel>
             </Border>
 

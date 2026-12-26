@@ -6,11 +6,15 @@ namespace MyGit.Presentation.Diffs;
 /// <summary>Turns Git's unified diff text into lines for the side-by-side and unified views.</summary>
 public static partial class DiffParser
 {
+    /// <summary>Shown in place of a diff that would slow the app down.</summary>
+    public const string TooLarge = "This comparison is too large to show.";
+
     public static DiffContent Parse(string diff, string path, bool showFileNames = false)
     {
         List<DiffLineViewModel> left = [], right = [], unified = [], removed = [], added = [];
         int oldLine = 0, newLine = 0, oldLeft = 0, newLeft = 0, addedCount = 0, removedCount = 0;
         SyntaxHighlighter oldCode = new(path), newCode = new(path);
+        var oldName = "";
         var combined = false; // Conflicts compare two parents, with two marker columns and no reliable counts.
 
         foreach (var raw in diff.Split('\n'))
@@ -31,14 +35,16 @@ public static partial class DiffParser
             }
             else if (combined && line.Length >= 2) Add(line[..2].Contains('+') ? '+' : line[..2].Contains('-') ? '-' : ' ', line[2..]);
             else if (!combined && (oldLeft > 0 || newLeft > 0) && line.Length > 0 && line[0] is ' ' or '+' or '-') Add(line[0], line[1..]);
+            else if (line.StartsWith("--- ", StringComparison.Ordinal)) oldName = FileName(line);
             else if (showFileNames && line.StartsWith("+++ ", StringComparison.Ordinal))
             {
                 Flush();
-                var name = line[4..].Replace("b/", "");
+                var name = line.EndsWith("/dev/null", StringComparison.Ordinal) ? oldName : FileName(line);
                 (oldCode, newCode) = (new SyntaxHighlighter(name), new SyntaxHighlighter(name));
                 AddHeading(name);
             }
-            else if (line.StartsWith("Binary files", StringComparison.Ordinal)) AddHeading("Binary file. Its contents cannot be compared.");
+            else if (line.StartsWith("Binary files", StringComparison.Ordinal)) AddHeading(showFileNames ? line : "Binary file. Its contents cannot be compared.");
+            else if (line == TooLarge) AddHeading(line);
         }
         Flush();
         SetIndents(left);
@@ -117,6 +123,9 @@ public static partial class DiffParser
 
         static int Indent(DiffLineViewModel line) => line.Text.Length - line.Text.TrimStart().Length;
     }
+
+    /// <summary>Reads "+++ b/name". Git adds a tab after names with spaces.</summary>
+    private static string FileName(string line) => line[4..].TrimEnd('\t') is var name && name.Length > 2 && name[1] == '/' ? name[2..] : name;
 
     private static int Number(Group group, int fallback) =>
         group.Success ? int.Parse(group.ValueSpan, CultureInfo.InvariantCulture) : fallback;

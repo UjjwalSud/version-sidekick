@@ -4,6 +4,7 @@ public enum GitErrorKind
 {
     Other,
     GitNotFound,
+    UnsupportedGit,
     NotARepository,
     UnsafeRepository,
     RepositoryLocked,
@@ -17,4 +18,6 @@ public enum GitErrorKind
     Network,
     RemoteNotFound,
     PushRejected,
+    PushDeclined,
+    Diverged,
 }

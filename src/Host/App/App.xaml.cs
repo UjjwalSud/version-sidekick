@@ -13,6 +13,8 @@ namespace MyGit.App;
 
 public partial class App : System.Windows.Application
 {
+    private MainViewModel? _main;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -31,6 +33,13 @@ public partial class App : System.Windows.Application
 
         var provider = services.BuildServiceProvider();
         provider.GetRequiredService<MainWindow>().Show();
-        await provider.GetRequiredService<MainViewModel>().StartAsync();
+        _main = provider.GetRequiredService<MainViewModel>();
+        await _main.StartAsync();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _main?.SaveLayout();
+        base.OnExit(e);
     }
 }

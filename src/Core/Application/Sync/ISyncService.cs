@@ -3,6 +3,10 @@ namespace MyGit.Application.Sync;
 /// <summary>Exchanges commits with the remote and previews them. Failures raise <see cref="GitException"/>.</summary>
 public interface ISyncService
 {
+    /// <summary>The most commits a preview returns. The status has the full counts.</summary>
+    const int MaxCommits = 1000;
+
+    Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default);
     Task FetchAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
     Task PullAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
     Task PushAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);

@@ -20,8 +20,7 @@ public partial class HistoryViewModel : DocumentViewModel
     public override async Task LoadAsync(RepositoryStatus status)
     {
         var commits = await _history.GetCommitsAsync(Repository, 0, PageSize);
-        Review.SetCommits(commits);
-        UpdateCount(commits.Count);
+        if (Review.SetCommits(commits, isPaged: true)) UpdateCount(commits.Count);
     }
 
     [RelayCommand]

@@ -5,6 +5,7 @@ public partial class ExplorerViewModel(RepositorySession session, BranchesViewMo
     : ScreenViewModel(session)
 {
     private readonly HashSet<string> _collapsed = [];
+    private string[] _content = [];
     private DocumentKind _document = DocumentKind.Incoming;
 
     public BranchesViewModel Branches { get; } = branches;
@@ -17,6 +18,10 @@ public partial class ExplorerViewModel(RepositorySession session, BranchesViewMo
     public override Task LoadAsync(RepositoryStatus status)
     {
         Remote = status.Upstream is null ? "Not published" : $"Tracks {status.Upstream}";
+        // A refresh that finds nothing new must not disturb the tree.
+        string[] content = [Repository, .. Branches.Find("", false).Concat(Branches.Find("", true)).Select(b => $"{b.Name} {b.IsCurrent} {b.Track}"), $"{stashes.Stashes.Count}", .. repositories.Recent.Select(r => r.FullPath)];
+        if (content.SequenceEqual(_content)) return Task.CompletedTask;
+        _content = content;
         Build();
         return Task.CompletedTask;
     }

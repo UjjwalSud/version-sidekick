@@ -4,6 +4,7 @@ using MyGit.Infrastructure.Changes;
 using MyGit.Infrastructure.Conflicts;
 using MyGit.Infrastructure.History;
 using MyGit.Infrastructure.Repositories;
+using MyGit.Infrastructure.Settings;
 using MyGit.Infrastructure.Stashes;
 using MyGit.Infrastructure.Sync;
 
@@ -21,5 +22,6 @@ public static class Startup
         .AddSingleton<ISyncService, SyncService>()
         .AddSingleton<IStashService, StashService>()
         .AddSingleton<IConflictService, ConflictService>()
+        .AddSingleton<ISettingsStore>(_ => new SettingsStore(SettingsStore.DefaultFile))
         .AddSingleton<IRecentRepositories, RecentRepositories>();
 }

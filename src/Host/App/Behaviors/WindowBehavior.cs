@@ -10,6 +10,10 @@ public static class WindowBehavior
     public static readonly DependencyProperty HasTitleBarCommandsProperty = DependencyProperty.RegisterAttached(
         "HasTitleBarCommands", typeof(bool), typeof(WindowBehavior), new PropertyMetadata(false, OnTitleBarChanged));
 
+    /// <summary>Runs when the user comes back to the window.</summary>
+    public static readonly DependencyProperty ActivatedCommandProperty = DependencyProperty.RegisterAttached(
+        "ActivatedCommand", typeof(ICommand), typeof(WindowBehavior), new PropertyMetadata(null, OnActivatedCommandChanged));
+
     /// <summary>Closes a dialog when its ViewModel sets a result.</summary>
     public static readonly DependencyProperty DialogResultProperty = DependencyProperty.RegisterAttached(
         "DialogResult", typeof(bool?), typeof(WindowBehavior), new PropertyMetadata(null, (d, e) => ((Window)d).DialogResult = (bool?)e.NewValue));
@@ -18,9 +22,22 @@ public static class WindowBehavior
 
     public static void SetHasTitleBarCommands(DependencyObject element, bool value) => element.SetValue(HasTitleBarCommandsProperty, value);
 
+    public static ICommand? GetActivatedCommand(DependencyObject element) => (ICommand?)element.GetValue(ActivatedCommandProperty);
+
+    public static void SetActivatedCommand(DependencyObject element, ICommand? value) => element.SetValue(ActivatedCommandProperty, value);
+
     public static bool? GetDialogResult(DependencyObject element) => (bool?)element.GetValue(DialogResultProperty);
 
     public static void SetDialogResult(DependencyObject element, bool? value) => element.SetValue(DialogResultProperty, value);
+
+    private static void OnActivatedCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var window = (Window)d;
+        window.Activated -= OnActivated;
+        if (e.NewValue is not null) window.Activated += OnActivated;
+    }
+
+    private static void OnActivated(object? sender, EventArgs e) => GetActivatedCommand((Window)sender!)?.Execute(null);
 
     private static void OnTitleBarChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {

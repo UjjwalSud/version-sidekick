@@ -24,8 +24,8 @@ State the mode at the start of every task. Default to `Discussion` or read-only 
 
 - Tickets live in [Tickets.csv](Tickets/Tickets.csv) with `MG-NNNN` IDs. See the [Ticket Tracker README](Tickets/README.md).
 - Every plan needs a ticket, documentation work included. Never invent one: propose the next free ID and add the row after the owner confirms.
-- Every plan names its branch: `<type>/<ticket-id>-<short-description>`. Create it only when the owner authorises it.
-- Keep the ticket's `Status`, `Branch` and `Plan` up to date.
+- All work happens on `main` (`D-014`). Do not create ticket branches. Put the ticket ID in commit messages.
+- Keep the ticket's `Status` and `Plan` up to date.
 
 ## 3. Where to Look
 
@@ -38,7 +38,7 @@ State the mode at the start of every task. Default to `Discussion` or read-only 
 | Why things are the way they are | [Decisions Index](Decisions/INDEX.md) |
 | Known gaps and deferred work | [Followups Index](Followups/INDEX.md) |
 | Plans | [Plans Index](Plans/INDEX.md) |
-| Building, running and testing | [Local Setup](Development/Local-Setup.md), [Verification Checklist](Testing/Verification-Checklist.md) |
+| Building, running and testing | [Local Setup](Development/Local-Setup.md), [Verification Checklist](Testing/Verification-Checklist.md), [End-to-End Checklist](Testing/End-to-End-Checklist.md) |
 | Branches, commits and reviews | [Git and Reviews](Development/Git-and-Reviews.md) |
 
 ## 4. Lifecycle for All Change Work

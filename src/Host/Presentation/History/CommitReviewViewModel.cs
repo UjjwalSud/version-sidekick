@@ -6,6 +6,7 @@ namespace MyGit.Presentation.History;
 public partial class CommitReviewViewModel(RepositorySession session, IHistoryService history, DiffSettings settings) : ObservableObject
 {
     private CancellationTokenSource? _loading;
+    private string? _repository;
 
     public DiffViewModel Diff { get; } = new(session, settings);
 
@@ -18,13 +19,18 @@ public partial class CommitReviewViewModel(RepositorySession session, IHistorySe
     [ObservableProperty] public partial FileChangeViewModel? SelectedFile { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; private set; }
 
-    /// <summary>Replaces the commits, keeping the selected commit when it is still there.</summary>
-    public void SetCommits(IEnumerable<Commit> commits)
+    /// <summary>Replaces the commits, keeping the selected commit when it is still there. Returns false if nothing changed.</summary>
+    public bool SetCommits(IReadOnlyList<Commit> commits, bool isPaged = false)
     {
+        // Keep the list, with the user's place in it, when it already starts with these commits.
+        var isSame = _repository == session.Repository && commits.Count > 0 && Commits.Count >= commits.Count && commits.Select(c => c.Hash).SequenceEqual(Commits.Take(commits.Count).Select(c => c.Hash));
+        if (isSame && (isPaged || Commits.Count == commits.Count)) return false;
+        _repository = session.Repository;
         var selected = SelectedCommit?.Hash;
         Commits = [.. commits.Select(c => new CommitViewModel(c))];
         IsEmpty = Commits.Count == 0;
         SelectedCommit = Commits.FirstOrDefault(c => c.Hash == selected) ?? Commits.FirstOrDefault();
+        return true;
     }
 
     partial void OnSelectedCommitChanged(CommitViewModel? value) => _ = LoadFilesAsync(value);

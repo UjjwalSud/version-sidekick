@@ -5,7 +5,7 @@ namespace MyGit.Infrastructure.Repositories;
 /// <summary>Parses <c>git status --porcelain=v2 --branch -z</c>.</summary>
 public static class StatusParser
 {
-    public static RepositoryStatus Parse(string output, bool mergeInProgress)
+    public static RepositoryStatus Parse(string output, PausedOperation operation)
     {
         string? branch = null, head = null, upstream = null;
         int ahead = 0, behind = 0;
@@ -48,7 +48,7 @@ public static class StatusParser
         // Git leaves out the counts when the upstream branch no longer exists or there are no local commits yet.
         if (!hasCounts) upstream = null;
 
-        return new RepositoryStatus(branch, head, upstream, ahead, behind, mergeInProgress, staged, unstaged, conflicted);
+        return new RepositoryStatus(branch, head, upstream, ahead, behind, operation, staged, unstaged, conflicted);
 
         void AddChange(char index, char workTree, string path, string? oldPath)
         {

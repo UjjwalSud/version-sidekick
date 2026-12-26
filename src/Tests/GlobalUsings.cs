@@ -17,3 +17,5 @@ global using MyGit.Domain.Repositories;
 global using MyGit.Domain.Stashes;
 global using MyGit.Tests.Common;
 global using MyGit.Presentation.Common.Interfaces;
+global using MyGit.Domain.Settings;
+global using MyGit.Application.Settings;

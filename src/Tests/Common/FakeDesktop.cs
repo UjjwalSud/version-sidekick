@@ -9,6 +9,8 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
 
     public string? Folder { get; set; }
 
+    public string? OpenedIn { get; private set; }
+
     public List<string> Asked { get; } = [];
 
     public string? Copied { get; private set; }
@@ -26,6 +28,14 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
     public string? PickFolder(string title) => Folder;
 
     public bool OpenInExplorer(string path) => Directory.Exists(path);
+
+    public string? PickProgram(string title) => @"C:\Tools\editor.exe";
+
+    public bool OpenInEditor(string path, string? editor)
+    {
+        OpenedIn = editor;
+        return File.Exists(path);
+    }
 
     public void CopyText(string text) => Copied = text;
 

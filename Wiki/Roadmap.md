@@ -1,12 +1,13 @@
 # MyGit Roadmap
 
-A simple, intuitive Windows desktop app for everyday Git work, built in three phases. Each phase is completed, verified and approved before the next one starts.
+A simple, intuitive Windows desktop app for everyday Git work, built in phases. Version 1 is Phases 1 to 3. Each phase is completed, verified and approved before the next one starts.
 
 | Phase | Goal | Plan | Status |
 |---|---|---|---|
 | 1. Foundation & POC | Prove the architecture, Git integration and authentication | [MG-0001](Plans/Completed/MG-0001--foundation-poc.plan.md) | Completed 2026-12-27 |
-| 2. UI/UX with dummy data | Build the complete, interactive UI without a live repository | [MG-0002](Plans/Active/MG-0002--ui-with-dummy-data.plan.md) | In progress |
-| 3. Live Git integration | Run the same UI against real repositories | [MG-0003](Plans/Active/MG-0003--live-git-integration.plan.md) | Not started |
+| 2. UI/UX with dummy data | Build the complete, interactive UI without a live repository | [MG-0002](Plans/Completed/MG-0002--ui-with-dummy-data.plan.md) | Completed 2026-12-27 |
+| 3. Live Git integration | Run the same UI against real repositories | [MG-0003](Plans/Completed/MG-0003--live-git-integration.plan.md) | Completed 2026-12-27 |
+| 4. Multi-repository workspace | Keep, group, check and switch between many repositories | [MG-0005](Plans/Active/MG-0005--multi-repository-workspace.plan.md) | Plan approved 2026-12-27; starts after Phase 3 is completed and approved |
 
 ## Version 1 scope
 
@@ -19,9 +20,9 @@ A simple, intuitive Windows desktop app for everyday Git work, built in three ph
 | Sync | Fetch, pull, push, publish a branch, ahead/behind counts. Preview incoming and outgoing commits, changed files and diffs before pulling or pushing |
 | Authentication | Reuse existing Git credentials (Git Credential Manager and SSH); no separate MyGit login |
 | Stash | Save, list, apply, pop, drop |
-| Conflicts | List conflicted files, use ours or theirs, open in an external editor, mark resolved, abort the merge |
+| Conflicts | List conflicted files, use ours or theirs, open in an external editor, mark resolved, abort the merge. Also continue or abort a rebase, cherry-pick or revert that is already in progress |
 
-Not in version 1: staging individual hunks or lines, rebase, cherry-pick, tags, a commit graph, a built-in merge editor, submodule and LFS screens, pull requests, and account management.
+Not in version 1: staging individual hunks or lines, starting a rebase or cherry-pick, tags, a commit graph, a built-in merge editor, submodule and LFS screens, pull requests, and account management.
 
 Architecture and technical choices are in the [Architecture Overview](Architecture/Overview.md).
 

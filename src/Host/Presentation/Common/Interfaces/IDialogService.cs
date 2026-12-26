@@ -10,4 +10,7 @@ public interface IDialogService
 
     /// <summary>Returns the chosen folder, or null if the user cancelled.</summary>
     string? PickFolder(string title);
+
+    /// <summary>Returns the chosen program, or null if the user cancelled.</summary>
+    string? PickProgram(string title);
 }

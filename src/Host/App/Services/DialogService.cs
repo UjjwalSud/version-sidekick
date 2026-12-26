@@ -23,6 +23,12 @@ public class DialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.FolderName : null;
     }
 
+    public string? PickProgram(string title)
+    {
+        var dialog = new OpenFileDialog { Title = title, Filter = "Programs|*.exe" };
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
     private static bool Show(DialogViewModel viewModel) =>
         new DialogWindow { DataContext = viewModel, Owner = System.Windows.Application.Current.MainWindow }.ShowDialog() == true;
 }

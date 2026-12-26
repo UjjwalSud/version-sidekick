@@ -3,6 +3,9 @@ namespace MyGit.Infrastructure.History;
 /// <summary>Commit history using the installed Git.</summary>
 public class HistoryService(GitRunner runner) : GitServiceBase(runner), IHistoryService
 {
+    /// <summary>A merge commit is compared with the branch it was merged into.</summary>
+    private static readonly string[] ShowCommand = ["show", "--format=", "--no-show-signature", "--diff-merges=first-parent", .. DiffOptions];
+
     public async Task<IReadOnlyList<Commit>> GetCommitsAsync(string repository, int skip, int take, CancellationToken ct = default)
     {
         var result = await Runner.RunAsync(repository, CommitParser.LogCommand($"--skip={skip}", $"--max-count={take}"), ct: ct);
@@ -11,6 +14,9 @@ public class HistoryService(GitRunner runner) : GitServiceBase(runner), IHistory
         throw GitErrors.Create(result);
     }
 
-    public Task<IReadOnlyList<FileChange>> GetCommitFilesAsync(string repository, string commit, CancellationToken ct = default) => throw Phase3();
-    public Task<string> GetCommitFileDiffAsync(string repository, string commit, FileChange file, CancellationToken ct = default) => throw Phase3();
+    public async Task<IReadOnlyList<FileChange>> GetCommitFilesAsync(string repository, string commit, CancellationToken ct = default) =>
+        FileChangeParser.Parse(await RunAsync(repository, [.. ShowCommand, "--name-status", "-z", commit], ct: ct));
+
+    public Task<string> GetCommitFileDiffAsync(string repository, string commit, FileChange file, CancellationToken ct = default) =>
+        RunAsync(repository, [.. ShowCommand, commit, "--", .. Paths(file)], ct: ct);
 }

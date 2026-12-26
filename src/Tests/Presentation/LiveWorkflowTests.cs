@@ -1,0 +1,203 @@
+using Microsoft.Extensions.DependencyInjection;
+using MyGit.Presentation.Shell;
+using static MyGit.Tests.Common.TempRepositories;
+
+namespace MyGit.Tests.Presentation;
+
+/// <summary>End to end: the real ViewModels on real, temporary repositories.</summary>
+public sealed class LiveWorkflowTests : IDisposable
+{
+    private readonly TempRepositories _temp = new();
+    private readonly FakeDesktop _desktop = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    [Fact]
+    public async Task Clone_branch_commit_publish_stash_and_delete()
+    {
+        var (remote, _, _) = await _temp.CreateWithRemoteAsync();
+        using var services = Create();
+        var main = services.GetRequiredService<MainViewModel>();
+        await main.StartAsync();
+        Assert.Same(main.Repositories, main.ActiveDocument);
+
+        (_desktop.Input, _desktop.Folder) = (remote, _temp.Root);
+        Directory.CreateDirectory(Path.Combine(_temp.Root, "work"));
+        _desktop.Folder = Path.Combine(_temp.Root, "work");
+        await main.Repositories.CloneCommand.ExecuteAsync(null);
+        var repo = Path.Combine(_temp.Root, "work", "remote");
+        Assert.Equal((repo, "main"), (main.Session.Repository, main.Session.BranchName));
+
+        _desktop.Input = "topic";
+        await main.Branches.CreateCommand.ExecuteAsync(null);
+        Write(repo, "topic.txt", "t\n");
+        await main.ActivatedCommand.ExecuteAsync(null); // Coming back to the window shows the new file.
+        await Assert.Single(main.Changes.Unstaged).StageCommand.ExecuteAsync(null);
+        main.Changes.CommitMessage = "Topic work";
+        await main.Changes.CommitCommand.ExecuteAsync(null);
+        Assert.Equal("Publish", main.Sync.PushText);
+        await main.Sync.PushCommand.ExecuteAsync(null);
+        Assert.Equal("Branch published", main.Session.Notification);
+
+        Write(repo, "topic.txt", "changed\n");
+        await main.RefreshCommand.ExecuteAsync(null);
+        await main.Stashes.SaveCommand.ExecuteAsync(null);
+        Assert.Equal(0, main.Changes.Count);
+        await WaitUntil(() => main.Stashes.Diff.Content.Added == 1);
+        await main.Stashes.Stashes[0].PopCommand.ExecuteAsync(null);
+        await main.Changes.Unstaged[0].DiscardCommand.ExecuteAsync(null);
+        Assert.Equal("t\n", File.ReadAllText(Path.Combine(repo, "topic.txt")));
+
+        await main.Branches.Local.Single(b => b.Name == "main").SwitchCommand.ExecuteAsync(null);
+        await main.Branches.Local.Single(b => b.Name == "topic").MergeCommand.ExecuteAsync(null);
+        await main.Branches.Local.Single(b => b.Name == "topic").DeleteCommand.ExecuteAsync(null);
+        await main.Branches.Remote.Single(b => b.Name == "origin/topic").DeleteCommand.ExecuteAsync(null);
+        Assert.Equal(["main"], main.Branches.Local.Select(b => b.Name));
+        Assert.Equal(["origin/main"], main.Branches.Remote.Select(b => b.Name));
+        Assert.Equal("Push (1)", main.Sync.PushText);
+        Assert.DoesNotContain(main.Output.Lines, l => l.Contains("Phase 3"));
+    }
+
+    [Fact]
+    public async Task Paused_rebase_is_shown_with_clear_labels_and_can_be_continued()
+    {
+        var (_, local, other) = await _temp.CreateWithRemoteAsync();
+        await CommitFileAsync(other, "shared.txt", "theirs\n", "Theirs");
+        await GitAsync(other, "push");
+        await CommitFileAsync(local, "shared.txt", "mine\n", "Mine");
+        await GitAsync(local, "config", "pull.rebase", "true");
+        using var services = Create();
+        var main = services.GetRequiredService<MainViewModel>();
+        await main.Repositories.OpenAsync(local);
+        await main.Sync.PullCommand.ExecuteAsync(null);
+
+        Assert.Equal("Rebase in progress", main.Changes.OperationText);
+        Assert.False(main.Changes.ContinueCommand.CanExecute(null));
+        Assert.False(main.Sync.PushCommand.CanExecute(null));
+        Assert.Contains("my commit", main.Changes.Conflicted[0].TheirsText);
+        await main.Changes.Conflicted[0].UseTheirsCommand.ExecuteAsync(null);
+        await main.Changes.ContinueCommand.ExecuteAsync(null);
+        Assert.False(main.Changes.IsPaused);
+        Assert.Equal("mine\n", File.ReadAllText(Path.Combine(local, "shared.txt")));
+        Assert.Equal("Push (1)", main.Sync.PushText);
+    }
+
+    [Fact]
+    public async Task Refresh_without_changes_keeps_the_users_place()
+    {
+        var (_, local, _) = await _temp.CreateWithRemoteAsync();
+        await CommitFileAsync(local, "a.txt", "a\n", "Mine");
+        Write(local, "a.txt", "b\n");
+        using var services = Create();
+        var main = services.GetRequiredService<MainViewModel>();
+        await main.Repositories.OpenAsync(local);
+        await WaitUntil(() => main.Changes.Diff.Content.Added == 1 && main.History.Review.Diff.Content.Added == 1);
+        object[] before = [main.Changes.Rows, main.Changes.Diff.Content, main.History.Review.Commits, main.History.Review.Diff.Content, main.Explorer.Nodes];
+        var lines = main.Output.Lines.Count;
+
+        await main.ActivatedCommand.ExecuteAsync(null);
+        await Task.Delay(500);
+        object[] after = [main.Changes.Rows, main.Changes.Diff.Content, main.History.Review.Commits, main.History.Review.Diff.Content, main.Explorer.Nodes];
+        for (var i = 0; i < before.Length; i++) Assert.Same(before[i], after[i]);
+        Assert.Equal(lines, main.Output.Lines.Count);
+
+        // The same file with new content is still noticed.
+        Write(local, "a.txt", "b\nc\n");
+        await main.ActivatedCommand.ExecuteAsync(null);
+        await WaitUntil(() => main.Changes.Diff.Content.Added == 2);
+    }
+
+    [Fact]
+    public async Task Commit_message_amend_and_fetch_time_stay_with_their_repository()
+    {
+        var (_, local, other) = await _temp.CreateWithRemoteAsync();
+        using var services = Create();
+        var main = services.GetRequiredService<MainViewModel>();
+        await main.Repositories.OpenAsync(local);
+        main.Changes.CommitMessage = "Draft for local";
+        await main.Sync.FetchCommand.ExecuteAsync(null);
+        Assert.StartsWith("Last fetched", main.Sync.LastFetched);
+
+        await main.Repositories.OpenAsync(other);
+        Assert.Equal(("", false), (main.Changes.CommitMessage, main.Changes.Amend));
+        Assert.StartsWith("Not fetched", main.Sync.LastFetched);
+        main.Changes.Amend = true;
+        await WaitUntil(() => main.Changes.CommitMessage == "First");
+
+        await main.Repositories.OpenAsync(local);
+        Assert.Equal(("Draft for local", false), (main.Changes.CommitMessage, main.Changes.Amend));
+    }
+
+    [Fact]
+    public async Task Very_large_comparison_is_not_shown()
+    {
+        var repo = await _temp.CreateAsync("large");
+        Write(repo, "large.txt", string.Concat(Enumerable.Repeat("0123456789\n", 600_000)));
+        using var services = Create();
+        var main = services.GetRequiredService<MainViewModel>();
+        await main.Repositories.OpenAsync(repo);
+        await WaitUntil(() => main.Changes.Diff.Content.Unified is [{ Text: "This comparison is too large to show." }]);
+    }
+
+    [Fact]
+    public async Task Unusual_repositories_open_with_clear_text()
+    {
+        var empty = await _temp.CreateAsync("empty");
+        using var services = Create();
+        var main = services.GetRequiredService<MainViewModel>();
+        await main.Repositories.OpenAsync(empty);
+        Assert.Contains("no commits yet", main.Sync.StatusText);
+        Assert.False(main.Sync.PushCommand.CanExecute(null));
+
+        await CommitFileAsync(empty, "a.txt", "a", "First");
+        await main.RefreshCommand.ExecuteAsync(null);
+        await main.Sync.PushCommand.ExecuteAsync(null);
+        Assert.Equal("This repository has no remote to publish to.", main.Session.Notification);
+
+        await GitAsync(empty, "switch", "--detach");
+        await main.RefreshCommand.ExecuteAsync(null);
+        Assert.StartsWith("No branch is checked out", main.Sync.StatusText);
+        Assert.Equal("Detached HEAD", main.Session.BranchName);
+        Assert.False(main.Sync.PushCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Settings_layout_and_last_repository_return_after_a_restart()
+    {
+        var file = Path.Combine(_temp.Root, "settings.json");
+        var repo = await _temp.CreateAsync("remembered");
+        using (var first = Create(file))
+        {
+            var main = first.GetRequiredService<MainViewModel>();
+            await main.Repositories.OpenAsync(repo);
+            main.Settings.IsDark = true;
+            main.Settings.ChooseEditorCommand.Execute(null);
+            (main.ExplorerWidth, main.Output.Height) = (300, 50);
+            main.SaveLayout();
+        }
+
+        using var second = Create(file);
+        var restarted = second.GetRequiredService<MainViewModel>();
+        await restarted.StartAsync();
+        Assert.Equal(repo, restarted.Session.Repository);
+        Assert.Equal((true, 300, 50), (restarted.Settings.IsDark, restarted.ExplorerWidth, restarted.Output.Height));
+        restarted.Session.CreatePath("x.txt").OpenInEditorCommand.Execute(null);
+        Assert.Equal(@"C:\Tools\editor.exe", _desktop.OpenedIn);
+
+        // A repository that has since been moved must not stop the app from starting.
+        Directory.Move(repo, repo + "-moved");
+        using var third = Create(file);
+        var moved = third.GetRequiredService<MainViewModel>();
+        await moved.StartAsync();
+        Assert.Same(moved.Repositories, moved.ActiveDocument);
+    }
+
+    private ServiceProvider Create(string? settingsFile = null) =>
+        TestServices.Create(dummy: false, desktop: _desktop, settingsFile: settingsFile ?? Path.Combine(_temp.Root, "settings.json"));
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        for (var i = 0; i < 100 && !condition(); i++) await Task.Delay(50);
+        Assert.True(condition());
+    }
+}

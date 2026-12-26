@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Concept B: Commit M</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#178290"/>
+  <path d="M64 188 V76 L128 140 L192 76 V188" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="74" r="25" fill="#FFFFFF"/>
+  <circle cx="192" cy="74" r="25" fill="#FFFFFF"/>
+  <circle cx="128" cy="144" r="27" fill="#A9E8E4"/>
+</svg>

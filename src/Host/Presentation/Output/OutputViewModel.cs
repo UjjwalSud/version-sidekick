@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 namespace MyGit.Presentation.Output;
 
 /// <summary>The Git Output panel.</summary>
-public partial class OutputViewModel : ObservableObject
+public partial class OutputViewModel(ISettingsStore settings) : ObservableObject
 {
     private const double CollapsedHeight = 27;
     private const double DefaultHeight = 108;
@@ -12,7 +12,7 @@ public partial class OutputViewModel : ObservableObject
     public ObservableCollection<string> Lines { get; } = [];
 
     [ObservableProperty]
-    public partial double Height { get; set; } = DefaultHeight;
+    public partial double Height { get; set; } = settings.Current.OutputHeight;
 
     public void Write(string text)
     {

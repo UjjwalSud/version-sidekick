@@ -3,7 +3,9 @@ namespace MyGit.Presentation.Diffs;
 /// <summary>The comparison of one file.</summary>
 public partial class DiffViewModel(RepositorySession session, DiffSettings settings) : ObservableObject
 {
+    private const int MaxLength = 5_000_000;
     private CancellationTokenSource? _loading;
+    private (string?, string, string, string, string) _shown;
 
     public DiffSettings Settings { get; } = settings;
 
@@ -22,6 +24,7 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     public void Clear()
     {
         _loading?.Cancel();
+        _shown = default;
         HasFile = false;
         IsLoading = false;
         Content = DiffContent.Empty;
@@ -53,14 +56,21 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
         try
         {
             var text = await load(current.Token);
+            // Reloading the same comparison must not lose the user's place in it.
+            var shown = (session.Repository, path, before, after, text);
+            if (shown == _shown) return;
+            if (text.Length > MaxLength) text = DiffParser.TooLarge;
             var content = await Task.Run(() => DiffParser.Parse(text, name, showFileNames), current.Token);
-            if (!current.IsCancellationRequested) Content = content;
+            if (current.IsCancellationRequested) return;
+            Content = content;
+            _shown = shown;
         }
         catch (OperationCanceledException)
         {
         }
         catch (GitException ex)
         {
+            _shown = default;
             Content = DiffContent.Empty;
             session.ShowError(ex);
         }

@@ -36,7 +36,7 @@ public class DummyRepositoryService(SampleStore store) : DummyServiceBase(store)
         return new RepositoryStatus(repo.Current.Name, repo.Current.Commits.FirstOrDefault()?.Info.Hash, upstream?.Name,
             upstream is null ? 0 : repo.Current.MissingFrom(upstream).Count,
             upstream?.MissingFrom(repo.Current).Count ?? 0,
-            repo.MergeInProgress,
+            repo.MergeInProgress ? PausedOperation.Merge : PausedOperation.None,
             Changes(repo.Files.Where(f => f.Staged)),
             Changes(repo.Files.Where(f => !f.Staged && f.Change.Kind != ChangeKind.Conflicted)),
             Changes(repo.Files.Where(f => f.Change.Kind == ChangeKind.Conflicted)));

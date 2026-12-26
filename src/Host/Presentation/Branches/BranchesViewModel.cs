@@ -36,19 +36,19 @@ public partial class BranchesViewModel(RepositorySession session, IBranchService
     {
         var place = branch.IsRemote ? "the remote, for everyone" : "this computer";
         if (!Session.Dialogs.Confirm("Delete branch", $"Delete {branch.Name} from {place}?", "Delete")) return;
-        await Session.RunAsync($"git branch -d {branch.Name}", $"Deleted {branch.Name}", async _ =>
+        await Session.RunAsync(branch.IsRemote ? $"git push --delete {branch.Name}" : $"git branch -d {branch.Name}", $"Deleted {branch.Name}", async ct =>
         {
             try
             {
-                await branches.DeleteBranchAsync(Repository, branch);
+                await branches.DeleteBranchAsync(Repository, branch, ct: ct);
             }
             catch (GitException ex) when (ex.Kind == GitErrorKind.BranchNotMerged)
             {
                 if (!Session.Dialogs.Confirm("Branch not merged", $"{branch.Name} has commits that are not merged. They will be lost.", "Delete anyway"))
                     throw new OperationCanceledException();
-                await branches.DeleteBranchAsync(Repository, branch, force: true);
+                await branches.DeleteBranchAsync(Repository, branch, force: true, ct);
             }
-        });
+        }, canCancel: branch.IsRemote);
     }
 
     [RelayCommand(CanExecute = nameof(IsReady))]

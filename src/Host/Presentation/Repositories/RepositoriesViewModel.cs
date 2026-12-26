@@ -5,6 +5,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
 {
     private readonly IRepositoryService _repositories;
     private readonly IRecentRepositories _recent;
+    private string? _repository;
 
     public RepositoriesViewModel(RepositorySession session, IRepositoryService repositories, IRecentRepositories recent)
         : base(session, "Repositories", "repo", canClose: true)
@@ -49,7 +50,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
         if (Session.Dialogs.PickFolder("Clone into this folder") is not { } parent) return;
         var name = Path.GetFileNameWithoutExtension(url.TrimEnd('/').Split('/', '\\', ':')[^1]);
         var target = Path.Combine(parent, name);
-        await Session.RunAsync($"git clone {url}", "Repository cloned", async ct =>
+        await Session.RunAsync($"git clone into {target}", "Repository cloned", async ct =>
         {
             await _repositories.CloneAsync(url, target, Session.CreateProgress(), ct);
             await OpenCoreAsync(target);
@@ -73,6 +74,11 @@ public partial class RepositoriesViewModel : DocumentViewModel
         _recent.Add(Session.Repository);
     }
 
-    private void RefreshRecent() =>
-        Recent = [.. _recent.GetAll().Select(p => new RepositoryViewModel(p, Session, this))];
+    private void RefreshRecent()
+    {
+        var paths = _recent.GetAll();
+        if (_repository == Session.Repository && paths.SequenceEqual(Recent.Select(r => r.FullPath))) return;
+        _repository = Session.Repository;
+        Recent = [.. paths.Select(p => new RepositoryViewModel(p, Session, this))];
+    }
 }

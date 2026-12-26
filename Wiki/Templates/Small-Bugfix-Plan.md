@@ -6,7 +6,7 @@ For small, contained fixes. It still needs a ticket and approval.
 # <MG-NNNN> — <Title>
 
 - **Ticket Number:** <MG-NNNN>
-- **Branch:** fix/<ticket-id>-<short-description>
+- **Branch:** `main`
 - **Status:** Draft | Awaiting-Approval | Approved | Implementing | In-Review | Completed
 
 ## Current and Expected Behaviour

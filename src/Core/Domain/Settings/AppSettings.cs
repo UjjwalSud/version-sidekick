@@ -1,0 +1,20 @@
+namespace MyGit.Domain.Settings;
+
+/// <summary>What MyGit remembers between sessions. Holds no credentials.</summary>
+public record AppSettings
+{
+    public bool IsDark { get; init; }
+
+    public bool IsSideBySide { get; init; } = true;
+
+    /// <summary>Full path of the program that opens files, or null for the default.</summary>
+    public string? Editor { get; init; }
+
+    public double ExplorerWidth { get; init; } = 244;
+
+    public double ChangesWidth { get; init; } = 288;
+
+    public double OutputHeight { get; init; } = 108;
+
+    public IReadOnlyList<string> RecentRepositories { get; init; } = [];
+}

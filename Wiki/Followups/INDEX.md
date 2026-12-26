@@ -6,11 +6,11 @@ Known gaps and deferred work. A followup is not approval to start. Use the [Foll
 
 | ID | Title | Detail | Status | Ticket |
 |---|---|---|---|---|
-| `FU-001` | Untested authentication scenarios | Credential Manager with a private remote, its sign-in window, real pushes and SSH keys. See [Git Operations](../Architecture/Git-Operations.md#authentication). Needs a private test remote and an SSH key. | Not Started | `MG-0003` |
-| `FU-002` | Pull on diverged branches | Always merge, or follow the user's Git configuration (`D-010`). | Needs decision | `MG-0003` |
-| `FU-003` | Live methods without tests | In the live provider, `GetVersionAsync` and the amend option of `CommitAsync` are implemented but untested. | Not Started | `MG-0003` |
+| `FU-001` | Untested authentication scenarios | Credential Manager with a private remote, its sign-in window, real pushes and SSH keys. See [Git Operations](../Architecture/Git-Operations.md#authentication). Needs a private test remote and an SSH key. | Not Started | Not assigned |
+| `FU-002` | Pull on diverged branches | Always merge, or follow the user's Git configuration (`D-010`). | Done: follows the user's Git settings (`D-010`) | `MG-0003` |
+| `FU-003` | Live methods without tests | In the live provider, `GetVersionAsync` and the amend option of `CommitAsync` are implemented but untested. | Done: both tested | `MG-0003` |
 | `FU-004` | Freshness of incoming changes | The preview is only as recent as the last fetch. The UI should fetch first or show the time. | Done: the status bar shows the last fetch in this session | `MG-0002` |
 | `FU-005` | No CI | Build and tests run only on the development machine. | Not Started | Not assigned |
-| `FU-006` | Checks needing a person | Real 150% and 200% display scaling, every workflow with the keyboard alone, and a screen reader. | Not Started | `MG-0002` |
-| `FU-007` | Remember window layout and theme | Panel sizes and the theme return to their defaults on restart. | Not Started | `MG-0003` |
+| `FU-006` | Checks needing a person | Real 150% and 200% display scaling, every workflow with the keyboard alone, and a screen reader. | Not Started | Not assigned |
+| `FU-007` | Remember window layout and theme | Panel sizes and the theme return to their defaults on restart. | Done: saved in `settings.json` | `MG-0003` |
 | `FU-008` | Copy text from the comparison | Lines in the code comparison cannot be selected yet. | Not Started | Not assigned |

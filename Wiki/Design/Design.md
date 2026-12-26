@@ -34,7 +34,8 @@ The reference does not show these version 1 features. They use the same styles.
 
 | Feature | Where |
 |---|---|
-| Conflicts and abort merge | A bar and a Conflicts group in Git Changes; right-click a file to use ours or theirs |
+| Conflicts; continue or abort a merge or rebase | A bar and a Conflicts group in Git Changes; right-click a file to use ours or theirs |
+| Open in editor | Right-click a file; the editor is chosen in Settings |
 | Merge, delete and switch branch | Right-click or double-click a branch in the explorer |
 | New branch | Button in the explorer header |
 | Discard changes | Right-click a file in Git Changes |
