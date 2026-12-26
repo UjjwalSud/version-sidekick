@@ -8,14 +8,19 @@ public class SettingsStore : ISettingsStore
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
     private readonly string _file;
 
-    public SettingsStore(string file)
+    /// <param name="file">Where the settings are kept.</param>
+    /// <param name="oldFile">Settings from before the app was renamed. Copied once, if there are no newer ones, and never changed.</param>
+    public SettingsStore(string file, string? oldFile = null)
     {
         _file = file;
+        if (oldFile is not null) CopyOldSettings(oldFile);
         Current = Load();
     }
 
-    public static string DefaultFile =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyGit", "settings.json");
+    public static string DefaultFile => InAppData("VersionSidekick");
+
+    /// <summary>The app was called MyGit before.</summary>
+    public static string OldDefaultFile => InAppData("MyGit");
 
     public AppSettings Current { get; private set; }
 
@@ -32,6 +37,24 @@ public class SettingsStore : ISettingsStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Not worth interrupting the user: the settings still apply until the app closes.
+        }
+    }
+
+    private static string InAppData(string folder) =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), folder, "settings.json");
+
+    private void CopyOldSettings(string oldFile)
+    {
+        if (File.Exists(_file) || !File.Exists(oldFile)) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+            File.Copy(oldFile, _file + ".tmp", overwrite: true);
+            File.Move(_file + ".tmp", _file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The app starts with its defaults. The old file is still there.
         }
     }
 
