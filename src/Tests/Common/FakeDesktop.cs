@@ -17,6 +17,8 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
 
     public bool IsDark { get; private set; }
 
+    public void ShowAbout() => Asked.Add("About");
+
     public bool Confirm(string title, string message, string action)
     {
         Asked.Add(title);

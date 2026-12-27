@@ -104,6 +104,9 @@ public partial class MainViewModel : ScreenViewModel
     private void OpenBranchPicker() => IsBranchPickerOpen = IsReady;
 
     [RelayCommand]
+    private void About() => Session.Dialogs.ShowAbout();
+
+    [RelayCommand]
     private void Close(DocumentViewModel document)
     {
         if (ActiveDocument == document) ActiveDocument = Sync;

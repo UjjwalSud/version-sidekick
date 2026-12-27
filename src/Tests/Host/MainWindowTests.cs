@@ -2,12 +2,15 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.App.Services;
+using VersionSidekick.App.Views.Dialogs;
 using VersionSidekick.App.Views.Shell;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
+using VersionSidekick.Presentation.Dialogs;
 using VersionSidekick.Presentation.Shell;
 
 namespace VersionSidekick.Tests.Host;
@@ -68,6 +71,13 @@ public class MainWindowTests
         main.ShowCommand.Execute(DocumentKind.Incoming);
         Pump(TimeSpan.FromMilliseconds(100));
         Assert.InRange(Count<ListBoxItem>(window), 1, 200);
+
+        Assert.Contains(((BitmapFrame)window.Icon).Decoder.Frames, f => f.PixelWidth == 256);
+        var about = new AboutWindow { DataContext = new AboutViewModel(), WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false };
+        about.Show();
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.InRange(about.ActualHeight, 200, 400);
+        about.Close();
 
         new ThemeService().Apply(dark: true);
         Pump(TimeSpan.FromMilliseconds(100));

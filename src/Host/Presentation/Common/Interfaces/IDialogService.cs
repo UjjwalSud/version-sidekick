@@ -13,4 +13,6 @@ public interface IDialogService
 
     /// <summary>Returns the chosen program, or null if the user cancelled.</summary>
     string? PickProgram(string title);
+
+    void ShowAbout();
 }

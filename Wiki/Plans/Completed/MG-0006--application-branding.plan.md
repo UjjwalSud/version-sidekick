@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0006` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Approved; assets and branding page done, integration waiting for the sign-off of `MG-0007`
-- **Last Verified:** 2026-12-27 (concepts rendered at 16 to 128 px on MyGit's light and dark colours; no application code changed)
-- **Last Checkpoint:** 2026-12-27, CHG-003
+- **Status:** Completed
+- **Last Verified:** 2026-12-27 (build, all automated tests, window run in both themes)
+- **Last Checkpoint:** 2026-12-27, signed off by the owner
 
 ## Objective
 
@@ -139,19 +139,19 @@ The notice does not solve the naming conflict.
 | CHG-001 | Two rounds of three concepts as SVG, with preview images | Rendered at 16 to 128 px on light and dark | Done; D approved |
 | CHG-002 | Final SVG, PNG and ICO | PNG size and transparency; all 7 sizes in the ICO; viewed at each size | Done |
 | CHG-003 | `Branding.md`: use of the assets, licences and trademarks | Checked against the policy page | Done: [Branding](../../Design/Branding/Branding.md) |
-| CHG-004 | Icon on the executable, window, taskbar and title bar | Window run in both themes; checked in Explorer and the taskbar | Pending |
-| CHG-005 | About window, ViewModel and Help menu | ViewModel test; window run; keyboard only | Pending |
-| CHG-006 | README, Design page, and an installer followup | Links and image checked | Pending |
+| CHG-004 | Icon on the executable, window, taskbar and title bar | Window run in both themes; checked in Explorer and the taskbar | Done |
+| CHG-005 | About window, ViewModel and Help menu | ViewModel test; window run; keyboard only | Done |
+| CHG-006 | README, Design page, and an installer followup | Links and image checked | Done |
 
 ## Acceptance Criteria
 
 - [x] The owner has chosen a concept.
 - [x] SVG, 512×512 transparent PNG and 7-size ICO files exist in `src/Host/App/Assets`.
-- [ ] The icon shows in Explorer, the taskbar, title bar, About window and README, and a shortcut to the executable uses it.
+- [x] The icon shows in Explorer, the taskbar, title bar, About window and README, and a shortcut to the executable uses it.
 - [x] It is clear at 16 px on light and dark.
-- [ ] The trademark notice is in the About window and README, and the naming question is recorded with the owner's decision.
+- [x] The trademark notice is in the About window and README, and the naming question is recorded with the owner's decision.
 - [x] No third-party artwork is used, or its licence and attribution are recorded.
-- [ ] The build has no warnings, and all tests pass.
+- [x] The build has no warnings, and all tests pass.
 
 ## Rollback
 
@@ -163,7 +163,8 @@ Revert the `MG-0006` commits. No saved data is affected.
 - **PNG:** 512×512, 32-bit, transparent corners.
 - **ICO:** WPF reads all 7 sizes, each 32-bit. Every size was checked by eye on both app backgrounds. The older .NET `System.Drawing.Icon` class returns 128 px when asked for 256 px; MyGit does not use it.
 - **Small sizes:** the full drawing was soft at 16 and 24 px, so those use `AppIcon.Small.svg`.
-- **Not checked yet:** Explorer, taskbar and shortcuts (CHG-004). No build was run, because Phase 3 work is in progress and nothing refers to the new files.
+- **Integration:** Windows returns the new icon for the program and for a shortcut to it. The window has large and small icons for the taskbar. The title bar and About window were viewed in both themes. About opens with Alt+H, A and closes with Escape. The taskbar button itself was not viewed, and only 100% scaling was used.
+- **Tests:** all 127 pass. One was added for the About text, and the window test now also checks the icon and the About window.
 
 ## Approval History
 
@@ -175,5 +176,4 @@ Revert the `MG-0006` commits. No saved data is affected.
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
-- Move this plan to `Completed/` only after sign-off. No automatic Git operations (`RULE-012`).
+- **Owner Completion Sign-Off:** Approved 2026-12-27

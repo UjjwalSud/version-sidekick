@@ -7,7 +7,12 @@
     <AssemblyName>VersionSidekick.App</AssemblyName>
     <AssemblyTitle>VersionSidekick</AssemblyTitle>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico;Assets\AppIcon.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />

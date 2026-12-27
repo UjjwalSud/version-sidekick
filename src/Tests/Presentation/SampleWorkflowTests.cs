@@ -1,3 +1,4 @@
+using VersionSidekick.Presentation.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Changes;
@@ -235,6 +236,17 @@ public class SampleWorkflowTests
         Assert.StartsWith("Location not found", main.Session.Notification);
         location.CopyCommand.Execute(null);
         Assert.Equal(SampleRepositories.DefaultPath + @"\src\ViewModels\OrderViewModel.cs", _desktop.Copied);
+    }
+
+    [Fact]
+    public async Task About_shows_the_version_and_the_trademark_notice()
+    {
+        var main = await OpenAsync();
+        main.AboutCommand.Execute(null);
+        Assert.Contains("About", _desktop.Asked);
+        var about = new AboutViewModel();
+        Assert.Matches(@"^Version \d+\.\d+\.\d+$", about.Version);
+        Assert.Contains("not affiliated with or endorsed by the Git Project", about.Notice);
     }
 
     [Fact]

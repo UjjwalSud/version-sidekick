@@ -8,4 +8,5 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0002` | [Phase 2: UI/UX with Dummy Data](MG-0002--ui-with-dummy-data.plan.md) |
 | `MG-0003` | [Phase 3: Live Git Integration](MG-0003--live-git-integration.plan.md) |
 | `MG-0004` | [Adopt the Wiki Standards](MG-0004--adopt-wiki-standards.plan.md) |
+| `MG-0006` | [Application Branding and Icons](MG-0006--application-branding.plan.md) |
 | `MG-0007` | [Rebrand to VersionSidekick](MG-0007--rebrand-to-versionsidekick.plan.md) |

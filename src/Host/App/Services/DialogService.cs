@@ -29,6 +29,8 @@ public class DialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.FileName : null;
     }
 
+    public void ShowAbout() => new AboutWindow { DataContext = new AboutViewModel(), Owner = System.Windows.Application.Current.MainWindow }.ShowDialog();
+
     private static bool Show(DialogViewModel viewModel) =>
         new DialogWindow { DataContext = viewModel, Owner = System.Windows.Application.Current.MainWindow }.ShowDialog() == true;
 }

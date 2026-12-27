@@ -15,6 +15,7 @@
 |---|---|
 | Light and dark colours | `Styles/Colors.Light.xaml`, `Styles/Colors.Dark.xaml` (same names in both) |
 | Icons | `Styles/Icons.xaml`, drawn by `Controls/Icon.cs` |
+| Application icon | `Assets/`; see [Branding](Branding/Branding.md) |
 | Buttons, text boxes, panels, scroll bars | `Styles/Controls.xaml` |
 | Lists, tree and document tabs | `Styles/Lists.xaml` |
 | Menus | `Styles/Menus.xaml` |
@@ -41,3 +42,4 @@ The reference does not show these version 1 features. They use the same styles.
 | Discard changes | Right-click a file in Git Changes |
 | Create repository; stash, view and drop | Repositories and Stashes documents |
 | Progress and cancel | Status bar |
+| About | Help menu: icon, version and trademark notice |

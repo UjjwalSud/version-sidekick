@@ -20,6 +20,7 @@
         xmlns:stashesVm="clr-namespace:VersionSidekick.Presentation.Stashes;assembly=VersionSidekick.Presentation"
         xmlns:settingsVm="clr-namespace:VersionSidekick.Presentation.Settings;assembly=VersionSidekick.Presentation"
         Title="{Binding Session.RepositoryName, StringFormat=VersionSidekick — {0}}"
+        Icon="/VersionSidekick.App;component/Assets/AppIcon.ico"
         Width="1280" Height="800" MinWidth="960" MinHeight="480" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Chrome}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="12"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
@@ -70,9 +71,7 @@
                 <!-- Title bar -->
                 <Border Style="{StaticResource Bar}" Background="{DynamicResource Chrome}" Height="31" Padding="8,0,0,0">
                     <DockPanel>
-                        <Border Width="20" Height="20" CornerRadius="3" Background="{DynamicResource Accent}">
-                            <c:Icon Kind="branch" Width="14" Height="14" Foreground="White" />
-                        </Border>
+                        <Image Width="20" Height="20" Source="/VersionSidekick.App;component/Assets/AppIcon.png" RenderOptions.BitmapScalingMode="HighQuality" />
                         <Button DockPanel.Dock="Right" Style="{StaticResource TitleBarButton}" c:Icon.Before="close" AutomationProperties.Name="Close"
                                 Command="{x:Static SystemCommands.CloseWindowCommand}" />
                         <Button DockPanel.Dock="Right" c:Icon.Before="maximize" AutomationProperties.Name="Maximize or restore">
