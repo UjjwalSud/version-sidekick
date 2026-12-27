@@ -22,6 +22,6 @@ public static class Startup
         .AddSingleton<ISyncService, SyncService>()
         .AddSingleton<IStashService, StashService>()
         .AddSingleton<IConflictService, ConflictService>()
-        .AddSingleton<ISettingsStore>(_ => new SettingsStore(SettingsStore.DefaultFile, SettingsStore.OldDefaultFile))
+        .AddSingleton<ISettingsStore>(_ => new SettingsStore(Path.Combine(DataFolder.Find(), "settings.json")))
         .AddSingleton<IRecentRepositories, RecentRepositories>();
 }

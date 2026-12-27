@@ -28,6 +28,7 @@ public sealed class MainViewModelTests : IDisposable
         await main.Repositories.OpenAsync(dummy ? SampleRepositories.DefaultPath : local);
         Assert.Equal("Repository opened", main.Session.Notification);
         Assert.Equal("main", main.Session.BranchName);
+        Assert.All(main.History.Review.Commits, c => Assert.True(DateTime.TryParse(c.Date, out _), c.Date));
         Assert.NotEmpty(main.Changes.Unstaged);
         Assert.NotEmpty(main.History.Review.Commits);
         Assert.NotEmpty(main.Branches.Local);

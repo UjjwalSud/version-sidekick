@@ -3,6 +3,10 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Settings saved by the app. Anchored, so that no source folder is hidden
+/Data/
+/src/Host/App/Data/
+
 # dotenv files
 .env
 

@@ -14,5 +14,5 @@ Known gaps and deferred work. A followup is not approval to start. Use the [Foll
 | `FU-006` | Checks needing a person | Real 150% and 200% display scaling, every workflow with the keyboard alone, and a screen reader. | Not Started | Not assigned |
 | `FU-007` | Remember window layout and theme | Panel sizes and the theme return to their defaults on restart. | Done: saved in `settings.json` | `MG-0003` |
 | `FU-008` | Copy text from the comparison | Lines in the code comparison cannot be selected yet. | Not Started | Not assigned |
-| `FU-009` | Installer and download | There is no installer or download. When there is one, use `AppIcon.ico` for it and its shortcuts. The version is still the default 1.0.0 and must be set before the first preview. | Not Started | `MG-0009` proposed |
+| `FU-009` | Installer and download | There is no installer or download. When there is one, use `AppIcon.ico` for it and its shortcuts. The version is still the default 1.0.0 and must be set before the first preview. | Not Started | `MG-0009` |
 | `FU-010` | Fetch without a remote | The toolbar's Fetch says "Fetch completed" for a repository without a remote, because Git reports success. The Repositories document already says "No remote". Found during `MG-0005`. | Not Started | Not assigned |

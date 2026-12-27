@@ -20,24 +20,13 @@ public class SettingsStore : ISettingsStore
     private bool _isLoaded;
 
     /// <param name="file">Where the settings are kept.</param>
-    /// <param name="oldFile">Settings from before the app was renamed. Copied once, if there are no newer ones, and never changed.</param>
-    public SettingsStore(string file, string? oldFile = null)
+    public SettingsStore(string file)
     {
         _file = Path.GetFullPath(file);
         _lockName = "VersionSidekick-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_file.ToUpperInvariant())));
         Current = new AppSettings();
-        var isRead = TryLocked(() =>
-        {
-            if (oldFile is not null) CopyOldSettings(oldFile);
-            Current = Read().Settings;
-        });
-        if (!isRead) LoadProblem = "Your settings could not be read, so VersionSidekick started with its defaults. The file was not changed.";
+        if (!TryLocked(() => Current = Read().Settings)) LoadProblem = "Your settings could not be read, so VersionSidekick started with its defaults. The file was not changed.";
     }
-
-    public static string DefaultFile => InAppData("VersionSidekick");
-
-    /// <summary>The app was called MyGit before.</summary>
-    public static string OldDefaultFile => InAppData("MyGit");
 
     public AppSettings Current { get; private set; }
 
@@ -60,9 +49,6 @@ public class SettingsStore : ISettingsStore
         else Current = change(Current);
         return isSaved;
     }
-
-    private static string InAppData(string folder) =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), folder, "settings.json");
 
     /// <summary>Runs while no other window uses the file. Returns false if the file could not be read or written.</summary>
     private bool TryLocked(Action action)
@@ -126,21 +112,6 @@ public class SettingsStore : ISettingsStore
         }
         if (File.Exists(_file)) File.Replace(temporary, _file, Backup, ignoreMetadataErrors: true);
         else File.Move(temporary, _file);
-    }
-
-    private void CopyOldSettings(string oldFile)
-    {
-        if (File.Exists(_file) || File.Exists(Backup) || !File.Exists(oldFile)) return;
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
-            File.Copy(oldFile, _file + ".tmp", overwrite: true);
-            File.Move(_file + ".tmp", _file);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // The app starts with its defaults. The old file is still there.
-        }
     }
 
     /// <summary>Returns null if the file does not exist.</summary>

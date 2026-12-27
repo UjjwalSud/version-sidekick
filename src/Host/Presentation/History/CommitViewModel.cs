@@ -11,5 +11,8 @@ public class CommitViewModel(Commit commit)
 
     public string Author => commit.AuthorName;
 
-    public string Details => $"{commit.Subject}\n{commit.AuthorName}, {commit.Date.LocalDateTime:g}\n{commit.Hash}{(commit.Body.Length > 0 ? "\n\n" + commit.Body : "")}";
+    /// <summary>In the user's own time zone and format.</summary>
+    public string Date => commit.Date.LocalDateTime.ToString("g");
+
+    public string Details => $"{commit.Subject}\n{commit.AuthorName}, {Date}\n{commit.Hash}{(commit.Body.Length > 0 ? "\n\n" + commit.Body : "")}";
 }

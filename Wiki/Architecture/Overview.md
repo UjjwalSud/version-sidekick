@@ -44,7 +44,7 @@ Each module has its own folder, with the same name, in every project where it ha
 | `Sync` | `ISyncService` | Fetch, pull, push, publish, incoming and outgoing previews |
 | `Stashes` | `IStashService` | Save, list, apply, drop |
 | `Conflicts` | `IConflictService` | Resolve, continue and abort |
-| `Settings` | `ISettingsStore` | Theme, layout, tree or list view, editor, recent repositories and the repository list, saved in `%LocalAppData%\VersionSidekick\settings.json`. Settings from before the rename (`MyGit` folder) are copied once. Each save applies only its own change to the latest file, under a lock shared by all windows, and keeps the previous version as `settings.json.bak`. A damaged file is kept as `settings.json.bad` and the backup is loaded. The dummy provider keeps settings in memory |
+| `Settings` | `ISettingsStore` | Theme, layout, tree or list view, editor, recent repositories and the repository list, saved in `settings.json`. It is in the `Data` folder next to the program, or if that folder cannot be written to, in `%LocalAppData%\VersionSidekick`. `DataFolder` decides, also for files added later. Each save applies only its own change to the latest file, under a lock shared by all windows, and keeps the previous version as `settings.json.bak`. A damaged file is kept as `settings.json.bad` and the backup is loaded. The dummy provider keeps settings in memory |
 
 - Code used by several modules in one project goes in its `Common` folder.
 - Enums are in `Domain/Enums/<Module>`.
