@@ -10,3 +10,4 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0004` | [Adopt the Wiki Standards](MG-0004--adopt-wiki-standards.plan.md) |
 | `MG-0006` | [Application Branding and Icons](MG-0006--application-branding.plan.md) |
 | `MG-0007` | [Rebrand to VersionSidekick](MG-0007--rebrand-to-versionsidekick.plan.md) |
+| `MG-0008` | [Public GitHub Presentation](MG-0008--github-presentation.plan.md) |

@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0008` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Implementing
+- **Status:** Completed
 - **Last Verified:** 2026-12-27 (126 automated tests; README steps followed in a fresh clone; links checked)
-- **Last Checkpoint:** 2026-12-27, everything done except the licence and the social preview upload
+- **Last Checkpoint:** 2026-12-27, signed off by the owner
 
 ## Objective
 
@@ -137,7 +137,7 @@ Kept out of this ticket. Proposed as **`MG-0009`, First downloadable preview**, 
 
 | # | Question | Owner, 2026-12-27 |
 |---|---|---|
-| Q1 | Licence and copyright holder | MIT, `Copyright (c) 2026 Ujjwal Sud`, once the owner confirms ownership and the right to license |
+| Q1 | Licence and copyright holder | MIT, `Copyright (c) 2026 Ujjwal Sud`, once the owner confirms ownership and the right to license. Moved to `MG-0010` on 2026-12-27 |
 | Q2 | Fictional sample data | Yes, including the Wiki and all design references |
 | Q3 | Turn off GitHub's Wiki tab | Yes |
 | Q4 | Screenshots after the icon is in the app | Yes, after `MG-0006` is completed and approved |
@@ -173,12 +173,12 @@ Kept out of this ticket. Proposed as **`MG-0009`, First downloadable preview**, 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
 | CHG-001 | Fictional names, branch and code in the sample data, its tests and the UI reference | All tests pass; search for the old names in current files | Done |
-| CHG-002 | `LICENSE` and a decision row, after Q1 | Text matches the standard licence, so GitHub can detect it | Waiting for the owner to confirm the rights |
-| CHG-003 | Screenshots and the README | Images viewed at full size; features checked line by line; commands run in a fresh clone; links and images checked | Done; the licence line waits for CHG-002 |
+| CHG-002 | `LICENSE` and a decision row, after Q1 | Text matches the standard licence, so GitHub can detect it | Moved to `MG-0010` |
+| CHG-003 | Screenshots and the README | Images viewed at full size; features checked line by line; commands run in a fresh clone; links and images checked | Done |
 | CHG-004 | `CONTRIBUTING.md`; screenshot line in the Verification Checklist | Commands run; links checked | Done |
-| CHG-005 | Social preview image and its source | 1280×640, under 1 MB; readable at small size | Image done; the owner uploads it |
-| CHG-006 | Commit and push, with owner permission | README viewed on GitHub in light and dark, and on a narrow screen; every link opened; licence detected | Done, except licence detection (CHG-002) |
-| CHG-007 | GitHub description, topics and Wiki tab, with owner permission; the owner uploads the social preview | Settings read back with `gh`; preview checked on the public page | Settings done; the owner still has to upload the social preview |
+| CHG-005 | Social preview image and its source | 1280×640, under 1 MB; readable at small size | Done |
+| CHG-006 | Commit and push, with owner permission | README viewed on GitHub in light and dark, and on a narrow screen; every link opened; licence detected | Done; licence detection moved to `MG-0010` |
+| CHG-007 | GitHub description, topics and Wiki tab, with owner permission; the owner uploads the social preview | Settings read back with `gh`; preview checked on the public page | Done |
 
 ## Acceptance Criteria
 
@@ -187,7 +187,7 @@ Kept out of this ticket. Proposed as **`MG-0009`, First downloadable preview**, 
 - [x] Planned features and known limits are clearly separate.
 - [x] Both screenshots are of the real app and show only fictional data.
 - [x] No broken link or image, locally or on GitHub.
-- [ ] Licence, contribution guidelines, description, topics and social preview are in place as approved. *Open: licence and social preview.*
+- [x] Contribution guidelines, description, topics and social preview are in place as approved.
 - [x] No application behaviour has changed, and all tests pass.
 
 ## Rollback
@@ -205,14 +205,15 @@ Run on 2026-12-27, before any commit:
 - **Public history:** reviewed read-only; reported to the owner.
 - **Images:** both screenshots are of the real window with sample data, viewed at full size. The social preview is 1280×640 and 122 KB.
 - **On GitHub:** the page was viewed in light, dark and a narrow layout. Every README image and local link opens. Description, topics and Wiki tab were read back and are as approved.
+- **Social preview:** uploaded by the owner. The image on the public page is identical to `social-preview.png` (same SHA-256).
 
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
 | v1 | 2026-12-27 | All items, with these changes: remove every real project, client and ticket reference and possibly proprietary code, also from the Wiki and design references; review the public history and report separately; no history rewrite; licence waits for confirmation of rights; approval before commits, pushes and GitHub settings | Approved |
+| v2 | 2026-12-27 | Licence (CHG-002) moved to its own ticket, `MG-0010` | Approved |
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
-- Move this plan to `Completed/` only after sign-off.
+- **Owner Completion Sign-Off:** Approved 2026-12-27
