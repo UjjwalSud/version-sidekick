@@ -16,7 +16,7 @@ public class SampleWorkflowTests
     public async Task Starts_with_the_most_recent_repository()
     {
         var main = await OpenAsync(null);
-        Assert.Equal("operations-workbench", main.Session.RepositoryName);
+        Assert.Equal("shop-api", main.Session.RepositoryName);
         Assert.Equal(["Incoming / outgoing", "History", "Working tree"], main.Documents.Select(d => d.Title));
         Assert.Equal(("Incoming (3)", "Outgoing (1)"), (main.Sync.IncomingText, main.Sync.OutgoingText));
         Assert.Equal("main is 3 behind and 1 ahead of origin/main.", main.Sync.StatusText);
@@ -30,10 +30,10 @@ public class SampleWorkflowTests
         Assert.Equal("Add validation for required fields", review.SelectedCommit!.Subject);
         await WaitUntil(() => review.Files.Count == 3 && review.Diff.Content.Added == 3);
         review.SelectedFile = review.Files[1];
-        await WaitUntil(() => review.Diff.Name == "CaseValidator.cs" && review.Diff.Content.Added == 5);
+        await WaitUntil(() => review.Diff.Name == "OrderValidator.cs" && review.Diff.Content.Added == 5);
 
         main.Sync.IsOutgoing = true;
-        Assert.Equal("Fix case title display", Assert.Single(review.Commits).Subject);
+        Assert.Equal("Fix order title display", Assert.Single(review.Commits).Subject);
 
         await main.Sync.FetchCommand.ExecuteAsync(null);
         Assert.Equal("Pull (4)", main.Sync.PullText);
@@ -83,7 +83,7 @@ public class SampleWorkflowTests
     {
         var main = await OpenAsync();
         main.Changes.Amend = true;
-        await WaitUntil(() => main.Changes.CommitMessage.StartsWith("Fix case title display"));
+        await WaitUntil(() => main.Changes.CommitMessage.StartsWith("Fix order title display"));
         main.Changes.CommitMessage = "Reworded";
         await main.Changes.CommitCommand.ExecuteAsync(null);
         Assert.Equal("Reworded", main.History.Review.Commits[0].Subject);
@@ -108,16 +108,16 @@ public class SampleWorkflowTests
         // This branch is not merged, so a second confirmation is needed.
         main.Branches.Search = "";
         _desktop.Asked.Clear();
-        await main.Branches.Local.First(b => b.Name.Contains("AB-33499")).DeleteCommand.ExecuteAsync(null);
+        await main.Branches.Local.First(b => b.Name.Contains("qa-environment")).DeleteCommand.ExecuteAsync(null);
         Assert.Equal(["Delete branch", "Branch not merged"], _desktop.Asked);
-        Assert.DoesNotContain(main.Branches.Local, b => b.Name.Contains("AB-33499"));
+        Assert.DoesNotContain(main.Branches.Local, b => b.Name.Contains("qa-environment"));
     }
 
     [Fact]
     public async Task Switch_that_would_lose_changes_is_refused()
     {
         var main = await OpenAsync();
-        await main.Branches.Local.First(b => b.Name == "fix/case-validation").SwitchCommand.ExecuteAsync(null);
+        await main.Branches.Local.First(b => b.Name == "fix/order-validation").SwitchCommand.ExecuteAsync(null);
         Assert.StartsWith("This would overwrite", main.Session.Notification);
         Assert.Equal("main", main.Session.BranchName);
     }
@@ -180,7 +180,7 @@ public class SampleWorkflowTests
     {
         var main = await OpenAsync();
         await main.Repositories.BrowseCommand.ExecuteAsync(null); // Cancelled.
-        Assert.Equal("operations-workbench", main.Session.RepositoryName);
+        Assert.Equal("shop-api", main.Session.RepositoryName);
 
         _desktop.Folder = SampleRepositories.Folder + "clean";
         await main.Repositories.BrowseCommand.ExecuteAsync(null);
@@ -234,7 +234,7 @@ public class SampleWorkflowTests
         location.OpenInExplorerCommand.Execute(null);
         Assert.StartsWith("Location not found", main.Session.Notification);
         location.CopyCommand.Execute(null);
-        Assert.Equal(SampleRepositories.DefaultPath + @"\src\ViewModels\CaseViewModel.cs", _desktop.Copied);
+        Assert.Equal(SampleRepositories.DefaultPath + @"\src\ViewModels\OrderViewModel.cs", _desktop.Copied);
     }
 
     [Fact]
@@ -252,7 +252,7 @@ public class SampleWorkflowTests
     private MainViewModel Create(bool simulateDelays = false) =>
         TestServices.Create(dummy: true, simulateDelays, _desktop).GetRequiredService<MainViewModel>();
 
-    private async Task<MainViewModel> OpenAsync(string? name = "operations-workbench")
+    private async Task<MainViewModel> OpenAsync(string? name = "shop-api")
     {
         var main = Create();
         if (name is null) await main.StartAsync();

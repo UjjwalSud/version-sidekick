@@ -7,7 +7,7 @@ namespace VersionSidekick.Infrastructure.Dummy.SampleData;
 public static class SampleRepositories
 {
     public const string Folder = @"C:\Samples\";
-    public const string DefaultPath = Folder + "operations-workbench";
+    public const string DefaultPath = Folder + "shop-api";
     public const string UserName = "Sample User";
 
     /// <summary>Listed as a recent repository but cannot be opened.</summary>
@@ -15,7 +15,7 @@ public static class SampleRepositories
 
     public static Dictionary<string, SampleRepository> Create() => new(StringComparer.OrdinalIgnoreCase)
     {
-        [Folder + "operations-workbench"] = Workbench(),
+        [Folder + "shop-api"] = Shop(),
         [Folder + "clean"] = Clean(),
         [Folder + "brand-new"] = Empty(),
         [Folder + "merge-conflict"] = Conflict(),
@@ -76,42 +76,40 @@ public static class SampleRepositories
         return new SampleFile(new FileChange(path, kind), string.Join('\n', lines) + "\n", staged);
     }
 
-    private static SampleRepository Workbench()
+    private static SampleRepository Shop()
     {
         var shared = History();
-        string[] save = ["namespace VersionSidekick.Demo.Services;", "", "public sealed class CaseService", "{", "    private readonly ICaseRepository repository;", "",
-            "    public CaseService(ICaseRepository repository)", "    {", "        this.repository = repository;", "    }", "",
-            "    public void Save(CaseModel model)", "    {", "        repository.Save(model);", "    }", "",
-            "    public CaseModel GetById(Guid id)", "    {", "        return repository.GetById(id);", "    }", "}"];
+        string[] save = ["namespace VersionSidekick.Demo.Services;", "", "public sealed class OrderService", "{", "    private readonly IOrderRepository repository;", "",
+            "    public OrderService(IOrderRepository repository)", "    {", "        this.repository = repository;", "    }", "",
+            "    public void Save(OrderModel model)", "    {", "        repository.Save(model);", "    }", "",
+            "    public OrderModel GetById(Guid id)", "    {", "        return repository.GetById(id);", "    }", "}"];
         string[] validated = [.. save[..13], "        if (!model.IsValid())", "            throw new ValidationException();", "", .. save[13..]];
 
-        string[] filters = ["        <div className=\"md:col-span-4\">", "            <FormInput label={UiText.cases.fieldPriority}>",
-            "                <option value={EMPTY_UID}>{UiText.common.all}</option>", "                {Object.entries(groupedPriorities).map(([category, items]) => (",
-            "                    <optgroup key={category} label={category}>", "                        {items.map((i) => (",
-            "                            <option key={i.uid} value={i.uid}>", "                                {i.text}", "                            </option>",
-            "                        ))}", "                    </optgroup>", "                ))}", "", "            </FormInput>", "        </div>"];
-        string[] sorted = [.. filters[..5], "                        {items", "                            .slice()", "                            .sort((a, b) => a.displayOrder - b.displayOrder) // Keep the saved order",
-            "                            .map((i) => (", .. filters[6..]];
+        string[] filters = ["export function OrderFilters({ statuses, value, onChange }) {", "    return (", "        <label>", "            Status",
+            "            <select value={value} onChange={onChange}>", "                <option value=\"\">All</option>", "                {statuses.map((status) => (",
+            "                    <option key={status}>{status}</option>", "                ))}", "            </select>", "        </label>", "    );", "}"];
+        string[] sorted = [.. filters[..6], "                {[...statuses]", "                    .sort() // Alphabetical is easier to scan",
+            "                    .map((status) => (", .. filters[7..]];
 
         SampleCommit[] incoming =
         [
             Commit("Add validation for required fields", "Priya S.", Ago(0.01),
             [
-                File("src/Services/CaseService.cs", ChangeKind.Modified, save, validated),
-                File("src/Validation/CaseValidator.cs", ChangeKind.Added, [],
-                    ["public class CaseValidator", "{", "    public bool IsValid(CaseModel model)", "        => !string.IsNullOrWhiteSpace(model.Title);", "}"]),
-                File("tests/Services/CaseServiceTests.cs", ChangeKind.Modified,
-                    ["    public void SaveCase()", "    {", "        service.Save(model);", "    }"],
-                    ["    public void SaveCase()", "    {", "        Assert.True(model.IsValid());", "        service.Save(model);", "    }"], 18),
+                File("src/Services/OrderService.cs", ChangeKind.Modified, save, validated),
+                File("src/Validation/OrderValidator.cs", ChangeKind.Added, [],
+                    ["public class OrderValidator", "{", "    public bool IsValid(OrderModel model)", "        => !string.IsNullOrWhiteSpace(model.Title);", "}"]),
+                File("tests/Services/OrderServiceTests.cs", ChangeKind.Modified,
+                    ["    public void SaveOrder()", "    {", "        service.Save(model);", "    }"],
+                    ["    public void SaveOrder()", "    {", "        Assert.True(model.IsValid());", "        service.Save(model);", "    }"], 18),
             ]),
-            Commit("Improve case list performance", "Rahul K.", Ago(0.05), [File("src/Data/CaseRepository.cs", ChangeKind.Modified,
-                ["    return db.Cases.ToList();"], ["    return db.Cases.AsNoTracking()", "        .Take(100).ToList();"], 35)]),
+            Commit("Improve order list performance", "Rahul K.", Ago(0.05), [File("src/Data/OrderRepository.cs", ChangeKind.Modified,
+                ["    return db.Orders.ToList();"], ["    return db.Orders.AsNoTracking()", "        .Take(100).ToList();"], 35)]),
             Commit("Update application configuration", "Priya S.", Ago(0.09), [File("src/App/appsettings.json", ChangeKind.Modified,
                 ["  \"Timeout\": 30"], ["  \"Timeout\": 60"], 7),
-                File("src/Views/CaseFilters.tsx", ChangeKind.Modified, filters, sorted, 42)]),
+                File("src/Views/OrderFilters.tsx", ChangeKind.Modified, filters, sorted)]),
         ];
-        var details = File("src/Views/CaseDetails.xaml", ChangeKind.Modified, ["<TextBlock Text=\"{Binding Name}\"/>"], ["<TextBlock Text=\"{Binding Title}\"/>"], 14);
-        var outgoing = Commit("Fix case title display", UserName, Ago(0.005), [details]);
+        var details = File("src/Views/OrderDetails.xaml", ChangeKind.Modified, ["<TextBlock Text=\"{Binding Name}\"/>"], ["<TextBlock Text=\"{Binding Title}\"/>"], 14);
+        var outgoing = Commit("Fix order title display", UserName, Ago(0.005), [details]);
         var qa = Commit("Add QA environment settings", "Rahul K.", Ago(1), [File("src/App/appsettings.QA.json", ChangeKind.Added)]);
         var gitUi = Commit("Start Git UI", "Priya S.", Ago(2), [File("src/Views/GitView.xaml", ChangeKind.Added)]);
 
@@ -124,8 +122,8 @@ public static class SampleRepositories
                 main,
                 new SampleBranch("dev", shared, "origin/dev"),
                 new SampleBranch("qa", shared.Skip(1), "origin/qa"),
-                new SampleBranch("feature/AB-33499-qa-environment", [qa, .. shared]),
-                new SampleBranch("fix/case-validation", shared, "origin/fix/case-validation") { ClashesWithChanges = true },
+                new SampleBranch("feature/qa-environment", [qa, .. shared]),
+                new SampleBranch("fix/order-validation", shared, "origin/fix/order-validation") { ClashesWithChanges = true },
             },
             Remotes =
             {
@@ -133,29 +131,29 @@ public static class SampleRepositories
                 new SampleBranch("origin/dev", shared),
                 new SampleBranch("origin/qa", shared.Skip(1)),
                 new SampleBranch("origin/feature/git-ui", [gitUi, .. shared]),
-                new SampleBranch("origin/fix/case-validation", shared),
+                new SampleBranch("origin/fix/order-validation", shared),
             },
-            NotFetched = { Commit("Add case export", "Rahul K.", Ago(0.001), [File("src/Services/CaseExport.cs", ChangeKind.Added)]) },
+            NotFetched = { Commit("Add order export", "Rahul K.", Ago(0.001), [File("src/Services/OrderExport.cs", ChangeKind.Added)]) },
             Files =
             {
-                File("src/ViewModels/CaseViewModel.cs", ChangeKind.Modified,
+                File("src/ViewModels/OrderViewModel.cs", ChangeKind.Modified,
                     ["public string Title { get; set; }"], ["public string Title { get; set; } = string.Empty;"], 16, staged: true),
-                File("src/Services/CaseService.cs", ChangeKind.Modified, ["    repository.Save(model);"], ["    await repository.SaveAsync(model);"], 44),
+                File("src/Services/OrderService.cs", ChangeKind.Modified, ["    repository.Save(model);"], ["    await repository.SaveAsync(model);"], 44),
                 details,
-                File("docs/README.md", ChangeKind.Untracked, [], ["# Case workflow", "Run the application in demo mode."]),
+                File("docs/README.md", ChangeKind.Untracked, [], ["# Order workflow", "Run the application in demo mode."]),
             },
-            Stashes = { new SampleStash("WIP on main", Ago(1), [File("src/Views/CaseList.xaml", ChangeKind.Modified)]) },
+            Stashes = { new SampleStash("WIP on main", Ago(1), [File("src/Views/OrderList.xaml", ChangeKind.Modified)]) },
         };
     }
 
     private static SampleRepository Conflict()
     {
         var repository = Clean();
-        const string path = "src/Models/CaseStatus.cs";
+        const string path = "src/Models/OrderStatus.cs";
         repository.MergeInProgress = true;
         repository.Files.Add(new SampleFile(new FileChange(path, ChangeKind.Conflicted),
-            $"--- a/{path}\n+++ b/{path}\n@@@ -1,3 -1,3 +1,7 @@@\n  CaseStatus\n++<<<<<<< HEAD\n +    Status = CaseStatus.Open;\n++=======\n+     Status = settings.DefaultStatus;\n++>>>>>>> feature/default-status\n"));
-        repository.Files.Add(new SampleFile(new FileChange("src/Models/CasePriority.cs", ChangeKind.Conflicted), "@@@ -1 -1 +1,5 @@@\n++<<<<<<< HEAD\n +Low, High\n++=======\n+ Low, Normal, High\n++>>>>>>> feature/default-status\n"));
+            $"--- a/{path}\n+++ b/{path}\n@@@ -1,3 -1,3 +1,7 @@@\n  OrderStatus\n++<<<<<<< HEAD\n +    Status = OrderStatus.Open;\n++=======\n+     Status = settings.DefaultStatus;\n++>>>>>>> feature/default-status\n"));
+        repository.Files.Add(new SampleFile(new FileChange("src/Models/OrderPriority.cs", ChangeKind.Conflicted), "@@@ -1 -1 +1,5 @@@\n++<<<<<<< HEAD\n +Low, High\n++=======\n+ Low, Normal, High\n++>>>>>>> feature/default-status\n"));
         repository.Files.Add(File("src/Settings.cs", ChangeKind.Modified, staged: true));
         return repository;
     }
@@ -175,9 +173,9 @@ public static class SampleRepositories
 
     private static List<SampleCommit> History() =>
     [
-        Commit("Return cases by id", "Rahul K.", Ago(3), [File("src/Services/CaseService.cs", ChangeKind.Modified)]),
-        Commit("Add case service", "Priya S.", Ago(6), [File("src/Services/CaseService.cs", ChangeKind.Added), File("src/Data/CaseRepository.cs", ChangeKind.Added)]),
-        Commit("Add case models", "Priya S.", Ago(9), [File("src/Models/CaseModel.cs", ChangeKind.Added), File("src/Models/CaseStatus.cs", ChangeKind.Added)]),
+        Commit("Return orders by id", "Rahul K.", Ago(3), [File("src/Services/OrderService.cs", ChangeKind.Modified)]),
+        Commit("Add order service", "Priya S.", Ago(6), [File("src/Services/OrderService.cs", ChangeKind.Added), File("src/Data/OrderRepository.cs", ChangeKind.Added)]),
+        Commit("Add order models", "Priya S.", Ago(9), [File("src/Models/OrderModel.cs", ChangeKind.Added), File("src/Models/OrderStatus.cs", ChangeKind.Added)]),
         Commit("Initial commit", "Rahul K.", Ago(10), [File("README.md", ChangeKind.Added)]),
     ];
 

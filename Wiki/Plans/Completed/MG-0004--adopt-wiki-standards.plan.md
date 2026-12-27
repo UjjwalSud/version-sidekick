@@ -9,7 +9,7 @@
 
 ## Objective
 
-Rename `docs` to `Wiki` and follow the standards used in `hiring-solution-app`: AI entry files, tickets in CSV, plans with approval gates, rules, decisions, followups and templates.
+Rename `docs` to `Wiki` and follow the owner's usual standards: AI entry files, tickets in CSV, plans with approval gates, rules, decisions, followups and templates.
 
 ## Proposed Solution
 

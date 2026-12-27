@@ -7,14 +7,14 @@ public class SyntaxHighlighterTests
     [Theory]
     [InlineData("a.cs", "var x = Get(\"a // b\"); // done", "Keyword:var Name:x Method:Get Text:\"a // b\" Comment:// done")]
     [InlineData("a.cs", "List<string> items = 12;", "Type:List Keyword:string Name:items Number:12")]
-    [InlineData("a.tsx", "<FormInput label={UiText.adverts}>", "Bracket:< Type:FormInput Attribute:label Type:UiText Name:adverts Bracket:>")]
+    [InlineData("a.tsx", "<TextField label={Labels.title}>", "Bracket:< Type:TextField Attribute:label Type:Labels Name:title Bracket:>")]
     [InlineData("a.tsx", "<div className=\"md:col-span-4\">", "Bracket:< Tag:div Attribute:className Text:\"md:col-span-4\" Bracket:>")]
     [InlineData("a.tsx", "</div>", "Bracket:</ Tag:div Bracket:>")]
     [InlineData("a.tsx", ".map((i) => (", "Method:map Name:i")]
     [InlineData("a.tsx", "if (a < b && c > d) don't", "Keyword:if Name:a Name:b Name:c Name:d Name:don Name:t")]
     [InlineData("a.xaml", "<TextBlock x:Name=\"A\" /> it's for you", "Bracket:< Type:TextBlock Attribute:x:Name Text:\"A\" Bracket:/>")]
     [InlineData("a.json", "\"Timeout\": 30, \"On\": true", "Attribute:\"Timeout\" Number:30 Attribute:\"On\" Keyword:true")]
-    [InlineData("a.sql", "SELECT Id FROM Cases -- all", "Keyword:SELECT Type:Id Keyword:FROM Type:Cases Comment:-- all")]
+    [InlineData("a.sql", "SELECT Id FROM Orders -- all", "Keyword:SELECT Type:Id Keyword:FROM Type:Orders Comment:-- all")]
     [InlineData("a.md", "for the \"reader\"", "")]
     public void Code_is_split_into_coloured_pieces(string path, string line, string expected) =>
         Assert.Equal(expected, Describe(new SyntaxHighlighter(path), line));

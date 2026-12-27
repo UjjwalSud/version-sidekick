@@ -52,7 +52,7 @@ public class MainWindowTests
         var main = services.GetRequiredService<MainViewModel>();
         var window = new MainWindow(main) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false, ShowInTaskbar = false };
         window.Show();
-        foreach (var repository in new[] { "operations-workbench", "merge-conflict", "brand-new", "large-history" })
+        foreach (var repository in new[] { "shop-api", "merge-conflict", "brand-new", "large-history" })
         {
             Wait(main.Repositories.OpenAsync(SampleRepositories.Folder + repository));
             foreach (var kind in Enum.GetValues<DocumentKind>())

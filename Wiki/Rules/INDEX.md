@@ -33,5 +33,5 @@
 | `RULE-012` | Agents never commit, push, merge, reset or create branches in this repository without explicit permission. Read-only Git is allowed. |
 | `RULE-013` | All work happens on `main`, with the ticket ID in every commit message. No ticket branches (`D-014`). |
 | `RULE-014` | Automated Git tests use temporary repositories and an isolated Git configuration. Never modify existing repositories or push to a real remote without permission, dry runs included. |
-| `RULE-015` | VersionSidekick never reads, stores or logs passwords or tokens. No secrets or personal data in code or the Wiki. |
+| `RULE-015` | VersionSidekick never reads, stores or logs passwords or tokens. No secrets, personal data, or real project, client or ticket names in code, sample data or the Wiki. |
 | `RULE-016` | Any action that can lose user work asks for confirmation first. |

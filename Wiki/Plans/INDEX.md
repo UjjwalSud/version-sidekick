@@ -13,3 +13,4 @@
 | `MG-0005` | [Multi-Repository Workspace](Active/MG-0005--multi-repository-workspace.plan.md) |
 | `MG-0006` | [Application Branding and Icons](Active/MG-0006--application-branding.plan.md) |
 | `MG-0007` | [Rebrand to VersionSidekick](Active/MG-0007--rebrand-to-versionsidekick.plan.md) |
+| `MG-0008` | [Public GitHub Presentation](Active/MG-0008--github-presentation.plan.md) |

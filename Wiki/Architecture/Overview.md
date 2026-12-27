@@ -2,7 +2,7 @@
 
 - **Status:** Active
 - **Last Verified:** 2026-12-27
-- **Reference:** follows the clean architecture of `hiring-solution-app/API`, with MVVM for the desktop UI
+- **Reference:** a clean architecture with one service per module, with MVVM for the desktop UI
 
 ## Projects
 
@@ -29,7 +29,7 @@
 
 `ArchitectureTests` fails if a layer references something it should not.
 
-Folders and project files have short names. Each project file sets its `RootNamespace` and `AssemblyName` to `VersionSidekick.<Project>`, such as `VersionSidekick.App`. `Infrastructure` and `Host` match the API; there is no `Migrators`, because VersionSidekick has no database.
+Folders and project files have short names. Each project file sets its `RootNamespace` and `AssemblyName` to `VersionSidekick.<Project>`, such as `VersionSidekick.App`.
 
 ## Modules
 

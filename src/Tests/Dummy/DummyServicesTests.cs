@@ -135,10 +135,10 @@ public class DummyServicesTests
     [Fact]
     public async Task Branches_can_be_created_published_merged_and_deleted()
     {
-        await AssertFailsAsync(GitErrorKind.WouldOverwriteChanges, async () => await _branches.SwitchBranchAsync(Store, await BranchAsync("fix/case-validation")));
-        await AssertFailsAsync(GitErrorKind.BranchNotMerged, async () => await _branches.DeleteBranchAsync(Store, await BranchAsync("feature/AB-33499-qa-environment")));
-        await _branches.MergeAsync(Store, await BranchAsync("feature/AB-33499-qa-environment"));
-        await _branches.DeleteBranchAsync(Store, await BranchAsync("feature/AB-33499-qa-environment"));
+        await AssertFailsAsync(GitErrorKind.WouldOverwriteChanges, async () => await _branches.SwitchBranchAsync(Store, await BranchAsync("fix/order-validation")));
+        await AssertFailsAsync(GitErrorKind.BranchNotMerged, async () => await _branches.DeleteBranchAsync(Store, await BranchAsync("feature/qa-environment")));
+        await _branches.MergeAsync(Store, await BranchAsync("feature/qa-environment"));
+        await _branches.DeleteBranchAsync(Store, await BranchAsync("feature/qa-environment"));
 
         await _branches.CreateBranchAsync(Store, "new");
         await AssertFailsAsync(GitErrorKind.Other, () => _branches.CreateBranchAsync(Store, "new"));
