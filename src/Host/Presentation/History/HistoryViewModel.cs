@@ -32,7 +32,7 @@ public partial class HistoryViewModel : DocumentViewModel
         {
             var commits = await _history.GetCommitsAsync(Repository, list.Count, PageSize);
             if (list != Review.Commits) return; // Reloaded meanwhile.
-            foreach (var commit in commits) list.Add(new CommitViewModel(commit));
+            Review.AddCommits(commits);
             UpdateCount(commits.Count);
         }
         catch (GitException ex)

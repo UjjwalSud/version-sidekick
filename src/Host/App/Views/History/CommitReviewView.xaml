@@ -63,7 +63,7 @@
                                 <Setter Property="Height" Value="27" />
                                 <Setter Property="FontSize" Value="11" />
                                 <Setter Property="ToolTip" Value="{Binding Details}" />
-                                <Setter Property="AutomationProperties.Name" Value="{Binding Subject}" />
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
                             </Style>
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
@@ -72,7 +72,15 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="65*" /><ColumnDefinition Width="35*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Subject}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <DockPanel Margin="6,0">
+                                        <!-- When there are arrows, every row leaves room for one, so that the messages stay aligned. -->
+                                        <Border DockPanel.Dock="Left" Width="14"
+                                                Visibility="{Binding DataContext.HasUnpushed, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource VisibleWhen}}">
+                                            <TextBlock Text="↑" Foreground="{DynamicResource AccentText}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"
+                                                       Visibility="{Binding IsUnpushed, Converter={StaticResource VisibleWhen}}" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Subject}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
                                     <TextBlock Grid.Column="1" Text="{Binding Author}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Column="2" Text="{Binding Date}" Width="{StaticResource DateWidth}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <Border Grid.Column="3" Style="{StaticResource HashColumn}"><TextBlock Text="{Binding ShortHash}" FontFamily="{StaticResource CodeFont}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" /></Border>

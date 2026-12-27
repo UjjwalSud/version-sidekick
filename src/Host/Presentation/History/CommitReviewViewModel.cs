@@ -7,6 +7,7 @@ public partial class CommitReviewViewModel(RepositorySession session, IHistorySe
 {
     private CancellationTokenSource? _loading;
     private string? _repository;
+    private HashSet<string> _unpushed = [];
 
     public DiffViewModel Diff { get; } = new(session, settings);
 
@@ -19,6 +20,9 @@ public partial class CommitReviewViewModel(RepositorySession session, IHistorySe
     [ObservableProperty] public partial FileChangeViewModel? SelectedFile { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; private set; }
 
+    /// <summary>Whether the list has room for the arrows of unpushed commits.</summary>
+    [ObservableProperty] public partial bool HasUnpushed { get; private set; }
+
     /// <summary>Replaces the commits, keeping the selected commit when it is still there. Returns false if nothing changed.</summary>
     public bool SetCommits(IReadOnlyList<Commit> commits, bool isPaged = false)
     {
@@ -27,11 +31,26 @@ public partial class CommitReviewViewModel(RepositorySession session, IHistorySe
         if (isSame && (isPaged || Commits.Count == commits.Count)) return false;
         _repository = session.Repository;
         var selected = SelectedCommit?.Hash;
-        Commits = [.. commits.Select(c => new CommitViewModel(c))];
+        Commits = [.. commits.Select(Create)];
         IsEmpty = Commits.Count == 0;
         SelectedCommit = Commits.FirstOrDefault(c => c.Hash == selected) ?? Commits.FirstOrDefault();
         return true;
     }
+
+    public void AddCommits(IReadOnlyList<Commit> commits)
+    {
+        foreach (var commit in commits) Commits.Add(Create(commit));
+    }
+
+    /// <summary>Marks the commits that are not pushed yet, and unmarks all others.</summary>
+    public void SetUnpushed(IEnumerable<Commit> commits)
+    {
+        _unpushed = [.. commits.Select(c => c.Hash)];
+        HasUnpushed = _unpushed.Count > 0;
+        foreach (var commit in Commits) commit.IsUnpushed = _unpushed.Contains(commit.Hash);
+    }
+
+    private CommitViewModel Create(Commit commit) => new(commit) { IsUnpushed = _unpushed.Contains(commit.Hash) };
 
     partial void OnSelectedCommitChanged(CommitViewModel? value) => _ = LoadFilesAsync(value);
 

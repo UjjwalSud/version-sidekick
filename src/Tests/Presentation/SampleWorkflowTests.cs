@@ -194,6 +194,41 @@ public class SampleWorkflowTests
     }
 
     [Fact]
+    public async Task Unpushed_commits_are_marked_in_History()
+    {
+        var main = await OpenAsync("shop-api");
+        var (commits, selected) = (main.History.Review.Commits, main.History.Review.SelectedCommit);
+        Assert.True(main.History.Review.HasUnpushed);
+        Assert.Equal(main.Sync.Outgoing.Select(c => c.Hash), commits.Where(c => c.IsUnpushed).Select(c => c.Hash));
+        Assert.Contains("Not pushed yet", commits.First(c => c.IsUnpushed).Details);
+
+        main.History.Review.SetUnpushed([]);
+        Assert.False(main.History.Review.HasUnpushed);
+        Assert.DoesNotContain(commits, c => c.IsUnpushed || c.Details.Contains("Not pushed yet"));
+        Assert.Same(commits, main.History.Review.Commits);
+        Assert.Same(selected, main.History.Review.SelectedCommit);
+    }
+
+    [Fact]
+    public async Task Unpushed_commits_are_marked_when_loaded_by_scrolling()
+    {
+        var main = await OpenAsync("large-history");
+        main.History.Review.LoadMoreCommand!.Execute(null);
+        await WaitUntil(() => main.History.Review.Commits.Count == 200);
+        var late = main.History.Review.Commits[150].Hash;
+
+        var path = main.Session.Repository!;
+        await main.Repositories.OpenAsync(SampleRepositories.DefaultPath);
+        await main.Repositories.OpenAsync(path);
+        Assert.Equal(100, main.History.Review.Commits.Count);
+        main.History.Review.SetUnpushed([new Commit(late, "", [], "", "", default, "", "")]);
+        Assert.DoesNotContain(main.History.Review.Commits, c => c.IsUnpushed);
+        main.History.Review.LoadMoreCommand!.Execute(null);
+        await WaitUntil(() => main.History.Review.Commits.Count == 200);
+        Assert.Equal(late, Assert.Single(main.History.Review.Commits, c => c.IsUnpushed).Hash);
+    }
+
+    [Fact]
     public async Task Empty_failing_and_missing_repositories_are_handled()
     {
         var empty = await OpenAsync("brand-new");

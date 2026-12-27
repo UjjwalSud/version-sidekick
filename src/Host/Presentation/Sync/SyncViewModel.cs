@@ -9,6 +9,9 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     private int _behind, _ahead;
     private IReadOnlyList<Commit> _incoming = [], _outgoing = [];
 
+    /// <summary>The commits to push, as of the last load.</summary>
+    public IReadOnlyList<Commit> Outgoing => _outgoing;
+
     public CommitReviewViewModel Review { get; } = new(session, history, settings);
 
     [ObservableProperty]

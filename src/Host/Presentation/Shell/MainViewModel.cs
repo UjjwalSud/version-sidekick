@@ -78,6 +78,7 @@ public partial class MainViewModel : ScreenViewModel
     {
         await Task.WhenAll(Changes.LoadAsync(status), Branches.LoadAsync(status), Sync.LoadAsync(status), History.LoadAsync(status),
             Stashes.LoadAsync(status), Repositories.LoadAsync(status), Settings.LoadAsync(status));
+        History.Review.SetUnpushed(Sync.Outgoing);
         await Explorer.LoadAsync(status);
     }
 

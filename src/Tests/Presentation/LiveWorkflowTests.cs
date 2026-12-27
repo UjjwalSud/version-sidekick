@@ -41,7 +41,10 @@ public sealed class LiveWorkflowTests : IDisposable
         main.Sync.IsOutgoing = true;
         Assert.Equal("Topic work", Assert.Single(main.Sync.Review.Commits).Subject);
         main.Sync.IsIncoming = true;
+        Assert.Equal("Topic work", Assert.Single(main.History.Review.Commits, c => c.IsUnpushed).Subject);
         await main.Sync.PushCommand.ExecuteAsync(null);
+        Assert.False(main.History.Review.HasUnpushed);
+        Assert.DoesNotContain(main.History.Review.Commits, c => c.IsUnpushed);
         Assert.Equal(("Push", "Outgoing (0)", false), (main.Sync.PushText, main.Sync.OutgoingText, main.Sync.IsPushOffered));
         Assert.Equal("Branch published", main.Session.Notification);
 
@@ -61,6 +64,7 @@ public sealed class LiveWorkflowTests : IDisposable
         Assert.Equal(["main"], main.Branches.Local.Select(b => b.Name));
         Assert.Equal(["origin/main"], main.Branches.Remote.Select(b => b.Name));
         Assert.Equal("Push (1)", main.Sync.PushText);
+        Assert.Equal("Topic work", Assert.Single(main.History.Review.Commits, c => c.IsUnpushed).Subject);
         Assert.DoesNotContain(main.Output.Lines, l => l.Contains("Phase 3"));
     }
 
@@ -159,6 +163,7 @@ public sealed class LiveWorkflowTests : IDisposable
         await main.RefreshCommand.ExecuteAsync(null);
         await main.Sync.PushCommand.ExecuteAsync(null);
         Assert.Equal("This repository has no remote to publish to.", main.Session.Notification);
+        Assert.False(Assert.Single(main.History.Review.Commits).IsUnpushed);
         await main.Sync.FetchCommand.ExecuteAsync(null);
         Assert.Equal("This repository has no remote to fetch from.", main.Session.Notification);
         Assert.StartsWith("Not fetched", main.Sync.LastFetched);
