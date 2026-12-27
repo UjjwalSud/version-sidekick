@@ -1,0 +1,11 @@
+<!-- Source of social-preview.png, the GitHub social preview (1280x640). Open in a browser at that size to make the PNG again. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="640" fill="#E8ECF1"/>
+  <image href="../../../src/Host/App/Assets/AppIcon.svg" x="72" y="150" width="120" height="120"/>
+  <text x="72" y="346" font-size="54" font-weight="600" fill="#1F2933">VersionSidekick</text>
+  <text x="72" y="394" font-size="25" fill="#1F2933">Your everyday version control</text>
+  <text x="72" y="428" font-size="25" fill="#1F2933">companion.</text>
+  <text x="72" y="480" font-size="19" fill="#52606D">A Windows desktop app for Git®</text>
+  <rect x="559" y="79" width="870" height="552" fill="#B8C2CC"/>
+  <image href="../Screenshots/main-light.png" x="560" y="80" width="868" height="549"/>
+</svg>

@@ -10,6 +10,12 @@
 
 VersionSidekick is a Windows desktop app for everyday work with Git®. See what changed, commit, switch branches, and review incoming and outgoing commits before you pull or push. It uses the Git you already have, with your settings and saved credentials.
 
+![The main window in the light theme, showing incoming commits and a side-by-side comparison](Wiki/Design/Screenshots/main-light.png)
+
+![The same window in the dark theme](Wiki/Design/Screenshots/main-dark.png)
+
+*Both screenshots show the built-in sample data.*
+
 ## Features
 
 - **Changes:** stage files, commit, amend and discard, with a side-by-side or unified comparison and syntax colours.

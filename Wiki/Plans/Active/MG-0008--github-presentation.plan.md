@@ -5,7 +5,7 @@
 - **Owner:** Engineering Owner
 - **Status:** Implementing
 - **Last Verified:** 2026-12-27 (126 automated tests; README steps followed in a fresh clone; links checked)
-- **Last Checkpoint:** 2026-12-27, CHG-001 and CHG-004 done; README text done
+- **Last Checkpoint:** 2026-12-27, CHG-001 and CHG-003 to CHG-005 done; first push done
 
 ## Objective
 
@@ -174,10 +174,10 @@ Kept out of this ticket. Proposed as **`MG-0009`, First downloadable preview**, 
 |---|---|---|---|
 | CHG-001 | Fictional names, branch and code in the sample data, its tests and the UI reference | All tests pass; search for the old names in current files | Done |
 | CHG-002 | `LICENSE` and a decision row, after Q1 | Text matches the standard licence, so GitHub can detect it | Waiting for the owner to confirm the rights |
-| CHG-003 | Screenshots and the README | Images viewed at full size; features checked line by line; commands run in a fresh clone; links and images checked | Text done; screenshots wait for `MG-0006`, the licence line for CHG-002 |
+| CHG-003 | Screenshots and the README | Images viewed at full size; features checked line by line; commands run in a fresh clone; links and images checked | Done; the licence line waits for CHG-002 |
 | CHG-004 | `CONTRIBUTING.md`; screenshot line in the Verification Checklist | Commands run; links checked | Done |
-| CHG-005 | Social preview image and its source | 1280×640, under 1 MB; readable at small size | Waits for the screenshots |
-| CHG-006 | Commit and push, with owner permission | README viewed on GitHub in light and dark, and on a narrow screen; every link opened; licence detected | Waiting for permission |
+| CHG-005 | Social preview image and its source | 1280×640, under 1 MB; readable at small size | Image done; the owner uploads it |
+| CHG-006 | Commit and push, with owner permission | README viewed on GitHub in light and dark, and on a narrow screen; every link opened; licence detected | Clean-up, README text and `CONTRIBUTING.md` pushed 2026-12-27; screenshots and social preview wait for permission |
 | CHG-007 | GitHub description, topics and Wiki tab, with owner permission; the owner uploads the social preview | Settings read back with `gh`; preview checked on the public page | Turning off the Wiki tab is approved in principle; waiting for permission to change settings |
 
 ## Acceptance Criteria
@@ -203,6 +203,7 @@ Run on 2026-12-27, before any commit:
 - **README steps:** clone, build and dummy mode work in a fresh clone with these changes added. Live mode was not run there.
 - **Links:** all local and external links work, including the badges. The README has not been viewed on GitHub yet.
 - **Public history:** reviewed read-only; reported to the owner.
+- **Images:** both screenshots are of the real window with sample data, viewed at full size. The social preview is 1280×640 and 122 KB.
 
 ## Approval History
 

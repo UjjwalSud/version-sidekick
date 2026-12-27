@@ -1,8 +1,8 @@
 # Branding
 
-- **Status:** Icon approved by the owner 2026-12-27 (Concept D, Fork). Not used in the app yet; that waits for the sign-off of `MG-0007`.
+- **Status:** Icon approved by the owner 2026-12-27 (Concept D, Fork). Used by the program, window, title bar, About window and README.
 - **Last Verified:** 2026-12-27
-- **Ticket:** `MG-0006`, see the [plan](../../Plans/Active/MG-0006--application-branding.plan.md)
+- **Ticket:** `MG-0006`, see the [plan](../../Plans/Completed/MG-0006--application-branding.plan.md)
 
 ## The icon
 
@@ -20,6 +20,8 @@ All in [`src/Host/App/Assets`](../../../src/Host/App/Assets). These are the only
 | `AppIcon.Small.svg` | The same design with thicker lines on the pixel grid. Used for 16 and 24 px |
 | `AppIcon.png` | 512×512, transparent. README and web pages |
 | `AppIcon.ico` | 16, 24, 32, 48, 64, 128 and 256 px. Executable, window, shortcuts and installer |
+
+The GitHub social preview is `social-preview.png` in this folder, made from `social-preview.svg`. It uses the light [screenshot](../Screenshots/main-light.png).
 
 The PNG and ICO are made from the SVG files. After changing an SVG, make both again.
 
@@ -62,6 +64,6 @@ The owner's first search found no software with this exact name. That is not a f
 
 ### Notice
 
-For the About window and README.
+Shown in the About window and README. Change both together.
 
 > VersionSidekick is an independent project and is not affiliated with or endorsed by the Git Project. Git and the Git logo are either registered trademarks or trademarks of Software Freedom Conservancy, Inc., corporate home of the Git Project, in the United States and/or other countries.
