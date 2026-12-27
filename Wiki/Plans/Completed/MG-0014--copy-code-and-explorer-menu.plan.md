@@ -86,14 +86,14 @@ Before fetching, look for a remote. Without one, show "This repository has no re
 | CHG-001 | Fetch message in `SyncViewModel` | ViewModel test with both providers | Done |
 | CHG-002 | Selection and copying in `DiffView`, with the text built in Presentation | Tests: both sides, unified, headings and filler lines left out; window in both themes; speed with a large file | Done |
 | CHG-003 | Open the folder given on the command line | Tests: repository, subfolder, not a repository, missing folder | Done |
-| CHG-004 | `IExplorerMenu`, its registry keys and the setting | Tests on a temporary key: on, off, moved app; the real menu tried by the owner | Done; the real menu is in `FU-006` |
+| CHG-004 | `IExplorerMenu`, its registry keys and the setting | Tests on a temporary key: on, off, moved app; the real menu tried by the owner | Done |
 | CHG-005 | Wiki: Design, Architecture Overview, Publishing, `D-021`, Followups | Link check | Done |
 
 ## Acceptance Criteria
 
 - [x] Selected lines paste as clean code, from the side that was clicked.
-- [ ] Turning the setting on shows **Open in VersionSidekick** for folders, and turning it off removes it.
-- [ ] The menu item opens the right repository, also from a subfolder and with spaces in the path.
+- [x] Turning the setting on shows **Open in VersionSidekick** for folders, and turning it off removes it.
+- [x] The menu item opens the right repository, also from a subfolder and with spaces in the path.
 - [x] Fetch without a remote no longer says that it completed.
 - [x] All tests pass, with no build warnings.
 
@@ -116,7 +116,7 @@ Run 2026-12-27.
 | Fetch without a remote | Tested with real Git; not with the dummy provider |
 | Explorer menu | Tested on a temporary registry key only |
 
-**Not checked:** the real menu in Windows Explorer, and dragging over lines with a real mouse. Signed off without a recorded result for these; kept in `FU-006`.
+**Checked by the owner after sign-off, 2026-12-27:** the real Explorer menu appears for a folder and inside one, opens the right repository, and goes away when turned off. Dragging selects whole lines, as planned; selecting part of a line is `MG-0015`.
 
 ## Approval History
 

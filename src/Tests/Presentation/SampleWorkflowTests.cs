@@ -93,18 +93,18 @@ public class SampleWorkflowTests
     }
 
     [Fact]
-    public async Task Copied_lines_are_only_the_code()
+    public async Task Copied_text_is_only_the_code()
     {
         var main = await OpenAsync();
         var diff = main.Sync.Review.Diff;
         for (var i = 0; i < 100 && diff.Content.Added == 0; i++) await Task.Delay(50);
-        diff.CopyLinesCommand.Execute(diff.Content.Unified.Cast<object>().ToList());
+        diff.CopyCommand.Execute(CodeSelection.All(diff.Content.Unified));
         var code = diff.Content.Unified.Where(l => l.Kind != DiffLineKind.Heading).Select(l => l.Source).ToList();
         Assert.Equal(string.Join(Environment.NewLine, code), _desktop.Copied);
-        Assert.Equal($"{code.Count} lines copied", main.Session.Notification);
+        Assert.Equal("Copied", main.Session.Notification);
 
         // Headings and padding alone leave the clipboard as it is.
-        diff.CopyLinesCommand.Execute(new List<object> { diff.Content.Unified[0], DiffLineViewModel.CreateBlank() });
+        diff.CopyCommand.Execute(CodeSelection.Lines(diff.Content.Unified, 0, 0));
         Assert.StartsWith(code[0], _desktop.Copied);
     }
 

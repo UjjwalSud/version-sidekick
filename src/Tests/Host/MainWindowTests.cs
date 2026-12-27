@@ -10,6 +10,7 @@ using VersionSidekick.App.Controls;
 using VersionSidekick.App.Services;
 using VersionSidekick.App.Views.Dialogs;
 using VersionSidekick.App.Views.Shell;
+using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Dialogs;
@@ -109,17 +110,77 @@ public class MainWindowTests
         var right = Find<CodeList>(window, c => c.Name == "Right")!;
         Assert.False(ApplicationCommands.Copy.CanExecute(null, right));
 
-        // Selected from the bottom up, but copied from the top down.
+        // Dragged from the middle of a line to the middle of a later one, and back up again.
         var lines = main.Sync.Review.Diff.Content.Right;
-        right.SelectedItems.Add(lines[3]);
-        right.SelectedItems.Add(lines[1]);
+        right.Press(Place(right, 3, 7));
+        Assert.False(ApplicationCommands.Copy.CanExecute(null, right));
+        right.DragTo(Place(right, 5, 9));
+        Assert.Equal((new CodePosition(3, 7), new CodePosition(5, 9)), (right.Selection!.Anchor, right.Selection.Caret));
         ApplicationCommands.Copy.Execute(null, right);
-        Assert.Equal(lines[1].Source + Environment.NewLine + lines[3].Source, desktop.Copied);
+        Assert.Equal(string.Join(Environment.NewLine, lines[3].Source[7..], lines[4].Source, lines[5].Source[..9]), desktop.Copied);
+        right.DragTo(Place(right, 3, 7));
+        Assert.True(right.Selection.IsEmpty);
 
-        left.SelectAll();
-        Assert.Empty(right.SelectedItems);
+        // Double click, Shift+click, a line number, and the keys.
+        right.Press(Place(right, 3, 9), clicks: 2);
+        right.DragTo(Place(right, 3, 9));
+        Assert.Equal("sealed", right.Selection.GetText());
+        right.Press(Place(right, 3, 2), extend: true);
+        Assert.Equal("blic ", right.Selection.GetText());
+        right.Press(new Point(10, (3 * 22) + 5));
+        Assert.Equal(lines[3].Source, right.Selection.GetText());
+        right.Press(Place(right, 3, 0));
+        right.ExtendBy(Key.Right);
+        Assert.Equal("p", right.Selection.GetText());
+        right.ExtendBy(Key.End);
+        right.ExtendBy(Key.Down);
+        right.ExtendBy(Key.Home);
+        Assert.Equal(lines[3].Source + Environment.NewLine, right.Selection.GetText());
+
+        // Only one side has a selection.
+        ApplicationCommands.SelectAll.Execute(null, left);
+        Assert.Null(right.Selection);
         ApplicationCommands.Copy.Execute(null, left);
         Assert.Equal(main.Sync.Review.Diff.Content.Left.Count(l => l.IsCode), desktop.Copied!.Split(Environment.NewLine).Length);
+
+        // Below the list it scrolls, and rows that are used again show their own part of the selection.
+        left.Press(Place(left, 2, 0));
+        for (var i = 0; i < 20; i++)
+        {
+            left.DragTo(new Point(100, left.ActualHeight + 60));
+            Pump(TimeSpan.FromMilliseconds(20));
+        }
+        Assert.True(Find<ScrollViewer>(left)!.VerticalOffset > 0);
+        Assert.Equal(left.Items.Count - 1, left.Selection!.Caret.Line);
+
+        // A new comparison starts without a selection.
+        main.Sync.Review.SelectedFile = main.Sync.Review.Files[1];
+        Pump(TimeSpan.FromMilliseconds(500));
+        Assert.Null(left.Selection);
+        CheckWideCharacters();
+    }
+
+    /// <summary>Characters that are wider than others are still found where they are drawn.</summary>
+    private static void CheckWideCharacters()
+    {
+        var line = new CodeLine { Line = new DiffLineViewModel(1, "\tx = \"日本😀語\";", DiffLineKind.Context, []) };
+        foreach (var column in new[] { 0, 4, 5, 9, 10, 11, 13, 14, 16 }) Assert.Equal(column, line.GetColumn(line.GetX(column) + 0.5));
+        Assert.True(line.GetX(10) - line.GetX(9) > (line.GetX(5) - line.GetX(4)) * 1.3);
+
+        // Only the start of a very long line can be shown, in one row. Selecting past it takes the rest.
+        var code = string.Concat(Enumerable.Repeat("x = 1; ", 10_000));
+        var longLine = new CodeLine { Line = new DiffLineViewModel(1, code, DiffLineKind.Context, []) };
+        Assert.Equal(5_000, longLine.GetColumn(longLine.GetX(5_000) + 0.5));
+        Assert.Equal(code.Length, longLine.GetColumn(1_000_000));
+        longLine.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Assert.InRange(longLine.DesiredSize.Height, 1, 22);
+    }
+
+    /// <summary>The place of a character in the list.</summary>
+    private static Point Place(CodeList list, int line, int column)
+    {
+        var code = Find<CodeLine>(list, c => ReferenceEquals(c.Line, list.Items[line]))!;
+        return code.TranslatePoint(new Point(code.GetX(column) + 1, 5), list);
     }
 
     private static void CheckRepositories(MainViewModel main)

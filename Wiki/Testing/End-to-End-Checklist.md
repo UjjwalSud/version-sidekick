@@ -23,8 +23,9 @@
 | 60,000 commits | Pass (window): opens in 0.7 s; the UI never paused longer than 0.2 s |
 | Repository list: find, add, group, locate, remove; refresh and fetch several, with failures and cancelling | Pass (automated) |
 | Settings damaged, unreadable, or saved by several windows at once | Pass (automated) |
-| Copy lines from the comparison; start with a folder; add and remove the Explorer menu item (on a temporary registry key) | Pass (automated) |
-| Dragging over lines with the mouse; the real Explorer menu | **Not checked** (`FU-006`) |
+| Select and copy any part of the comparison; unpushed commits marked in History; start with a folder; add and remove the Explorer menu item (on a temporary registry key) | Pass (automated) |
+| The real Explorer menu | Pass (owner) |
+| Selecting part of a line with a real mouse | **Not checked** (`MG-0015`) |
 | 50 repositories in the list | Pass (window): refreshes in 4 to 6 s; the UI never paused longer than 0.9 s |
 | Private remote with saved credentials; sign-in window; real push; SSH key | **Not checked** (`FU-001`) |
 | 150% and 200% scaling; keyboard only; screen reader | **Not checked** (`FU-006`) |

@@ -5,8 +5,8 @@
              xmlns:b="clr-namespace:VersionSidekick.App.Behaviors">
     <UserControl.Resources>
         <DataTemplate x:Key="CodeLine">
-            <DockPanel x:Name="Row" Height="22">
-                <Border DockPanel.Dock="Left" Width="44" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,0,1,0">
+            <DockPanel x:Name="Row" Height="22" Background="Transparent" Cursor="IBeam">
+                <Border x:Name="LineNumber" DockPanel.Dock="Left" Width="44" Cursor="Arrow" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,0,1,0">
                     <TextBlock Text="{Binding Number}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,8,0"
                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                 </Border>
@@ -37,33 +37,14 @@
                       CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
         </ContextMenu>
 
-        <!-- The selection is drawn over the row, so that added and removed lines keep their colour. -->
-        <Style x:Key="CodeRow" TargetType="ListBoxItem">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-            <!-- A theme change must reach the code, which takes its colour from here. -->
-            <Setter Property="Foreground" Value="{DynamicResource Text}" />
-            <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Grid>
-                            <ContentPresenter />
-                            <Rectangle x:Name="Selection" Fill="{DynamicResource Accent}" Opacity="0.25" IsHitTestVisible="False" Visibility="Collapsed" />
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Selection" Property="Visibility" Value="Visible" /></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Virtualized, so that very long files scroll smoothly. -->
         <Style x:Key="CodeList" TargetType="c:CodeList">
             <Setter Property="ItemTemplate" Value="{StaticResource CodeLine}" />
-            <Setter Property="CopyCommand" Value="{Binding CopyLinesCommand}" />
+            <Setter Property="CopyCommand" Value="{Binding CopyCommand}" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <!-- A theme change must reach the code, which takes its colour from here. -->
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
             <Setter Property="ContextMenu" Value="{StaticResource CodeMenu}" />
-            <Setter Property="ItemContainerStyle" Value="{StaticResource CodeRow}" />
             <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
@@ -77,7 +58,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="c:CodeList">
-                        <ScrollViewer CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ScrollViewer CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False" Background="Transparent">
                             <ItemsPresenter />
                         </ScrollViewer>
                     </ControlTemplate>

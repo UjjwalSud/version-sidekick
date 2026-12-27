@@ -44,15 +44,13 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
         return ShowAsync(name, "All files", "Several files", before, after, load, showFileNames: true);
     }
 
-    /// <summary>Copies the code of the selected lines, without line numbers, markers, headings and padding.</summary>
-    /// <param name="selected">The selected <see cref="DiffLineViewModel"/>s, in the order they are shown.</param>
+    /// <summary>Copies the selected code, without line numbers, markers, headings and padding.</summary>
     [RelayCommand]
-    private void CopyLines(IReadOnlyList<object> selected)
+    private void Copy(CodeSelection selection)
     {
-        var lines = selected.OfType<DiffLineViewModel>().Where(l => l.IsCode).Select(l => l.Source).ToList();
-        if (lines.Count == 0) return;
-        session.Shell.CopyText(string.Join(Environment.NewLine, lines));
-        session.Notify(lines.Count == 1 ? "1 line copied" : $"{lines.Count} lines copied");
+        if (selection.GetText() is not { } text) return;
+        session.Shell.CopyText(text);
+        session.Notify("Copied");
     }
 
     /// <summary>Cancels the previous load, so that a slow diff cannot replace a newer one.</summary>

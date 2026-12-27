@@ -29,7 +29,13 @@ Use the named colours through `DynamicResource`, so that a theme change applies 
 
 Shown as in Visual Studio, at the owner's request: syntax colours, indent guides every four columns, and 13 px code. Added and removed lines have a tinted background and keep their code colours. File types are listed in `SyntaxLanguage`; other files are shown plain. No package is used.
 
-Whole lines can be selected and copied: click, `Shift`+click, drag or `Ctrl+A`, then `Ctrl+C` or right-click and **Copy**. Only the code is copied, from the side that was clicked. The selection is a tint over the line, so that added and removed lines keep their colour. The list is `Controls/CodeList.cs`.
+Any part of the code can be selected and copied, as in Notepad:
+
+- **Select:** drag, `Shift`+click, or `Shift` with the arrow keys, `Page Up`, `Page Down`, `Home` or `End`. Double-click selects a word, a click on a line number selects the line, and `Ctrl+A` selects everything.
+- **Copy:** `Ctrl+C`, or right-click and **Copy**. Only the code is copied, from the side that was clicked, and tabs stay tabs.
+- **Look:** the selection is a tint over the code, so that added and removed lines keep their colour.
+- **Code:** `CodeSelection` in `Presentation/Diffs` has the logic. `Controls/CodeList.cs` handles the mouse and keys, and `Controls/CodeLine.cs` draws.
+- **Limit:** of a line with more than about 9,600 characters only the start is shown, followed by "…". Selecting past it takes the rest of the line.
 
 ## Additions to the reference
 
@@ -46,6 +52,7 @@ The reference does not show these version 1 features. They use the same styles.
 | Create repository; stash, view and drop | Repositories and Stashes documents |
 | Repository list | Repositories document: groups, filter, favourites, pins, status, refresh and fetch; **Find…** lists the repositories in a folder. Right-click a row for its other actions |
 | Quick switch | Repository picker in the toolbar, or `Ctrl+R` |
+| Unpushed commits | An **↑** in front of the commit in History; the tooltip says "Not pushed yet" |
 | Windows Explorer menu | Settings: **On** or **Off** adds or removes **Open in VersionSidekick** for folders |
 | Progress and cancel | Status bar |
 | About | Help menu: icon, version and trademark notice |
