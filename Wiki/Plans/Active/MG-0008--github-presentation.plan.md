@@ -5,7 +5,7 @@
 - **Owner:** Engineering Owner
 - **Status:** Implementing
 - **Last Verified:** 2026-12-27 (126 automated tests; README steps followed in a fresh clone; links checked)
-- **Last Checkpoint:** 2026-12-27, CHG-001 and CHG-003 to CHG-005 done; first push done
+- **Last Checkpoint:** 2026-12-27, everything done except the licence and the social preview upload
 
 ## Objective
 
@@ -177,18 +177,18 @@ Kept out of this ticket. Proposed as **`MG-0009`, First downloadable preview**, 
 | CHG-003 | Screenshots and the README | Images viewed at full size; features checked line by line; commands run in a fresh clone; links and images checked | Done; the licence line waits for CHG-002 |
 | CHG-004 | `CONTRIBUTING.md`; screenshot line in the Verification Checklist | Commands run; links checked | Done |
 | CHG-005 | Social preview image and its source | 1280×640, under 1 MB; readable at small size | Image done; the owner uploads it |
-| CHG-006 | Commit and push, with owner permission | README viewed on GitHub in light and dark, and on a narrow screen; every link opened; licence detected | Clean-up, README text and `CONTRIBUTING.md` pushed 2026-12-27; screenshots and social preview wait for permission |
-| CHG-007 | GitHub description, topics and Wiki tab, with owner permission; the owner uploads the social preview | Settings read back with `gh`; preview checked on the public page | Turning off the Wiki tab is approved in principle; waiting for permission to change settings |
+| CHG-006 | Commit and push, with owner permission | README viewed on GitHub in light and dark, and on a narrow screen; every link opened; licence detected | Done, except licence detection (CHG-002) |
+| CHG-007 | GitHub description, topics and Wiki tab, with owner permission; the owner uploads the social preview | Settings read back with `gh`; preview checked on the public page | Settings done; the owner still has to upload the social preview |
 
 ## Acceptance Criteria
 
-- [ ] The README has everything in R1, and a new visitor can follow it from clone to a running app.
-- [ ] Every feature listed as available is in the End-to-End Checklist or was checked in the window.
-- [ ] Planned features and known limits are clearly separate.
-- [ ] Both screenshots are of the real app and show only fictional data.
-- [ ] No broken link or image, locally or on GitHub.
-- [ ] Licence, contribution guidelines, description, topics and social preview are in place as approved.
-- [ ] No application behaviour has changed, and all tests pass.
+- [x] The README has everything in R1, and a new visitor can follow it from clone to a running app.
+- [x] Every feature listed as available is in the End-to-End Checklist or was checked in the window.
+- [x] Planned features and known limits are clearly separate.
+- [x] Both screenshots are of the real app and show only fictional data.
+- [x] No broken link or image, locally or on GitHub.
+- [ ] Licence, contribution guidelines, description, topics and social preview are in place as approved. *Open: licence and social preview.*
+- [x] No application behaviour has changed, and all tests pass.
 
 ## Rollback
 
@@ -201,9 +201,10 @@ Run on 2026-12-27, before any commit:
 - **Tests:** build with no warnings; all 126 tests pass.
 - **Private names:** none left in current files, checked by search. The images in the Wiki were viewed.
 - **README steps:** clone, build and dummy mode work in a fresh clone with these changes added. Live mode was not run there.
-- **Links:** all local and external links work, including the badges. The README has not been viewed on GitHub yet.
+- **Links:** all local and external links work, including the badges.
 - **Public history:** reviewed read-only; reported to the owner.
 - **Images:** both screenshots are of the real window with sample data, viewed at full size. The social preview is 1280×640 and 122 KB.
+- **On GitHub:** the page was viewed in light, dark and a narrow layout. Every README image and local link opens. Description, topics and Wiki tab were read back and are as approved.
 
 ## Approval History
 
