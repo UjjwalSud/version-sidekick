@@ -7,6 +7,7 @@
 ![Status: early preview](https://img.shields.io/badge/status-early_preview-178290)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-178290)
 ![.NET 10](https://img.shields.io/badge/.NET-10-178290)
+[![License: MIT](https://img.shields.io/badge/license-MIT-178290)](LICENSE)
 
 VersionSidekick is a Windows desktop app for everyday work with Git®. See what changed, commit, switch branches, and review incoming and outgoing commits before you pull or push. It uses the Git you already have, with your settings and saved credentials.
 
@@ -65,6 +66,10 @@ In this mode every action is real, including discard, delete and push.
 - [Roadmap](Wiki/Roadmap.md)
 - [Engineering Wiki](Wiki/00-START.md)
 - [Contributing](CONTRIBUTING.md)
+
+## License
+
+Copyright (c) 2026 Ujjwal Sud. Released under the [MIT License](LICENSE): you may use, change and share the code, as long as you keep the license notice.
 
 ---
 
