@@ -8,6 +8,9 @@ public class WorkspaceList(ISettingsStore settings, IRecentRepositories recent)
 
     public IReadOnlyList<RegisteredRepository> GetAll() => Read(settings.Current);
 
+    /// <summary>Picks up what other windows have saved. Call before showing the list.</summary>
+    public void Reload() => settings.Update(s => s);
+
     public IReadOnlyList<string> GetGroups() =>
         [.. GetAll().Select(r => r.Group).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase)];
 

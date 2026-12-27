@@ -13,6 +13,8 @@ public partial class RepositoryPickerViewModel(RepositoriesViewModel repositorie
     public void Reset()
     {
         Search = "";
+        repositories.List.Reload();
+        repositories.Build();
         Build();
     }
 

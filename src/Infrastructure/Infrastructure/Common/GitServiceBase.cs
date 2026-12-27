@@ -1,3 +1,5 @@
+using VersionSidekick.Infrastructure.Repositories;
+
 namespace VersionSidekick.Infrastructure.Common;
 
 /// <summary>Shared by the live services: runs Git and turns failures into <see cref="GitException"/>.</summary>
@@ -26,6 +28,13 @@ public abstract class GitServiceBase(GitRunner runner)
         if (files.Count == 0) return;
         await RunAsync(repository, [.. command, "--pathspec-from-file=-", "--pathspec-file-nul"],
             input: string.Join('\0', files.SelectMany(Paths)), ct: ct);
+    }
+
+    /// <summary>Fails if the folder is no longer a repository. Git would use a repository further up instead.</summary>
+    protected static void CheckRepository(string folder)
+    {
+        if (Directory.Exists(folder) && !RepositoryFinder.IsRepository(folder))
+            throw new GitException(GitErrorKind.NotARepository, $"The folder '{folder}' is not a Git repository.");
     }
 
     protected static string[] Paths(FileChange file) => file.OldPath is null ? [file.Path] : [file.OldPath, file.Path];

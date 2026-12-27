@@ -64,6 +64,11 @@ public partial class MainViewModel : ScreenViewModel
     {
         if (Repositories.Recent.FirstOrDefault() is { } recent) await Repositories.OpenAsync(recent.FullPath);
         if (Session.Repository is null) Show(DocumentKind.Repositories);
+        if (Session.Settings.LoadProblem is { } problem)
+        {
+            Session.Write(problem);
+            Session.Notify(problem);
+        }
     }
 
     /// <summary>Remembers the panel sizes. Call when the app closes.</summary>

@@ -7,7 +7,7 @@ A simple, intuitive Windows desktop app for everyday Git work, built in phases. 
 | 1. Foundation & POC | Prove the architecture, Git integration and authentication | [MG-0001](Plans/Completed/MG-0001--foundation-poc.plan.md) | Completed 2026-12-27 |
 | 2. UI/UX with dummy data | Build the complete, interactive UI without a live repository | [MG-0002](Plans/Completed/MG-0002--ui-with-dummy-data.plan.md) | Completed 2026-12-27 |
 | 3. Live Git integration | Run the same UI against real repositories | [MG-0003](Plans/Completed/MG-0003--live-git-integration.plan.md) | Completed 2026-12-27 |
-| 4. Multi-repository workspace | Keep, group, check and switch between many repositories | [MG-0005](Plans/Active/MG-0005--multi-repository-workspace.plan.md) | In progress: UI on dummy data approved 2026-12-27, live integration next |
+| 4. Multi-repository workspace | Keep, group, check and switch between many repositories | [MG-0005](Plans/Completed/MG-0005--multi-repository-workspace.plan.md) | Completed 2026-12-27 |
 
 ## Version 1 scope
 

@@ -133,6 +133,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
     [RelayCommand]
     public Task RefreshShownAsync()
     {
+        List.Reload();
         Build();
         return RefreshAsync(_shown);
     }

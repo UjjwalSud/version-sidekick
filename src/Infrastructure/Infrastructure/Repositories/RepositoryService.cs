@@ -34,7 +34,7 @@ public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepo
     }
 
     public Task<IReadOnlyList<string>> FindRepositoriesAsync(string folder, IProgress<string>? progress = null, CancellationToken ct = default) =>
-        throw new GitException(GitErrorKind.Other, "Finding repositories is not available with live Git yet.");
+        Task.Run(() => RepositoryFinder.Find(folder, progress, ct), ct);
 
     public async Task<string> GetVersionAsync(CancellationToken ct = default) =>
         (await RunAsync(Environment.CurrentDirectory, ["version"], ct: ct)).Trim();
@@ -44,6 +44,7 @@ public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepo
 
     public async Task<RepositoryStatus> GetStatusAsync(string repository, CancellationToken ct = default)
     {
+        CheckRepository(repository);
         var output = await RunAsync(repository, ["status", "--porcelain=v2", "--branch", "--untracked-files=all", "-z"], ct: ct);
         var gitFolder = (await RunAsync(repository, ["rev-parse", "--absolute-git-dir"], ct: ct)).TrimEnd('\n');
         var status = StatusParser.Parse(output, FindPausedOperation(gitFolder));

@@ -10,4 +10,4 @@
 
 | Ticket | Plan |
 |---|---|
-| `MG-0005` | [Multi-Repository Workspace](Active/MG-0005--multi-repository-workspace.plan.md) |
+| None | |

@@ -79,7 +79,7 @@ Show uncommitted files in their folders, so that many changes are easy to read, 
 
 - **Rules:** `RULE-001`, `RULE-002`, `RULE-005`, `RULE-009`, `RULE-010`, `RULE-014`, `RULE-016`.
 - **Followups:** `FU-006` (screen reader and display scaling).
-- **Order:** before Stage B of [`MG-0005`](../Active/MG-0005--multi-repository-workspace.plan.md). They change different parts.
+- **Order:** before Stage B of [`MG-0005`](MG-0005--multi-repository-workspace.plan.md). They change different parts.
 
 ## Risks and Compatibility
 

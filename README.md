@@ -26,6 +26,7 @@ VersionSidekick is a Windows desktop app for everyday work with Git®. See what 
 - **Stashes:** save, view, apply, pop and drop.
 - **Conflicts:** keep one side or edit the file, then finish or abort a paused merge or rebase.
 - **Repositories:** open, clone or create one. The last one reopens next time.
+- **Many repositories:** find those in a folder, group them, see which need attention, refresh or fetch several, and switch quickly.
 - **Light and dark themes.**
 
 ## Get started
@@ -54,7 +55,7 @@ In this mode every action is real, including discard, delete and push.
 
 ## Planned
 
-- **Multi-repository workspace:** keep, group and check many repositories in one place. Not started yet; see the [roadmap](Wiki/Roadmap.md).
+- **First downloadable preview.** See the [roadmap](Wiki/Roadmap.md).
 
 ## Known limits
 

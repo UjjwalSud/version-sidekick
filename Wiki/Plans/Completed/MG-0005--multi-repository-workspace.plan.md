@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0005` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Implementing: Stage A approved, Stage B not started
-- **Last Verified:** 2026-12-27 (Stage A built and tested)
-- **Last Checkpoint:** CHG-005. Next: CHG-006
+- **Status:** Completed
+- **Last Verified:** 2026-12-27 (Stage B built and tested)
+- **Last Checkpoint:** CHG-010. Signed off
 
 ## Objective
 
@@ -202,27 +202,27 @@ The owner accepted every recommendation on 2026-12-27. Q1 is recorded as `D-015`
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-006 | Protected saving in `SettingsStore`: backup, recovery, lock between windows | Tests: old, damaged and locked files, a failed save, and two processes saving at once | Pending |
-| CHG-007 | Live discovery | Tests on temporary folders: nested, worktree, linked, unreadable, cancelled | Pending |
-| CHG-008 | Live list, status and fetch: moved folder, no remote, no upstream, detached HEAD, no commits | Tests with temporary repositories and local remotes | Pending |
-| CHG-009 | Full check with 50 temporary repositories | [Verification Checklist](../../Testing/Verification-Checklist.md); measured times recorded here | Pending |
-| CHG-010 | Wiki: Architecture Overview, Design, Followups, Roadmap status | Links checked | Pending |
+| CHG-006 | Protected saving in `SettingsStore`: backup, recovery, lock between windows | Tests: old, damaged and locked files, a failed save, and two processes saving at once | Done |
+| CHG-007 | Live discovery | Tests on temporary folders: nested, worktree, linked, unreadable, cancelled | Done |
+| CHG-008 | Live list, status and fetch: moved folder, no remote, no upstream, detached HEAD, no commits | Tests with temporary repositories and local remotes | Done |
+| CHG-009 | Full check with 50 temporary repositories | [Verification Checklist](../../Testing/Verification-Checklist.md); measured times recorded here | Done |
+| CHG-010 | Wiki: Architecture Overview, Design, Followups, Roadmap status | Links checked | Done |
 
 ## Acceptance Criteria
 
-- [ ] Repositories can be added, found in a folder, grouped, renamed as a group, made favourite, pinned and removed, and all of it is still there after a restart.
-- [ ] Removing a repository from the list changes nothing on disk.
-- [ ] Each row's branch, counts and changes match `git status` for that repository.
-- [ ] The same repository cannot be listed twice, whichever way it is added.
-- [ ] A moved repository can be located without losing its group, favourite or pin.
-- [ ] A damaged settings file is recovered from its backup, and two windows saving at once lose no change.
-- [ ] One failing or missing repository does not stop a refresh or fetch of the others.
-- [ ] The window stays usable while 50 repositories refresh, and a fetch can be cancelled.
-- [ ] Explorer, Visual Studio, VS Code and Terminal open at the repository, or a clear message is shown.
-- [ ] A repository can be switched with the keyboard alone, and no draft message or Amend choice moves to another repository.
-- [ ] `settings.json` contains no Git status, credentials or tokens, and an existing file is read without loss.
-- [ ] Everything except opening external programs can be tried with `--dummy`. The sample folders do not exist, so those actions show "Location not found".
-- [ ] All automated and architecture tests pass, with no build warnings.
+- [x] Repositories can be added, found in a folder, grouped, renamed as a group, made favourite, pinned and removed, and all of it is still there after a restart.
+- [x] Removing a repository from the list changes nothing on disk.
+- [x] Each row's branch, counts and changes match `git status` for that repository.
+- [x] The same repository cannot be listed twice, whichever way it is added.
+- [x] A moved repository can be located without losing its group, favourite or pin.
+- [x] A damaged settings file is recovered from its backup, and two windows saving at once lose no change.
+- [x] One failing or missing repository does not stop a refresh or fetch of the others.
+- [x] The window stays usable while 50 repositories refresh, and a fetch can be cancelled.
+- [x] Explorer, Visual Studio, VS Code and Terminal open at the repository, or a clear message is shown.
+- [x] A repository can be switched with the keyboard alone, and no draft message or Amend choice moves to another repository.
+- [x] `settings.json` contains no Git status, credentials or tokens, and an existing file is read without loss.
+- [x] Everything except opening external programs can be tried with `--dummy`. The sample folders do not exist, so those actions show "Location not found".
+- [x] All automated and architecture tests pass, with no build warnings.
 
 ## Rollback
 
@@ -249,7 +249,34 @@ Small additions to the approved design:
 - In the dummy provider, a real folder chosen in a folder window counts as a sample repository, so that **Open** and **Locate** can be tried. Find returns the unlisted samples for any folder. Real folders are never read or changed.
 - The toolbar and filter of the Repositories document use two rows, because one does not fit the default window.
 
-Until Stage B, starting without `--dummy` also shows this screen. Its list is saved without the backup and lock of CHG-006, and Find reports that it is not available yet.
+**Stage B (2026-12-27, live)**, on temporary repositories and local remotes only
+
+| Check | Result |
+|---|---|
+| Build | No warnings or errors |
+| Automated tests | 176 of 176 passed, 22 of them new |
+| Saving | Old, damaged, missing and unreadable files, a failed save, two windows, and three processes saving 120 changes at once: nothing lost |
+| Discovery | Nested, worktree, bare, hidden, linked, circular and unreadable folders, the depth limit and cancelling |
+| List | Moved and former repositories, no remote, unpublished, detached, no commits, a failing remote, and cancelling a stalled fetch |
+| Rows compared with `git status` | The same for all 50 repositories |
+
+Measured in the real window, off screen, with 50 small repositories of about 50 changed files:
+
+| Action | Time | Longest pause of the window |
+|---|---|---|
+| Find | 0.2 s | 0.2 s |
+| Add | 10.3 s | 0.9 s |
+| Refresh | 4.0 to 5.7 s | 0.1 to 0.5 s |
+| Fetch from a local remote | 37.7 s | 0.1 s |
+| Cancel a fetch | Below 0.1 s | |
+
+Not checked: large repositories in the list, signing in while fetching several (`FU-001`), 150% and 200% scaling and a screen reader (`FU-006`).
+
+Small additions to the approved design:
+
+- `ISettingsStore.LoadProblem`, in both providers, so that the user is told about damaged or unreadable settings at the start.
+- A missing `settings.json` is also restored from its backup.
+- A listed folder that is no longer a repository is reported, instead of Git using a repository further up.
 
 ## Approval History
 
@@ -258,8 +285,9 @@ Until Stage B, starting without `--dummy` also shows this screen. Its list is sa
 | v1 | 2026-12-27 | CHG-001 to CHG-009, with the recommendations for Q1 to Q5 | Approved |
 | v2 | 2026-12-27 | R12 to R16, Phase 4 after `MG-0003`, and owner approval of the UI before live integration. The change register was reordered to match. | Requested by the owner |
 | UI | 2026-12-27 | Stage A, tried with `--dummy` | Approved |
+| Stage B | 2026-12-27 | Start of CHG-006 to CHG-010 | Approved |
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
+- **Owner Completion Sign-Off:** Signed off 2026-12-27
 - Move this plan to `Completed/` only after sign-off. No automatic Git operations (`RULE-012`).

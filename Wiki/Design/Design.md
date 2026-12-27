@@ -42,5 +42,7 @@ The reference does not show these version 1 features. They use the same styles.
 | Discard changes | The arrow button on a file or folder in Git Changes, or right-click it |
 | Many changed files | Git Changes shows them in their folders or in one list, with a filter. While filtering, the buttons affect only the files shown |
 | Create repository; stash, view and drop | Repositories and Stashes documents |
+| Repository list | Repositories document: groups, filter, favourites, pins, status, refresh and fetch; **Find…** lists the repositories in a folder. Right-click a row for its other actions |
+| Quick switch | Repository picker in the toolbar, or `Ctrl+R` |
 | Progress and cancel | Status bar |
 | About | Help menu: icon, version and trademark notice |

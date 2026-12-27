@@ -42,7 +42,7 @@ VersionSidekick needs Git 2.32 or newer.
 | Use ours or theirs | `checkout --ours` or `--theirs`, then `add`; `rm` if that side deleted the file |
 | Continue, abort | `rebase`, `cherry-pick` or `revert` with `--continue`; the same or `merge` with `--abort` |
 
-Branch search filters the loaded list, and opening Windows Explorer is a UI action, so neither needs a Git command.
+Branch search filters the loaded list, opening Windows Explorer is a UI action, and finding repositories only looks for `.git` in up to 6 levels of folders, so none of them needs a Git command.
 
 ## Behaviour to know
 
@@ -51,6 +51,8 @@ Branch search filters the loaded list, and opening Windows Explorer is a UI acti
 - **File names are always exact.** `--literal-pathspecs` is added only when a command is given file names. Otherwise it breaks the user's hooks, and `stash push` leaves untracked files behind.
 - **During a rebase, Git swaps "ours" and "theirs".** The menu says which side is which.
 - **Only network operations can be cancelled.** Stopping a local write midway could leave a lock file behind.
+- **Several repositories** are fetched one at a time, so that sign-in windows never pile up, and refreshed 4 at a time.
+- **A listed folder must have its own `.git`.** Otherwise Git would use a repository further up.
 - **Passwords in addresses** are removed from error messages.
 
 ## Authentication

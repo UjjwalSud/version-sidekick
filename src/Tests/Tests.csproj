@@ -6,6 +6,8 @@
     <AssemblyName>VersionSidekick.Tests</AssemblyName>
     <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
+    <!-- Program.cs is used instead. -->
+    <GenerateProgramFile>false</GenerateProgramFile>
   </PropertyGroup>
 
   <ItemGroup>

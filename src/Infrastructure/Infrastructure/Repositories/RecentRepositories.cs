@@ -7,11 +7,10 @@ public class RecentRepositories(ISettingsStore settings) : IRecentRepositories
 
     public IReadOnlyList<string> GetAll() => settings.Current.RecentRepositories;
 
-    public void Add(string path) => Save([path, .. Without(path).Take(Limit - 1)]);
+    public void Add(string path) => settings.Update(s => s with { RecentRepositories = [path, .. Without(s, path).Take(Limit - 1)] });
 
-    public void Remove(string path) => Save([.. Without(path)]);
+    public void Remove(string path) => settings.Update(s => s with { RecentRepositories = [.. Without(s, path)] });
 
-    private IEnumerable<string> Without(string path) => GetAll().Where(p => !p.Equals(path, StringComparison.OrdinalIgnoreCase));
-
-    private void Save(IReadOnlyList<string> paths) => settings.Update(s => s with { RecentRepositories = paths });
+    private static IEnumerable<string> Without(AppSettings current, string path) =>
+        current.RecentRepositories.Where(p => !p.Equals(path, StringComparison.OrdinalIgnoreCase));
 }

@@ -23,7 +23,11 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
     public Task PublishBranchAsync(string repository, string remote, IProgress<string>? progress = null, CancellationToken ct = default) =>
         RunAsync(repository, ["push", "--progress", "--set-upstream", remote, "HEAD"], progress: progress, ct: ct);
 
-    public Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default) => GetRemoteNamesAsync(repository, ct);
+    public async Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default)
+    {
+        CheckRepository(repository);
+        return await GetRemoteNamesAsync(repository, ct);
+    }
 
     public async Task<IReadOnlyList<Commit>> GetSyncCommitsAsync(string repository, SyncDirection direction, CancellationToken ct = default)
     {

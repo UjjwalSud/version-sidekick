@@ -72,6 +72,8 @@ public class WorkspaceListTests
     {
         public AppSettings Current { get; set; } = new();
 
+        public string? LoadProblem => null;
+
         public bool CanSave { get; set; } = true;
 
         public bool Update(Func<AppSettings, AppSettings> change)
