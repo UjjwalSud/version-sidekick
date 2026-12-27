@@ -5,6 +5,7 @@ public enum GitErrorKind
     Other,
     GitNotFound,
     UnsupportedGit,
+    FolderNotFound,
     NotARepository,
     UnsafeRepository,
     RepositoryLocked,

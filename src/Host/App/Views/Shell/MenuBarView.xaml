@@ -6,6 +6,7 @@
         <Menu VerticalAlignment="Center">
             <MenuItem Header="_File">
                 <MenuItem Header="_Open repository…" InputGestureText="Ctrl+O" Command="{Binding Repositories.BrowseCommand}" />
+                <MenuItem Header="S_witch repository…" InputGestureText="Ctrl+R" Command="{Binding OpenRepositoryPickerCommand}" />
                 <MenuItem Header="_Clone repository…" Command="{Binding Repositories.CloneCommand}" />
                 <MenuItem Header="C_reate repository…" Command="{Binding Repositories.CreateCommand}" />
                 <Separator />

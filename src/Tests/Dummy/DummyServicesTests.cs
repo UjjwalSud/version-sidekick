@@ -50,7 +50,7 @@ public class DummyServicesTests
             await _repositories.GetStatusAsync(path);
             await _branches.GetBranchesAsync(path);
         }
-        await AssertFailsAsync(GitErrorKind.NotARepository, () => _repositories.OpenAsync(paths[^1]));
+        await AssertFailsAsync(GitErrorKind.FolderNotFound, () => _repositories.OpenAsync(paths[^1]));
     }
 
     [Fact]

@@ -16,6 +16,7 @@ public static class Startup
         .AddSingleton<HistoryViewModel>()
         .AddSingleton<WorkingTreeViewModel>()
         .AddSingleton<StashesViewModel>()
+        .AddSingleton<WorkspaceList>()
         .AddSingleton<RepositoriesViewModel>()
         .AddSingleton<SettingsViewModel>()
         .AddSingleton<ExplorerViewModel>()

@@ -1,0 +1,99 @@
+<UserControl x:Class="VersionSidekick.App.Views.Repositories.RepositoryRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:VersionSidekick.App.Controls">
+    <UserControl.Resources>
+        <!-- Star and pin: filled when on, faint when off. -->
+        <Style x:Key="MarkButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Mark" TargetType="c:Icon">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Opacity" Value="0.4" />
+            <Style.Triggers>
+                <Trigger Property="IsFilled" Value="True">
+                    <Setter Property="Opacity" Value="1" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusText" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding NeedsAttention}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Height="29" Padding="5,0" Background="Transparent" ToolTip="{Binding FullPath}">
+        <Border.InputBindings><MouseBinding MouseAction="LeftDoubleClick" Command="{Binding OpenCommand}" /></Border.InputBindings>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="82" />
+                <ColumnDefinition Width="86" />
+                <ColumnDefinition Width="66" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource MarkButton}" ToolTip="{Binding FavouriteText}" AutomationProperties.Name="{Binding FavouriteText}" Command="{Binding ToggleFavouriteCommand}">
+                <c:Icon Style="{StaticResource Mark}" Kind="star" IsFilled="{Binding IsFavourite}" />
+            </Button>
+            <Button Grid.Column="1" Style="{StaticResource MarkButton}" ToolTip="{Binding PinText}" AutomationProperties.Name="{Binding PinText}" Command="{Binding TogglePinCommand}">
+                <c:Icon Style="{StaticResource Mark}" Kind="pin" IsFilled="{Binding IsPinned}" />
+            </Button>
+            <TextBlock Grid.Column="2" Text="{Binding Name}" Margin="5,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <TextBlock Grid.Column="3" Text="{Binding Branch}" ToolTip="{Binding Branch}" Style="{StaticResource MutedText}" Margin="8,0,0,0" />
+            <TextBlock Grid.Column="4" Text="{Binding SyncText}" Style="{StaticResource StatusText}" />
+            <TextBlock Grid.Column="5" Text="{Binding ChangesText}" Style="{StaticResource StatusText}" />
+            <DockPanel Grid.Column="3" Grid.ColumnSpan="3" Margin="8,0,0,0" Visibility="{Binding Problem, Converter={StaticResource VisibleWhen}}">
+                <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" MinHeight="22" Content="Locate…" ToolTip="Choose the folder this repository was moved to"
+                        Command="{Binding LocateCommand}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Problem}" ToolTip="{Binding Problem}" Style="{StaticResource MutedText}" Foreground="{DynamicResource Bad}" />
+            </DockPanel>
+
+            <TextBlock Grid.Column="6" Text="{Binding FetchText}" ToolTip="{Binding FetchError}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                        <Setter Property="Margin" Value="8,0,0,0" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding FetchText}" Value="Failed"><Setter Property="Foreground" Value="{DynamicResource Bad}" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <!-- A narrow window needs the space for the names. Enter and a double click still open. -->
+            <Grid Grid.Column="7" Width="58">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IsNarrow}, ConverterParameter=500}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Button Style="{StaticResource OutlineButton}" MinHeight="22" Content="Open" Command="{Binding OpenCommand}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Visibility="{Binding IsOpen, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}" />
+                <TextBlock Text="Current" Style="{StaticResource MutedText}" HorizontalAlignment="Right" Margin="0,0,4,0"
+                           Visibility="{Binding IsOpen, Converter={StaticResource VisibleWhen}}" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

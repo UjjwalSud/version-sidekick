@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0005` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Approved (v2); not started, waiting for `MG-0003`
-- **Last Verified:** 2026-12-27 (current code read; no code changed, no build or tests run)
-- **Last Checkpoint:** None
+- **Status:** Implementing: Stage A approved, Stage B not started
+- **Last Verified:** 2026-12-27 (Stage A built and tested)
+- **Last Checkpoint:** CHG-005. Next: CHG-006
 
 ## Objective
 
@@ -190,11 +190,11 @@ The owner accepted every recommendation on 2026-12-27. Q1 is recorded as `D-015`
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | `RegisteredRepository`, `AppSettings.Repositories`, the contract changes, dummy discovery, and sample data with groups, a missing folder and a failing remote | Build; dummy tests | Pending |
-| CHG-002 | `WorkspaceList`: first-run fill, automatic registration, no duplicates, remove, locate | ViewModel tests | Pending |
-| CHG-003 | Repositories document: groups, filter, favourites, pins, status, refresh, fetch with progress and cancel, Find, Locate; submenu, star and pin styles | ViewModel tests, including one failure among several and cancelling midway; window run in both themes | Pending |
-| CHG-004 | Quick switch with search and `Ctrl+R`; draft message, Amend and "Last fetched" kept per repository | ViewModel tests, including a switch while Amend is loading; keyboard-only window run | Pending |
-| CHG-005 | `OpenFolder` for Visual Studio, VS Code and Terminal, with menu items | ViewModel tests; each program opened by hand, and one missing program | Pending |
+| CHG-001 | `RegisteredRepository`, `AppSettings.Repositories`, the contract changes, dummy discovery, and sample data with groups, a missing folder and a failing remote | Build; dummy tests | Done |
+| CHG-002 | `WorkspaceList`: first-run fill, automatic registration, no duplicates, remove, locate | ViewModel tests | Done |
+| CHG-003 | Repositories document: groups, filter, favourites, pins, status, refresh, fetch with progress and cancel, Find, Locate; submenu, star and pin styles | ViewModel tests, including one failure among several and cancelling midway; window run in both themes | Done |
+| CHG-004 | Quick switch with search and `Ctrl+R`; draft message, Amend and "Last fetched" kept per repository | ViewModel tests, including a switch while Amend is loading; keyboard-only window run | Done |
+| CHG-005 | `OpenFolder` for Visual Studio, VS Code and Terminal, with menu items | ViewModel tests; each program opened by hand, and one missing program | Done |
 
 **Gate: stop here. Stage B starts only after the owner approves the UI.** The approval is recorded in the Approval History.
 
@@ -230,7 +230,26 @@ Revert the `MG-0005` commits. No data conversion is needed: `settings.json` stay
 
 ## Verification Results
 
-Not Applicable yet: nothing has been implemented.
+**Stage A (2026-12-27, dummy data)**
+
+| Check | Result |
+|---|---|
+| Build | No warnings or errors |
+| Automated tests | 143 of 143 passed, 16 of them new |
+| Window, both themes | Repositories document, quick switch and Find viewed at 100% scaling. At the smallest window size the rows leave out the Open button, so that names stay readable |
+| Keyboard | Quick switch, menus with submenu, pin, move to group, collapse and open worked. Focus stays on the same row when the list is reordered |
+| Fetch all on the samples | "Fetched 4 of 8. 2 failed, 2 have no remote."; cancelling midway is tested |
+| Other programs | Visual Studio, VS Code and Terminal opened a temporary folder with spaces and a semicolon in its path. A program that is not registered is reported as missing |
+
+Not checked: the Windows PowerShell fallback, because Terminal is installed; opening a folder with a single solution in Visual Studio; a screen reader; 150% and 200% scaling (`FU-006`).
+
+Small additions to the approved design:
+
+- `GitErrorKind.FolderNotFound`, used by both providers, so that a missing folder and a folder without a repository can be told apart.
+- In the dummy provider, a real folder chosen in a folder window counts as a sample repository, so that **Open** and **Locate** can be tried. Find returns the unlisted samples for any folder. Real folders are never read or changed.
+- The toolbar and filter of the Repositories document use two rows, because one does not fit the default window.
+
+Until Stage B, starting without `--dummy` also shows this screen. Its list is saved without the backup and lock of CHG-006, and Find reports that it is not available yet.
 
 ## Approval History
 
@@ -238,7 +257,7 @@ Not Applicable yet: nothing has been implemented.
 |---|---|---|---|
 | v1 | 2026-12-27 | CHG-001 to CHG-009, with the recommendations for Q1 to Q5 | Approved |
 | v2 | 2026-12-27 | R12 to R16, Phase 4 after `MG-0003`, and owner approval of the UI before live integration. The change register was reordered to match. | Requested by the owner |
-| UI | | Stage A, tried with `--dummy` | Pending |
+| UI | 2026-12-27 | Stage A, tried with `--dummy` | Approved |
 
 ## Completion Status
 

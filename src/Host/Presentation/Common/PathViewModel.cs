@@ -20,6 +20,19 @@ public partial class PathViewModel(string fullPath, RepositorySession session, b
     }
 
     [RelayCommand]
+    private void OpenIn(FolderTool tool)
+    {
+        var name = tool switch
+        {
+            FolderTool.VisualStudio => "Visual Studio",
+            FolderTool.VisualStudioCode => "VS Code",
+            _ => "Terminal",
+        };
+        if (!Directory.Exists(FullPath)) session.Notify($"Location not found: {FullPath}");
+        else if (!session.Shell.OpenFolder(FullPath, tool)) session.Notify($"{name} could not be started. Check that it is installed.");
+    }
+
+    [RelayCommand]
     private void Copy()
     {
         session.Shell.CopyText(FullPath);

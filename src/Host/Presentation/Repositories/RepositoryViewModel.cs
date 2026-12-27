@@ -1,17 +1,132 @@
 namespace VersionSidekick.Presentation.Repositories;
 
-/// <summary>A recent repository with its actions.</summary>
-public class RepositoryViewModel(string path, RepositorySession session, RepositoriesViewModel owner)
+/// <summary>A repository in the list, with its status and actions.</summary>
+public partial class RepositoryViewModel(string path, RepositorySession session, RepositoriesViewModel owner) : ObservableObject
 {
-    public string Name { get; } = Path.GetFileName(path);
+    private const string NotLoaded = "…";
+    private int _refresh;
+
+    public string Name { get; } = Path.GetFileName(path) is { Length: > 0 } name ? name : path;
 
     public string FullPath { get; } = path;
 
-    public bool IsOpen { get; } = path.Equals(session.Repository, StringComparison.OrdinalIgnoreCase);
-
     public PathViewModel Location { get; } = new(path, session);
 
-    public IAsyncRelayCommand OpenCommand { get; } = new AsyncRelayCommand(() => owner.OpenAsync(path));
+    /// <summary>Tells repositories and group headings apart in the list.</summary>
+    public bool IsGroup => false;
 
-    public IRelayCommand RemoveCommand { get; } = new RelayCommand(() => owner.Remove(path));
+    /// <summary>What the user chose for this repository.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFavourite), nameof(IsPinned), nameof(FavouriteText), nameof(PinText))]
+    public partial RegisteredRepository Entry { get; set; } = new(path);
+
+    [ObservableProperty] public partial bool IsOpen { get; set; }
+
+    [ObservableProperty] public partial string Branch { get; private set; } = NotLoaded;
+
+    [ObservableProperty] public partial string SyncText { get; private set; } = "";
+
+    [ObservableProperty] public partial string ChangesText { get; private set; } = "";
+
+    /// <summary>True when there is something to pull, push or commit.</summary>
+    [ObservableProperty] public partial bool NeedsAttention { get; private set; }
+
+    /// <summary>Why the status is not known, or empty.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(LocateCommand))]
+    public partial string Problem { get; private set; } = "";
+
+    /// <summary>Progress or result of the last fetch, or empty.</summary>
+    [ObservableProperty] public partial string FetchText { get; private set; } = "";
+
+    /// <summary>Why the last fetch failed, or null.</summary>
+    [ObservableProperty] public partial string? FetchError { get; private set; }
+
+    public bool IsFavourite => Entry.IsFavourite;
+
+    public bool IsPinned => Entry.IsPinned;
+
+    public string FavouriteText => IsFavourite ? "Remove from favourites" : "Add to favourites";
+
+    public string PinText => IsPinned ? "Unpin" : "Pin to the top";
+
+    /// <summary>Read out by screen readers.</summary>
+    public string Summary => string.Join(", ", new[]
+    {
+        Name, IsOpen ? "open" : "", IsPinned ? "pinned" : "", IsFavourite ? "favourite" : "", Problem.Length > 0 ? Problem : Branch,
+        SyncText.Replace("↓", "incoming").Replace("↑", "outgoing"), ChangesText, FetchText, FetchError,
+    }.Where(t => !string.IsNullOrEmpty(t)));
+
+    public IReadOnlyList<GroupChoiceViewModel> GroupChoices => owner.GetGroupChoices(this);
+
+    /// <summary>Commands that must wait for the operation in progress.</summary>
+    public IEnumerable<IRelayCommand> SessionCommands => [OpenCommand, FetchCommand, LocateCommand];
+
+    private bool IsIdle => !session.IsBusy;
+
+    private bool CanLocate => IsIdle && Problem.Length > 0;
+
+    /// <summary>True if the name, group or path contains the text.</summary>
+    public bool Matches(string text)
+    {
+        var part = text.Trim();
+        return new[] { Name, Entry.Group ?? "", FullPath }.Any(t => t.Contains(part, StringComparison.CurrentCultureIgnoreCase));
+    }
+
+    /// <summary>Call before reading the status. Only the result of the latest refresh is shown.</summary>
+    public int BeginRefresh() => ++_refresh;
+
+    public bool IsLatest(int refresh) => refresh == _refresh;
+
+    public void ShowStatus(RepositoryStatus status)
+    {
+        var changes = status.Staged.Concat(status.Unstaged).Concat(status.Conflicted).Select(f => f.Path).Distinct().Count();
+        Problem = "";
+        Branch = status.Branch ?? "Detached HEAD";
+        SyncText = status.Upstream is not null ? $"↓ {status.Behind}  ↑ {status.Ahead}" : status.Branch is not null ? "Not published" : "";
+        ChangesText = changes switch { 0 => "Clean", 1 => "1 change", _ => $"{changes} changes" };
+        NeedsAttention = changes + status.Behind + status.Ahead > 0;
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    public void ShowProblem(GitException error)
+    {
+        (Branch, SyncText, ChangesText, NeedsAttention) = ("", "", "", false);
+        Problem = error.Kind == GitErrorKind.FolderNotFound ? "Folder not found" : ErrorText.For(error);
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    public void ShowFetch(string text, string? error = null)
+    {
+        (FetchText, FetchError) = (text, error);
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    /// <summary>The groups to choose from depend on the whole list.</summary>
+    public void ListChanged()
+    {
+        OnPropertyChanged(nameof(GroupChoices));
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task OpenAsync() => owner.OpenAsync(FullPath);
+
+    [RelayCommand]
+    private Task RefreshAsync() => owner.RefreshAsync([this]);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task FetchAsync() => owner.FetchAsync([this]);
+
+    [RelayCommand(CanExecute = nameof(CanLocate))]
+    private Task LocateAsync() => owner.LocateAsync(this);
+
+    [RelayCommand]
+    private void ToggleFavourite() => owner.List.SetFavourite(FullPath, !IsFavourite);
+
+    [RelayCommand]
+    private void TogglePin() => owner.List.SetPinned(FullPath, !IsPinned);
+
+    [RelayCommand]
+    private void Remove() => owner.Remove(this);
 }

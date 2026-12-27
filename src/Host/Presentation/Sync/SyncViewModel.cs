@@ -6,7 +6,6 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
 {
     private const string DefaultRemote = "origin";
     private const string NotFetched = "Not fetched in this session";
-    private string? _repository;
     private int _behind, _ahead;
     private IReadOnlyList<Commit> _incoming = [], _outgoing = [];
 
@@ -39,8 +38,7 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
 
     public override async Task LoadAsync(RepositoryStatus status)
     {
-        if (_repository != Repository) LastFetched = NotFetched;
-        _repository = Repository;
+        LastFetched = Session.GetFetchTime(Repository) is { } time ? $"Last fetched {time:HH:mm}" : NotFetched;
         var published = status.Upstream is not null;
         _incoming = published ? await sync.GetSyncCommitsAsync(Repository, SyncDirection.Incoming) : [];
         _outgoing = published ? await sync.GetSyncCommitsAsync(Repository, SyncDirection.Outgoing) : [];
@@ -65,18 +63,21 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     private void ShowCommits() => Review.SetCommits(IsIncoming ? _incoming : _outgoing);
 
     [RelayCommand(CanExecute = nameof(IsReady))]
-    private async Task FetchAsync()
+    private Task FetchAsync() => Session.RunAsync("git fetch", "Fetch completed. Working files unchanged.", async ct =>
     {
-        if (await Session.RunAsync("git fetch", "Fetch completed. Working files unchanged.", ct => sync.FetchAsync(Repository, Session.CreateProgress(), ct), canCancel: true))
-            LastFetched = $"Last fetched {DateTime.Now:HH:mm}";
-    }
+        await sync.FetchAsync(Repository, Session.CreateProgress(), ct);
+        Session.SetFetched(Repository);
+    }, canCancel: true);
 
     [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task PullAsync()
     {
         if (_behind > 0 && !Session.Dialogs.Confirm("Pull", $"Pull {Commits(_behind)} into {Session.BranchName}?", "Pull")) return;
-        if (await Session.RunAsync("git pull", "Pull completed", ct => sync.PullAsync(Repository, Session.CreateProgress(), ct), canCancel: true))
-            LastFetched = $"Last fetched {DateTime.Now:HH:mm}";
+        await Session.RunAsync("git pull", "Pull completed", async ct =>
+        {
+            await sync.PullAsync(Repository, Session.CreateProgress(), ct);
+            Session.SetFetched(Repository);
+        }, canCancel: true);
     }
 
     [RelayCommand(CanExecute = nameof(CanSync))]

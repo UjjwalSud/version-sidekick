@@ -12,7 +12,7 @@ public class SampleStore(bool simulateDelays = true)
 
     public SampleRepository Find(string path) => _repositories.TryGetValue(path, out var repo)
         ? repo
-        : throw new GitException(GitErrorKind.NotARepository, $"'{path}' is not one of the sample repositories.");
+        : throw new GitException(GitErrorKind.FolderNotFound, $"'{path}' is not one of the sample repositories.");
 
     public bool TryAdd(string path, SampleRepository repository) => _repositories.TryAdd(path, repository);
 }

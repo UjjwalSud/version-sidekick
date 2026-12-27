@@ -1,3 +1,5 @@
+using VersionSidekick.Presentation.Common;
+
 namespace VersionSidekick.Tests.Common;
 
 /// <summary>Stands in for the dialogs, Explorer, clipboard and theme of the desktop app.</summary>
@@ -10,6 +12,11 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
     public string? Folder { get; set; }
 
     public string? OpenedIn { get; private set; }
+
+    /// <summary>The program that is not installed.</summary>
+    public FolderTool? Missing { get; set; }
+
+    public (string Path, FolderTool Tool)? OpenedFolder { get; private set; }
 
     public List<string> Asked { get; } = [];
 
@@ -37,6 +44,13 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
     {
         OpenedIn = editor;
         return File.Exists(path);
+    }
+
+    public bool OpenFolder(string path, FolderTool tool)
+    {
+        if (tool == Missing) return false;
+        OpenedFolder = (path, tool);
+        return true;
     }
 
     public void CopyText(string text) => Copied = text;

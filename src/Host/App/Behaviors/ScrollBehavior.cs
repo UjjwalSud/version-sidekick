@@ -20,6 +20,10 @@ public static class ScrollBehavior
     public static readonly DependencyProperty KeepAtEndProperty = DependencyProperty.RegisterAttached(
         "KeepAtEnd", typeof(bool), typeof(ScrollBehavior), new PropertyMetadata(false, (d, e) => Listen(d, e, OnKeepAtEnd)));
 
+    /// <summary>Scrolls to the selected item when it is chosen from elsewhere, such as with the arrow keys in a search box.</summary>
+    public static readonly DependencyProperty ShowsSelectedProperty = DependencyProperty.RegisterAttached(
+        "ShowsSelected", typeof(bool), typeof(ScrollBehavior), new PropertyMetadata(false, OnShowsSelectedChanged));
+
     public static ICommand? GetLoadMoreCommand(DependencyObject element) => (ICommand?)element.GetValue(LoadMoreCommandProperty);
 
     public static void SetLoadMoreCommand(DependencyObject element, ICommand? value) => element.SetValue(LoadMoreCommandProperty, value);
@@ -31,6 +35,19 @@ public static class ScrollBehavior
     public static bool GetKeepAtEnd(DependencyObject element) => (bool)element.GetValue(KeepAtEndProperty);
 
     public static void SetKeepAtEnd(DependencyObject element, bool value) => element.SetValue(KeepAtEndProperty, value);
+
+    public static bool GetShowsSelected(DependencyObject element) => (bool)element.GetValue(ShowsSelectedProperty);
+
+    public static void SetShowsSelected(DependencyObject element, bool value) => element.SetValue(ShowsSelectedProperty, value);
+
+    private static void OnShowsSelectedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var list = (ListBox)d;
+        list.SelectionChanged += (_, _) =>
+        {
+            if (list.SelectedItem is { } item) list.ScrollIntoView(item);
+        };
+    }
 
     private static void Listen(DependencyObject d, DependencyPropertyChangedEventArgs e, ScrollChangedEventHandler handler)
     {

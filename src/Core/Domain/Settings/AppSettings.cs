@@ -17,4 +17,7 @@ public record AppSettings
     public double OutputHeight { get; init; } = 108;
 
     public IReadOnlyList<string> RecentRepositories { get; init; } = [];
+
+    /// <summary>The user's repository list, or null if it was never set up.</summary>
+    public IReadOnlyList<RegisteredRepository>? Repositories { get; init; }
 }

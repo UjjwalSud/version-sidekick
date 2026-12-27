@@ -3,19 +3,17 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using Microsoft.Win32;
+using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Common.Interfaces;
 
 namespace VersionSidekick.App.Services;
 
-/// <summary>Windows Explorer and the clipboard.</summary>
+/// <summary>Other programs and the clipboard.</summary>
 public class ShellService : IShellService
 {
-    private const string VisualStudioCode = @"Microsoft VS Code\Code.exe";
-    private static readonly string[] DefaultEditors =
-    [
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", VisualStudioCode),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), VisualStudioCode),
-    ];
+    private const string AppPaths = @"Software\Microsoft\Windows\CurrentVersion\App Paths\";
+    private const string VisualStudioCode = "Code.exe";
 
     public bool OpenInExplorer(string path)
     {
@@ -28,17 +26,24 @@ public class ShellService : IShellService
     public bool OpenInEditor(string path, string? editor)
     {
         // Never let Windows choose the program: it would run a script instead of opening it.
-        editor ??= DefaultEditors.FirstOrDefault(File.Exists) ?? "notepad.exe";
-        if (!File.Exists(path)) return false;
-        try
+        editor ??= FindProgram(VisualStudioCode) ?? "notepad.exe";
+        return File.Exists(path) && Run(new ProcessStartInfo(editor) { ArgumentList = { path } });
+    }
+
+    public bool OpenFolder(string path, FolderTool tool)
+    {
+        if (tool == FolderTool.Terminal)
         {
-            Process.Start(new ProcessStartInfo(editor) { ArgumentList = { path }, UseShellExecute = false })?.Dispose();
-            return true;
+            // The folder is the working folder, because Terminal gives some characters in its arguments a meaning.
+            var terminal = FindProgram("wt.exe") is { } program
+                ? new ProcessStartInfo(program) { ArgumentList = { "-d", "." } }
+                : new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"));
+            terminal.WorkingDirectory = path;
+            return Run(terminal);
         }
-        catch (Win32Exception)
-        {
-            return false;
-        }
+        if (FindProgram(tool == FolderTool.VisualStudio ? "devenv.exe" : VisualStudioCode) is not { } editor) return false;
+        var target = tool == FolderTool.VisualStudio ? FindSolution(path) ?? path : path;
+        return Run(new ProcessStartInfo(editor) { ArgumentList = { target } });
     }
 
     public void CopyText(string text)
@@ -50,6 +55,45 @@ public class ShellService : IShellService
         catch (COMException)
         {
             // Another program is holding the clipboard. The user can copy again.
+        }
+    }
+
+    /// <summary>The solution in the top folder, or null if there is none or more than one.</summary>
+    private static string? FindSolution(string folder)
+    {
+        try
+        {
+            var solutions = Directory.EnumerateFiles(folder).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".sln" or ".slnx").Take(2).ToList();
+            return solutions.Count == 1 ? solutions[0] : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Where Windows has registered a program, or null if it is not installed.</summary>
+    private static string? FindProgram(string name)
+    {
+        foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            using var key = root.OpenSubKey(AppPaths + name);
+            if (key?.GetValue(null) is string path && File.Exists(path.Trim('"'))) return path.Trim('"');
+        }
+        return null;
+    }
+
+    private static bool Run(ProcessStartInfo program)
+    {
+        program.UseShellExecute = false;
+        try
+        {
+            Process.Start(program)?.Dispose();
+            return true;
+        }
+        catch (Win32Exception)
+        {
+            return false;
         }
     }
 

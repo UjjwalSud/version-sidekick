@@ -1,9 +1,9 @@
 namespace VersionSidekick.Infrastructure.Dummy.Repositories;
 
-/// <summary>Starts with every sample repository, plus one that no longer exists.</summary>
+/// <summary>Starts with every listed sample repository. The last one no longer exists.</summary>
 public class DummyRecentRepositories : IRecentRepositories
 {
-    private readonly List<string> _paths = [.. SampleRepositories.Create().Keys, SampleRepositories.MissingPath];
+    private readonly List<string> _paths = [.. SampleRepositories.Registered.Select(r => r.Path)];
 
     public IReadOnlyList<string> GetAll() => [.. _paths];
 

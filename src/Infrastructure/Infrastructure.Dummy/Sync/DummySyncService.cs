@@ -3,7 +3,11 @@ namespace VersionSidekick.Infrastructure.Dummy.Sync;
 /// <summary>Exchange with the remote on the in-memory sample repositories.</summary>
 public class DummySyncService(SampleStore store) : DummyServiceBase(store), ISyncService
 {
-    public Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<string>>(["origin"]);
+    public async Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default)
+    {
+        await LocalAsync(ct);
+        return Find(repository).HasRemote ? ["origin"] : [];
+    }
 
     public async Task FetchAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default)
     {

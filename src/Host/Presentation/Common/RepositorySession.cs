@@ -8,6 +8,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
 {
     private static readonly TimeSpan NotificationTime = TimeSpan.FromSeconds(3);
     private CancellationTokenSource? _operation;
+    private readonly Dictionary<string, DateTime> _fetched = new(StringComparer.OrdinalIgnoreCase);
     private int _notifications;
     private Task _refresh = Task.CompletedTask;
 
@@ -57,7 +58,11 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
     /// Runs an operation, then reloads, because even a failed operation can change the repository.
     /// Returns true if it succeeded. Does nothing while another operation is running.
     /// </summary>
-    public async Task<bool> RunAsync(string command, string doneMessage, Func<CancellationToken, Task> operation, bool canCancel = false)
+    public Task<bool> RunAsync(string command, string doneMessage, Func<CancellationToken, Task> operation, bool canCancel = false) =>
+        RunAsync(command, () => doneMessage, operation, canCancel);
+
+    /// <summary>The same, for operations whose message depends on what happened.</summary>
+    public async Task<bool> RunAsync(string command, Func<string> doneMessage, Func<CancellationToken, Task> operation, bool canCancel = false)
     {
         if (IsBusy) return false;
 
@@ -68,11 +73,12 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         Message = $"{command}...";
         output.Write(command);
         var succeeded = false;
-        var result = doneMessage;
+        string result;
         try
         {
             await _refresh;
             await operation(cancellation.Token);
+            result = doneMessage();
             succeeded = true;
         }
         catch (OperationCanceledException)
@@ -113,6 +119,14 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
 
     public void Cancel() => _operation?.Cancel();
 
+    /// <summary>When a repository was last fetched in this session, or null.</summary>
+    public DateTime? GetFetchTime(string repository) => _fetched.TryGetValue(repository, out var time) ? time : null;
+
+    public void SetFetched(string repository) => _fetched[repository] = DateTime.Now;
+
+    /// <summary>Adds a line to the output panel.</summary>
+    public void Write(string text) => output.Write(text);
+
     public void ShowError(GitException error)
     {
         output.Write(error.Message);
@@ -140,7 +154,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
     }
 
     // Progress arrives through the UI queue, so late updates must not replace the final message.
-    public IProgress<string> CreateProgress() => new Progress<string>(text => { if (IsBusy) Message = text; });
+    public IProgress<string> CreateProgress(string prefix = "") => new Progress<string>(text => { if (IsBusy) Message = prefix + text; });
 
     public PathViewModel CreatePath(string relativePath) =>
         new(Path.Combine(Repository ?? "", relativePath.Replace('/', '\\')), this, isFile: true);

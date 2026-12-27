@@ -51,7 +51,7 @@ public class MainWindowTests
         foreach (var name in new[] { "Colors.Light", "Icons", "Controls", "Lists", "Menus" })
             application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/VersionSidekick.App;component/Styles/{name}.xaml", UriKind.Relative) });
 
-        using var services = TestServices.Create(dummy: true);
+        using var services = TestServices.Create(dummy: true, desktop: new FakeDesktop { Folder = SampleRepositories.Folder });
         var main = services.GetRequiredService<MainViewModel>();
         var window = new MainWindow(main) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false, ShowInTaskbar = false };
         window.Show();
@@ -66,6 +66,7 @@ public class MainWindowTests
         }
 
         CheckDiffSidesScrollTogether(window, main);
+        CheckRepositories(main);
 
         // The largest sample has 1500 changed files. Only the visible ones may be created.
         main.ShowCommand.Execute(DocumentKind.Incoming);
@@ -84,6 +85,21 @@ public class MainWindowTests
         Assert.Equal(Color.FromRgb(0x25, 0x2A, 0x30), ((SolidColorBrush)window.Background).Color);
         window.Close();
         application.Shutdown();
+    }
+
+    private static void CheckRepositories(MainViewModel main)
+    {
+        main.ShowCommand.Execute(DocumentKind.Repositories);
+        Wait(main.Repositories.FetchAllCommand.ExecuteAsync(null));
+        Wait(main.Repositories.Finder.FindCommand.ExecuteAsync(null));
+        Assert.True(main.Repositories.Finder.IsOpen);
+        Pump(TimeSpan.FromMilliseconds(100));
+        main.Repositories.Finder.CloseCommand.Execute(null);
+        main.OpenRepositoryPickerCommand.Execute(null);
+        Pump(TimeSpan.FromMilliseconds(100));
+        main.Repositories.Picker.NextCommand.Execute(null);
+        main.ClosePickersCommand.Execute(null);
+        Pump(TimeSpan.FromMilliseconds(100));
     }
 
     private static void CheckDiffSidesScrollTogether(Window window, MainViewModel main)

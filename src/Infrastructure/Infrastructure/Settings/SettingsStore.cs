@@ -24,7 +24,7 @@ public class SettingsStore : ISettingsStore
 
     public AppSettings Current { get; private set; }
 
-    public void Update(Func<AppSettings, AppSettings> change)
+    public bool Update(Func<AppSettings, AppSettings> change)
     {
         Current = change(Current);
         try
@@ -33,10 +33,11 @@ public class SettingsStore : ISettingsStore
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
             File.WriteAllText(_file + ".tmp", JsonSerializer.Serialize(Current, Options));
             File.Move(_file + ".tmp", _file, overwrite: true);
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Not worth interrupting the user: the settings still apply until the app closes.
+            return false;
         }
     }
 

@@ -20,7 +20,7 @@ public class GitRunner
 
         // Windows reports a missing working directory with the same error as a missing git.exe.
         if (!Directory.Exists(workingDirectory))
-            throw new GitException(GitErrorKind.NotARepository, $"The folder '{workingDirectory}' does not exist.");
+            throw new GitException(GitErrorKind.FolderNotFound, $"The folder '{workingDirectory}' does not exist.");
 
         var startInfo = new ProcessStartInfo("git")
         {

@@ -7,6 +7,7 @@ public static class ErrorText
     {
         GitErrorKind.GitNotFound => "Git was not found. Install Git for Windows and try again.",
         GitErrorKind.UnsupportedGit => "VersionSidekick needs Git 2.32 or newer. Update Git for Windows and try again.",
+        GitErrorKind.FolderNotFound => "The folder was not found. It may have been moved, or its drive is not connected.",
         GitErrorKind.NotARepository => "This folder is not a Git repository.",
         GitErrorKind.UnsafeRepository => "Git blocked this repository because another user owns the folder.",
         GitErrorKind.RepositoryLocked => "Another Git process is using this repository. Try again shortly.",

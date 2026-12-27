@@ -31,6 +31,9 @@ public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepo
         return RunAsync(directory, ["init"], ct: ct);
     }
 
+    public Task<IReadOnlyList<string>> FindRepositoriesAsync(string folder, IProgress<string>? progress = null, CancellationToken ct = default) =>
+        throw new GitException(GitErrorKind.Other, "Finding repositories is not available with live Git yet.");
+
     public async Task<string> GetVersionAsync(CancellationToken ct = default) =>
         (await RunAsync(Environment.CurrentDirectory, ["version"], ct: ct)).Trim();
 

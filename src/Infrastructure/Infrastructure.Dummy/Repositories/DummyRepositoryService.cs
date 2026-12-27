@@ -6,6 +6,8 @@ public class DummyRepositoryService(SampleStore store) : DummyServiceBase(store)
     public async Task<string> OpenAsync(string path, CancellationToken ct = default)
     {
         await LocalAsync(ct);
+        // The folder window shows real folders. One chosen there counts as a repository, so that opening and locating can be tried. It is never read or changed.
+        if (Directory.Exists(path)) Store.TryAdd(path, SampleRepositories.Clean());
         Find(path);
         return path;
     }
@@ -21,6 +23,13 @@ public class DummyRepositoryService(SampleStore store) : DummyServiceBase(store)
     {
         await LocalAsync(ct);
         AddRepository(directory, SampleRepositories.Empty());
+    }
+
+    /// <summary>Finds every sample repository, whichever folder is chosen, because the sample folders do not exist.</summary>
+    public async Task<IReadOnlyList<string>> FindRepositoriesAsync(string folder, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        await NetworkAsync(null, $"Searching {folder}", progress, ct);
+        return [.. SampleRepositories.Create().Keys];
     }
 
     public Task<string> GetVersionAsync(CancellationToken ct = default) => Task.FromResult("git version (sample data)");

@@ -10,8 +10,21 @@ public static class SampleRepositories
     public const string DefaultPath = Folder + "shop-api";
     public const string UserName = "Sample User";
 
-    /// <summary>Listed as a recent repository but cannot be opened.</summary>
+    /// <summary>In the list but cannot be opened.</summary>
     public const string MissingPath = Folder + "moved-away";
+
+    /// <summary>The repository list at the start. The samples that are not in it can be found with "Find".</summary>
+    public static IReadOnlyList<RegisteredRepository> Registered { get; } =
+    [
+        new(DefaultPath, "Contoso", IsFavourite: true, IsPinned: true),
+        new(Folder + "clean", "Contoso"),
+        new(Folder + "brand-new"),
+        new(Folder + "merge-conflict", "Fabrikam", IsFavourite: true),
+        new(Folder + "large-history", "Fabrikam"),
+        new(Folder + "failing-remote", "Contoso"),
+        new(Folder + "notes"),
+        new(MissingPath, "Fabrikam"),
+    ];
 
     public static Dictionary<string, SampleRepository> Create() => new(StringComparer.OrdinalIgnoreCase)
     {
@@ -22,12 +35,22 @@ public static class SampleRepositories
         [Folder + "large-history"] = Large(),
         [Folder + "failing-remote"] = Clean(new GitException(GitErrorKind.Authentication,
             "fatal: Authentication failed for 'https://example.com/failing-remote.git/'")),
+        [Folder + "notes"] = Notes(),
+        [Folder + "shop-web"] = Clean(),
+        [Folder + "shop-tools"] = Clean(),
     };
 
     public static SampleRepository Empty()
     {
         var main = new SampleBranch("main", []);
-        return new SampleRepository { Current = main, Locals = { main } };
+        return new SampleRepository { Current = main, Locals = { main }, HasRemote = false };
+    }
+
+    /// <summary>Has commits, but no remote.</summary>
+    private static SampleRepository Notes()
+    {
+        var main = new SampleBranch("main", History());
+        return new SampleRepository { Current = main, Locals = { main }, HasRemote = false, Files = { File("ideas.md", ChangeKind.Modified) } };
     }
 
     public static SampleRepository Clean(GitException? remoteError = null)

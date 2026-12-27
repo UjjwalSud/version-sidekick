@@ -37,14 +37,14 @@ Each module has its own folder, with the same name, in every project where it ha
 
 | Module | Interface | Responsibility |
 |---|---|---|
-| `Repositories` | `IRepositoryService`, `IRecentRepositories` | Open, clone, init, status, identity, recent list |
+| `Repositories` | `IRepositoryService`, `IRecentRepositories` | Open, clone, init, find, status, identity, recent list. `WorkspaceList` in Presentation keeps the user's repository list through `ISettingsStore` |
 | `Changes` | `IChangeService` | Diff, stage, unstage, discard, commit |
 | `History` | `IHistoryService` | Commits, their files and diffs |
 | `Branches` | `IBranchService` | List, create, switch, delete, merge |
 | `Sync` | `ISyncService` | Fetch, pull, push, publish, incoming and outgoing previews |
 | `Stashes` | `IStashService` | Save, list, apply, drop |
 | `Conflicts` | `IConflictService` | Resolve, continue and abort |
-| `Settings` | `ISettingsStore` | Theme, layout, editor and recent repositories, saved in `%LocalAppData%\VersionSidekick\settings.json`. Settings from before the rename (`MyGit` folder) are copied once. The dummy provider keeps them in memory |
+| `Settings` | `ISettingsStore` | Theme, layout, editor, recent repositories and the repository list, saved in `%LocalAppData%\VersionSidekick\settings.json`. Settings from before the rename (`MyGit` folder) are copied once. The dummy provider keeps them in memory |
 
 - Code used by several modules in one project goes in its `Common` folder.
 - Enums are in `Domain/Enums/<Module>`.

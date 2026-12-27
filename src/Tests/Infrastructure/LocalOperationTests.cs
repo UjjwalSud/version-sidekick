@@ -27,12 +27,12 @@ public sealed class LocalOperationTests : IDisposable
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData("missing")]
-    public async Task Open_reports_a_folder_that_is_not_a_repository(string folder)
+    [InlineData("", GitErrorKind.NotARepository)]
+    [InlineData("missing", GitErrorKind.FolderNotFound)]
+    public async Task Open_reports_a_folder_that_is_not_a_repository(string folder, GitErrorKind kind)
     {
         var error = await Assert.ThrowsAsync<GitException>(() => _repositories.OpenAsync(Path.Combine(_temp.Root, folder)));
-        Assert.Equal(GitErrorKind.NotARepository, error.Kind);
+        Assert.Equal(kind, error.Kind);
     }
 
     [Fact]

@@ -25,20 +25,41 @@
             <TextBlock Text="Repository:" Style="{StaticResource MutedText}" Margin="3,0,4,0" />
             <Grid VerticalAlignment="Center">
                 <ToggleButton x:Name="RepositoryPicker" Style="{StaticResource Picker}" Width="180" Height="25" c:Icon.Before="repo"
-                              Content="{Binding Session.RepositoryName}" IsChecked="{Binding IsRepositoryPickerOpen}" AutomationProperties.Name="Choose repository" />
+                              Content="{Binding Session.RepositoryName}" IsChecked="{Binding IsRepositoryPickerOpen}" ToolTip="Switch repository (Ctrl+R)" AutomationProperties.Name="Choose repository" />
                 <Popup IsOpen="{Binding IsRepositoryPickerOpen}" StaysOpen="False" PlacementTarget="{Binding ElementName=RepositoryPicker}" AllowsTransparency="True">
-                    <Border Style="{StaticResource PopupPanel}" Width="280" Focusable="True" FocusVisualStyle="{x:Null}" b:FocusBehavior.WhenShown="True">
+                    <Border Style="{StaticResource PopupPanel}" Width="340">
                         <Border.InputBindings><KeyBinding Key="Escape" Command="{Binding ClosePickersCommand}" /></Border.InputBindings>
-                        <StackPanel>
-                            <TextBlock Text="Recent repositories" Style="{StaticResource GroupTitle}" />
-                            <ItemsControl ItemsSource="{Binding Repositories.Recent}" Focusable="False">
-                                <ItemsControl.ItemTemplate>
+                        <DockPanel MaxHeight="420">
+                            <TextBox DockPanel.Dock="Top" Tag="Search repositories…" Text="{Binding Repositories.Picker.Search, UpdateSourceTrigger=PropertyChanged}"
+                                     b:FocusBehavior.WhenShown="True" Margin="0,0,0,4">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Down" Command="{Binding Repositories.Picker.NextCommand}" />
+                                    <KeyBinding Key="Up" Command="{Binding Repositories.Picker.PreviousCommand}" />
+                                    <KeyBinding Key="Enter" Command="{Binding Repositories.Picker.OpenCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <ListBox ItemsSource="{Binding Repositories.Picker.Items}" SelectedItem="{Binding Repositories.Picker.Selected}" Focusable="False"
+                                     b:ScrollBehavior.ShowsSelected="True" AutomationProperties.Name="Repositories to switch to">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding Repository.Name}" />
+                                        <Setter Property="Focusable" Value="False" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Style="{StaticResource PickerItem}" c:Icon.Before="repo" Content="{Binding Name}" Command="{Binding OpenCommand}" ToolTip="{Binding FullPath}" />
+                                        <DockPanel Height="25" Background="Transparent" ToolTip="{Binding Repository.FullPath}">
+                                            <DockPanel.InputBindings><MouseBinding MouseAction="LeftClick" Command="{Binding Repository.OpenCommand}" /></DockPanel.InputBindings>
+                                            <c:Icon Kind="repo" Margin="6,0,5,0" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Style="{StaticResource MutedText}" Margin="8,0,6,0" />
+                                            <c:Icon DockPanel.Dock="Right" Kind="check" Visibility="{Binding Repository.IsOpen, Converter={StaticResource VisibleWhen}}" />
+                                            <TextBlock Text="{Binding Repository.Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                                            <TextBlock Text="{Binding Repository.Entry.Group}" Style="{StaticResource MutedText}" Margin="8,0,0,0" />
+                                        </DockPanel>
                                     </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
                     </Border>
                 </Popup>
             </Grid>

@@ -13,6 +13,8 @@ public class SampleRepository
     /// <summary>Commits on the server's main branch that the next fetch brings in, newest first.</summary>
     public List<SampleCommit> NotFetched { get; } = [];
 
+    public bool HasRemote { get; init; } = true;
+
     /// <summary>When set, every network operation fails with this error.</summary>
     public GitException? RemoteError { get; init; }
 

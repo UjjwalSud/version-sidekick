@@ -172,7 +172,7 @@ public class SampleWorkflowTests
 
         await failing.Repositories.OpenAsync(SampleRepositories.MissingPath);
         Assert.Equal("failing-remote", failing.Session.RepositoryName);
-        failing.Repositories.Remove(SampleRepositories.MissingPath);
+        failing.Repositories.GetAll().Single(r => r.FullPath == SampleRepositories.MissingPath).RemoveCommand.Execute(null);
         Assert.DoesNotContain(failing.Repositories.Recent, r => r.FullPath == SampleRepositories.MissingPath);
     }
 

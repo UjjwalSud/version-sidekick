@@ -5,7 +5,7 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
     : ScreenViewModel(session)
 {
     private readonly HashSet<string> _collapsed = [];
-    private readonly Dictionary<string, string> _drafts = [];
+    private readonly Dictionary<string, (string Message, bool Amend)> _drafts = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<WorkingFileViewModel> _staged = [], _unstaged = [], _conflicted = [];
     private string? _repository;
     private WorkingFileViewModel? _shown;
@@ -55,7 +55,7 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
 
     protected override IEnumerable<IRelayCommand> Commands => [StageAllCommand, UnstageAllCommand, CommitCommand, ContinueCommand, AbortCommand];
 
-    private bool CanCommit => IsReady && !string.IsNullOrWhiteSpace(CommitMessage)
+    private bool CanCommit => IsReady && _repository == Repository && !string.IsNullOrWhiteSpace(CommitMessage)
         && _conflicted.Count == 0 && (_staged.Count > 0 || Amend || Operation == PausedOperation.Merge);
 
     private bool CanContinue => IsReady && CanBeContinued && _conflicted.Count == 0;
@@ -133,18 +133,25 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
         BuildRows();
     }
 
-    /// <summary>A message or the amend option meant for one repository must never be used in another.</summary>
+    /// <summary>Each repository keeps its own message and amend choice. They must never be used in another one.</summary>
     private void SwitchDraft()
     {
-        if (_repository is not null) _drafts[_repository] = Amend ? "" : CommitMessage;
+        if (_repository is not null) _drafts[_repository] = (CommitMessage, Amend);
         _repository = Repository;
-        Amend = false;
-        CommitMessage = _drafts.GetValueOrDefault(Repository, "");
+        var draft = _drafts.GetValueOrDefault(Repository, ("", false));
+        CommitMessage = draft.Item1;
+        Amend = draft.Item2;
+        if (Amend) FillAmendMessage(); // The user may have switched away before the message had loaded.
     }
 
-    async partial void OnAmendChanged(bool value)
+    partial void OnAmendChanged(bool value)
     {
-        if (!value || CommitMessage.Length > 0 || !IsReady) return;
+        if (value && IsReady) FillAmendMessage();
+    }
+
+    private async void FillAmendMessage()
+    {
+        if (CommitMessage.Length > 0) return;
         var repository = Repository;
         try
         {

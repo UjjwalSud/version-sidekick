@@ -16,6 +16,9 @@ public class Icon : FrameworkElement
     public static readonly DependencyProperty ForegroundProperty = TextElement.ForegroundProperty.AddOwner(typeof(Icon),
         new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty IsFilledProperty = DependencyProperty.Register(nameof(IsFilled), typeof(bool), typeof(Icon),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
     /// <summary>Icon shown before the content of a button.</summary>
     public static readonly DependencyProperty BeforeProperty = DependencyProperty.RegisterAttached("Before", typeof(string), typeof(Icon));
 
@@ -30,6 +33,12 @@ public class Icon : FrameworkElement
     {
         get => (string?)GetValue(KindProperty);
         set => SetValue(KindProperty, value);
+    }
+
+    public bool IsFilled
+    {
+        get => (bool)GetValue(IsFilledProperty);
+        set => SetValue(IsFilledProperty, value);
     }
 
     public Brush Foreground
@@ -47,7 +56,7 @@ public class Icon : FrameworkElement
         if (Kind is null || TryFindResource("Icon." + Kind) is not Geometry geometry) return;
         var pen = new Pen(Foreground, Stroke) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         drawingContext.PushTransform(new ScaleTransform(ActualWidth / GridSize, ActualHeight / GridSize));
-        drawingContext.DrawGeometry(null, pen, geometry);
+        drawingContext.DrawGeometry(IsFilled ? Foreground : null, pen, geometry);
         drawingContext.Pop();
     }
 }

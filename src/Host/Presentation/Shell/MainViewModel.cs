@@ -104,6 +104,9 @@ public partial class MainViewModel : ScreenViewModel
     private void OpenBranchPicker() => IsBranchPickerOpen = IsReady;
 
     [RelayCommand]
+    private void OpenRepositoryPicker() => IsRepositoryPickerOpen = !Session.IsBusy;
+
+    [RelayCommand]
     private void About() => Session.Dialogs.ShowAbout();
 
     [RelayCommand]
@@ -124,6 +127,7 @@ public partial class MainViewModel : ScreenViewModel
     {
         if (value is null) return;
         if (value != Working) Changes.ClearSelection();
+        if (value == Repositories) _ = Repositories.RefreshShownAsync();
         Explorer.SetDocument(value == History ? DocumentKind.History : value == Working ? DocumentKind.Working
             : value == Stashes ? DocumentKind.Stashes : value == Repositories ? DocumentKind.Repositories
             : value == Settings ? DocumentKind.Settings : DocumentKind.Incoming);
@@ -132,6 +136,11 @@ public partial class MainViewModel : ScreenViewModel
     partial void OnIsBranchPickerOpenChanged(bool value)
     {
         if (value) Branches.Search = "";
+    }
+
+    partial void OnIsRepositoryPickerOpenChanged(bool value)
+    {
+        if (value) Repositories.Picker.Reset();
     }
 
     private async Task ReloadAsync()
