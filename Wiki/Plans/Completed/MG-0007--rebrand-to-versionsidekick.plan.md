@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0007` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Implementing
-- **Last Verified:** 2026-12-27 (repository, GitHub and code reviewed read-only; nothing renamed)
-- **Last Checkpoint:** None
+- **Status:** Completed
+- **Last Verified:** 2026-12-27 (clean build, 126 automated tests, window run in both modes, GitHub checked after the push)
+- **Last Checkpoint:** 2026-12-27, signed off by the owner
 
 ## Objective
 
@@ -137,26 +137,26 @@ git push origin main
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | Check that the tree holds only this plan and its ticket; commit them; build and test the starting point | Clean tree; test count recorded for comparison | Pending |
-| CHG-002 | Rename the solution, namespaces, assemblies, metadata, resource paths, architecture tests, titles, messages and sample text | Clean build with no warnings; all tests pass | Pending |
-| CHG-003 | New settings folder, with a one-time copy from the old one | Tests: old file only, both files, neither, damaged old file; old file unchanged | Pending |
-| CHG-004 | README, `AGENTS.md`, `CLAUDE.md`, Wiki, roadmap, active plans and the UI reference | Links checked; every remaining old name is on the "keeps the old name" list | Pending |
-| CHG-005 | Full check before GitHub is touched | Clean build; same tests as the starting point plus the new ones; window run with `--dummy` and on a temporary repository | Pending |
-| CHG-006 | Rename the GitHub repository and update the remote | `gh repo view`; `git remote -v`; `git fetch`; old address redirects | Pending |
-| CHG-007 | Push `main` normally, if Q1 is approved | Local and GitHub `main` are the same commit | Pending |
-| CHG-008 | Check the history and record the results | `722b12b` and all earlier commits are still in `main`; `git fsck`; `git log --follow` on renamed files | Pending |
+| CHG-001 | Check that the tree holds only this plan and its ticket; commit them; build and test the starting point | Clean tree; test count recorded for comparison | Done |
+| CHG-002 | Rename the solution, namespaces, assemblies, metadata, resource paths, architecture tests, titles, messages and sample text | Clean build with no warnings; all tests pass | Done |
+| CHG-003 | New settings folder, with a one-time copy from the old one | Tests: old file only, both files, neither, damaged old file; old file unchanged | Done |
+| CHG-004 | README, `AGENTS.md`, `CLAUDE.md`, Wiki, roadmap, active plans and the UI reference | Links checked; every remaining old name is on the "keeps the old name" list | Done |
+| CHG-005 | Full check before GitHub is touched | Clean build; same tests as the starting point plus the new ones; window run with `--dummy` and on a temporary repository | Done |
+| CHG-006 | Rename the GitHub repository and update the remote | `gh repo view`; `git remote -v`; `git fetch`; old address redirects | Done |
+| CHG-007 | Push `main` normally, if Q1 is approved | Local and GitHub `main` are the same commit | Done |
+| CHG-008 | Check the history and record the results | `722b12b` and all earlier commits are still in `main`; `git fsck`; `git log --follow` on renamed files | Done |
 
 Commits: one for this plan, then one each for CHG-002, CHG-003 and CHG-004, all with `MG-0007` in the message. The results from CHG-008 are committed after your sign-off.
 
 ## Acceptance Criteria
 
-- [ ] The app shows VersionSidekick everywhere, and nothing shown to users says MyGit.
-- [ ] Solution, namespaces, assemblies and file properties use the new name.
-- [ ] Existing settings are used on the first start, and the old file is unchanged.
-- [ ] The build has no warnings, every earlier test still passes, and the new settings tests pass.
-- [ ] `UjjwalSud/version-sidekick` is the same repository, with its history, and the local remote points to it.
-- [ ] All commits from before the rename are unchanged and still in `main`.
-- [ ] All tickets keep their IDs, and no Wiki link is broken.
+- [x] The app shows VersionSidekick everywhere, and nothing shown to users says MyGit.
+- [x] Solution, namespaces, assemblies and file properties use the new name.
+- [x] Existing settings are used on the first start, and the old file is unchanged.
+- [x] The build has no warnings, every earlier test still passes, and the new settings tests pass.
+- [x] `UjjwalSud/version-sidekick` is the same repository, with its history, and the local remote points to it.
+- [x] All commits from before the rename are unchanged and still in `main`.
+- [x] All tickets keep their IDs, and no Wiki link is broken.
 
 ## Rollback
 
@@ -166,7 +166,17 @@ Commits: one for this plan, then one each for CHG-002, CHG-003 and CHG-004, all 
 
 ## Verification Results
 
-Not Applicable yet: nothing has been implemented.
+Run on 2026-12-27:
+
+- **Build and tests:** clean build with no warnings. All 121 tests from before the rename still pass, and so do 5 new settings tests.
+- **Functional changes:** in the rename commit, every changed line is the name only, apart from two new metadata lines. The settings copy is the only new behaviour.
+- **Settings:** tests cover old only, both, none, damaged and locked files. In the real app, a MyGit settings file with the dark theme, a panel width and a recent repository was picked up, and the old file was unchanged. These test files were removed afterwards.
+- **Window:** opened on sample data and on a temporary repository. The title and file properties say VersionSidekick.
+- **Unpublished commits:** no credentials, personal addresses in files or local user paths. The commit author address is the one already public on GitHub.
+- **GitHub:** the repository ID is the same before and after the rename. The old address redirects. One normal push, `722b12b` to `1db2d42`.
+- **History:** `aaa9c10`, `2b505da` and `722b12b` are unchanged and in `main`. `git fsck` found no problems, and renamed files can be followed.
+- **Found, not changed:** names of other projects were already public in earlier commits.
+- **Checked again before sign-off:** 126 tests; program properties; the only old names left in code belong to the settings copy and its test; same repository ID, remote and redirect; `aaa9c10`, `2b505da` and `722b12b` in `origin/main`. The settings copy was checked by its tests this time, not in the real app.
 
 ## Approval History
 
@@ -176,5 +186,4 @@ Not Applicable yet: nothing has been implemented.
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
-- Move this plan to `Completed/` only after sign-off.
+- **Owner Completion Sign-Off:** Approved 2026-12-27
