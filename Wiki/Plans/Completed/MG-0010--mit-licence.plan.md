@@ -3,13 +3,13 @@
 - **Ticket Number:** `MG-0010` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** In-Review: ready to publish
+- **Status:** Completed
 - **Last Verified:** 2026-12-27
-- **Last Checkpoint:** CHG-003
+- **Last Checkpoint:** CHG-004
 
 ## Objective
 
-Give others clear permission to use the code. The options were compared in [`MG-0008`](../Completed/MG-0008--github-presentation.plan.md#licence).
+Give others clear permission to use the code. The options were compared in [`MG-0008`](MG-0008--github-presentation.plan.md#licence).
 
 ## Ownership
 
@@ -22,7 +22,7 @@ On 2026-12-27 the owner confirmed: "I confirm that I own the code and have the n
 | CHG-001 | `LICENSE`: the standard MIT text, `Copyright (c) 2026 Ujjwal Sud` | Compared with the text GitHub publishes | Done |
 | CHG-002 | README: licence badge and section | Links checked | Done |
 | CHG-003 | Decision `D-019` | Links checked | Done |
-| CHG-004 | Publish | GitHub detects the MIT License; badge and link work on the public page | Pending |
+| CHG-004 | Publish | GitHub detects the MIT License; badge and link work on the public page | Done |
 
 ## Out of Scope
 
@@ -38,8 +38,9 @@ On 2026-12-27 the owner confirmed: "I confirm that I own the code and have the n
 
 - `LICENSE` differs from GitHub's MIT text only in the copyright line.
 - No code changed, so the tests were not run again.
+- Published 2026-12-27. GitHub reports `MIT License`, and the badge and links work on the public page.
 
 ## Approval
 
 - **Implementation:** Approved by the owner 2026-12-27
-- **Completion:** Requested by the owner 2026-12-27; closed when CHG-004 is checked
+- **Completion:** Signed off by the owner 2026-12-27
