@@ -22,5 +22,6 @@
     <Geometry x:Key="Icon.sun">M8,12 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0M12,2 v3 m0,14 v3 M2,12 h3 m14,0 h3 M5,5 l2,2 m10,10 l2,2 M5,19 l2,-2 m10,-10 l2,-2</Geometry>
     <Geometry x:Key="Icon.star">M12,3 l2.8,5.9 l6.4,0.8 l-4.7,4.4 l1.2,6.4 l-5.7,-3.2 l-5.7,3.2 l1.2,-6.4 l-4.7,-4.4 l6.4,-0.8 z</Geometry>
     <Geometry x:Key="Icon.pin">M8,3 h8 l-1.5,2 v5 l3.5,4 h-12 l3.5,-4 v-5 z M12,14 v7</Geometry>
+    <Geometry x:Key="Icon.undo">M9,4 L4,9 L9,14 M4,9 H14 a5.5,5.5 0 0 1 0,11 h-3</Geometry>
     <Geometry x:Key="Icon.check">M5,12 l4,4 L19,6</Geometry>
 </ResourceDictionary>

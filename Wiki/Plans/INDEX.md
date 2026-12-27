@@ -11,4 +11,3 @@
 | Ticket | Plan |
 |---|---|
 | `MG-0005` | [Multi-Repository Workspace](Active/MG-0005--multi-repository-workspace.plan.md) |
-| `MG-0011` | [Git Changes Folder Tree](Active/MG-0011--git-changes-folder-tree.plan.md) |

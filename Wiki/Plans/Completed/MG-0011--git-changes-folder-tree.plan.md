@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0011` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Awaiting-Approval
-- **Last Verified:** 2026-12-27 (current code read; nothing changed)
-- **Last Checkpoint:** None
+- **Status:** Completed
+- **Last Verified:** 2026-12-27 (built and tested)
+- **Last Checkpoint:** CHG-006
 
 ## Objective
 
@@ -79,7 +79,7 @@ Show uncommitted files in their folders, so that many changes are easy to read, 
 
 - **Rules:** `RULE-001`, `RULE-002`, `RULE-005`, `RULE-009`, `RULE-010`, `RULE-014`, `RULE-016`.
 - **Followups:** `FU-006` (screen reader and display scaling).
-- **Order:** before Stage B of [`MG-0005`](MG-0005--multi-repository-workspace.plan.md). They change different parts.
+- **Order:** before Stage B of [`MG-0005`](../Active/MG-0005--multi-repository-workspace.plan.md). They change different parts.
 
 ## Risks and Compatibility
 
@@ -94,22 +94,22 @@ Show uncommitted files in their folders, so that many changes are easy to read, 
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | `ChangeTree` and `ChangeFolderViewModel`: sorting, joined folders, collapsing | ViewModel tests | Pending |
-| CHG-002 | Stage, unstage and discard for a folder, with confirmation | ViewModel tests, including declining | Pending |
-| CHG-003 | Live discard: check first, delete in batches | Tests on temporary repositories: many new files, and a separate repository inside the folder | Pending |
-| CHG-004 | Filter, and the tree or list choice saved in the settings | ViewModel and settings tests | Pending |
-| CHG-005 | The view: tree rows, buttons, status letter, keyboard | Window test; window run in both themes, by keyboard, and with 1,500 files | Pending |
-| CHG-006 | Wiki: Design and Architecture; new screenshots | Links checked | Pending |
+| CHG-001 | `ChangeTree` and `ChangeFolderViewModel`: sorting, joined folders, collapsing | ViewModel tests | Done |
+| CHG-002 | Stage, unstage and discard for a folder, with confirmation | ViewModel tests, including declining | Done |
+| CHG-003 | Live discard: check first, delete in batches | Tests on temporary repositories: many new files, and a separate repository inside the folder | Done |
+| CHG-004 | Filter, and the tree or list choice saved in the settings | ViewModel and settings tests | Done |
+| CHG-005 | The view: tree rows, buttons, status letter, keyboard | Window test; window run in both themes, by keyboard, and with 1,500 files | Done |
+| CHG-006 | Wiki: Design and Architecture; new screenshots | Links checked | Done |
 
 ## Acceptance Criteria
 
-- [ ] Every changed file appears once in its section, in the right folder.
-- [ ] Staging, unstaging or discarding a folder affects exactly the files shown in it.
-- [ ] Declining a discard changes nothing, and a separate repository inside the folder is never deleted.
-- [ ] Collapsed folders and the selected file stay the same after a refresh.
-- [ ] The tree or list choice is still there after a restart.
-- [ ] The panel stays smooth with 1,500 files.
-- [ ] All tests pass, with no build warnings.
+- [x] Every changed file appears once in its section, in the right folder.
+- [x] Staging, unstaging or discarding a folder affects exactly the files shown in it.
+- [x] Declining a discard changes nothing, and a separate repository inside the folder is never deleted.
+- [x] Collapsed folders and the selected file stay the same after a refresh.
+- [x] The tree or list choice is still there after a restart.
+- [x] The panel stays smooth with 1,500 files.
+- [x] All tests pass, with no build warnings.
 
 ## Rollback
 
@@ -117,14 +117,26 @@ Revert the `MG-0011` commits. The extra setting is ignored by older versions.
 
 ## Verification Results
 
-Not Applicable yet: nothing has been implemented.
+| Check (2026-12-27) | Result |
+|---|---|
+| Build | No warnings or errors |
+| Automated tests | 151 of 151 passed. One more test was then added and passed, 152 in total, 9 of them new |
+| Live discard, on temporary repositories | 600 new files with long names deleted in one action. With a separate repository in the selection, nothing is discarded |
+| Window on sample data | Tree, list and folder menu viewed in the light theme, tree also in the dark theme, at 100% scaling |
+| Keyboard | Left, Right, Down and the context menu worked on a folder. The focus stays on its row |
+| 1,500 files | Collapsing, switching views and filtering each took less than 0.1 seconds. Only visible rows are created |
+| Settings | The choice is still there when the app starts again with the same settings file (automated test) |
+
+Also corrected: a separate repository inside the repository had no name in the list.
+
+Not checked: a screen reader, and 150% and 200% scaling (`FU-006`).
 
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
-| v1 | | CHG-001 to CHG-006 | Pending |
+| v1 | 2026-12-27 | CHG-001 to CHG-006 | Approved |
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
+- **Owner Completion Sign-Off:** Signed off 2026-12-27

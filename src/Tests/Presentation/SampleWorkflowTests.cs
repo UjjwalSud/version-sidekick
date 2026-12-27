@@ -76,7 +76,7 @@ public class SampleWorkflowTests
 
         var group = main.Changes.Rows.OfType<ChangeGroupViewModel>().Last();
         group.ToggleCommand.Execute(null);
-        Assert.Empty(main.Changes.Rows.OfType<WorkingFileViewModel>());
+        Assert.DoesNotContain(main.Changes.Rows.OfType<WorkingFileViewModel>(), f => !f.IsStaged);
     }
 
     [Fact]

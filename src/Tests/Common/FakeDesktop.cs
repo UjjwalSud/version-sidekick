@@ -20,6 +20,8 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
 
     public List<string> Asked { get; } = [];
 
+    public string? Message { get; private set; }
+
     public string? Copied { get; private set; }
 
     public bool IsDark { get; private set; }
@@ -29,6 +31,7 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
     public bool Confirm(string title, string message, string action)
     {
         Asked.Add(title);
+        Message = message;
         return Accept;
     }
 

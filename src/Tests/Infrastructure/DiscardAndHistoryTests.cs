@@ -38,8 +38,26 @@ public sealed class DiscardAndHistoryTests : LiveServices
         await CommitFileAsync(repo, "a.txt", "a", "First");
         await GitAsync(repo, "init", "inner");
         await CommitFileAsync(Path.Combine(repo, "inner"), "b.txt", "b", "Inner");
+        Write(repo, "a.txt", "changed");
+        Write(repo, "a new file.txt", "new");
         await FailsAsync(GitErrorKind.Other, async () => await Changes.DiscardAsync(repo, (await Repositories.GetStatusAsync(repo)).Unstaged));
         Assert.True(File.Exists(Path.Combine(repo, "inner", "b.txt")));
+        // Nothing else was discarded by halves.
+        Assert.Equal("changed", ReadFile(repo, "a.txt"));
+        Assert.True(File.Exists(Path.Combine(repo, "a new file.txt")));
+    }
+
+    [Fact]
+    public async Task Many_new_files_with_long_names_can_be_discarded_at_once()
+    {
+        var repo = await Temp.CreateAsync();
+        await CommitFileAsync(repo, "a.txt", "a", "First");
+        // Together the names are far longer than a Windows command line.
+        for (var i = 0; i < 600; i++) Write(repo, $"new files/{new string('x', 90)} {i}.txt", "x");
+        Write(repo, "keep.txt", "x");
+        var files = (await Repositories.GetStatusAsync(repo)).Unstaged;
+        await Changes.DiscardAsync(repo, [.. files.Where(f => f.Path != "keep.txt")]);
+        Assert.Equal("keep.txt", Assert.Single((await Repositories.GetStatusAsync(repo)).Unstaged).Path);
     }
 
     [Fact]

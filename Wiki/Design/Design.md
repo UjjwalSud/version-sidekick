@@ -39,7 +39,8 @@ The reference does not show these version 1 features. They use the same styles.
 | Open in editor | Right-click a file; the editor is chosen in Settings |
 | Merge, delete and switch branch | Right-click or double-click a branch in the explorer |
 | New branch | Button in the explorer header |
-| Discard changes | Right-click a file in Git Changes |
+| Discard changes | The arrow button on a file or folder in Git Changes, or right-click it |
+| Many changed files | Git Changes shows them in their folders or in one list, with a filter. While filtering, the buttons affect only the files shown |
 | Create repository; stash, view and drop | Repositories and Stashes documents |
 | Progress and cancel | Status bar |
 | About | Help menu: icon, version and trademark notice |

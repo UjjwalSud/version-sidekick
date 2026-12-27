@@ -7,6 +7,9 @@ public record AppSettings
 
     public bool IsSideBySide { get; init; } = true;
 
+    /// <summary>Shows uncommitted files in their folders instead of in one list.</summary>
+    public bool IsChangesTree { get; init; } = true;
+
     /// <summary>Full path of the program that opens files, or null for the default.</summary>
     public string? Editor { get; init; }
 

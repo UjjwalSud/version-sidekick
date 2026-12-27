@@ -4,21 +4,35 @@ namespace VersionSidekick.Presentation.Changes;
 public partial class ChangesViewModel(RepositorySession session, IChangeService changes, IHistoryService history, IConflictService conflicts, DiffSettings settings)
     : ScreenViewModel(session)
 {
+    private const double IndentWidth = 12;
     private readonly HashSet<string> _collapsed = [];
     private readonly Dictionary<string, (string Message, bool Amend)> _drafts = new(StringComparer.OrdinalIgnoreCase);
-    private IReadOnlyList<WorkingFileViewModel> _staged = [], _unstaged = [], _conflicted = [];
+    private IReadOnlyList<WorkingFileViewModel> _staged = [], _unstaged = [], _conflicted = [], _shownStaged = [], _shownUnstaged = [];
     private string? _repository;
     private WorkingFileViewModel? _shown;
     private bool _loading;
 
     public DiffViewModel Diff { get; } = new(session, settings);
 
-    /// <summary>Group headings and files in one list, so that long lists scroll smoothly.</summary>
+    /// <summary>Section headings, folders and files in one list, so that long lists scroll smoothly.</summary>
     [ObservableProperty] public partial IReadOnlyList<object> Rows { get; private set; } = [];
 
     [ObservableProperty] public partial object? SelectedRow { get; set; }
 
     [ObservableProperty] public partial int Count { get; private set; }
+
+    /// <summary>Limits the files shown, and what the folder and section buttons affect. Never limits a commit.</summary>
+    [ObservableProperty] public partial string Filter { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsList))]
+    public partial bool IsTree { get; set; } = session.Settings.Current.IsChangesTree;
+
+    public bool IsList
+    {
+        get => !IsTree;
+        set => IsTree = !value;
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPaused), nameof(OperationText), nameof(AbortText), nameof(CanBeContinued))]
@@ -65,7 +79,13 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
         // A refresh that finds nothing new must not disturb the list.
         var isSame = _repository == Repository && Operation == status.Operation && status.Staged.SequenceEqual(_staged.Select(f => f.Change))
             && status.Unstaged.SequenceEqual(_unstaged.Select(f => f.Change)) && status.Conflicted.SequenceEqual(_conflicted.Select(f => f.Change));
-        if (_repository != Repository) SwitchDraft();
+        if (_repository != Repository)
+        {
+            SwitchDraft();
+            _loading = true;
+            Filter = "";
+            _loading = false;
+        }
         Operation = status.Operation;
         SyncText = status.Upstream is null ? "Not published" : $"↓ {status.Behind} incoming · ↑ {status.Ahead} outgoing";
         if (isSame && _shown is not null)
@@ -89,10 +109,16 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
         else await Session.RunAsync("git add", "Staged", _ => changes.StageAsync(Repository, files));
     }
 
-    public async Task DiscardAsync(FileChange file)
+    /// <param name="folder">The folder that holds the files, if there are several.</param>
+    public async Task DiscardAsync(IReadOnlyList<FileChange> files, string folder = "")
     {
-        if (Session.Dialogs.Confirm("Discard changes", $"Your changes to {file.Path} will be permanently lost.", "Discard"))
-            await Session.RunAsync("git restore", "Changes discarded", _ => changes.DiscardAsync(Repository, [file]));
+        var added = files.Count(f => f.Kind == ChangeKind.Untracked);
+        var message = files.Count == 1 ? $"Your changes to {files[0].Path} will be permanently lost."
+            : $"Your changes to {files.Count} files in {folder.Replace('/', '\\')} will be permanently lost."
+            + (added == 0 ? "" : added == files.Count ? " All of them are new files and will be deleted."
+                : added == 1 ? " 1 of them is a new file and will be deleted." : $" {added} of them are new files and will be deleted.");
+        if (Session.Dialogs.Confirm("Discard changes", message, "Discard"))
+            await Session.RunAsync("git restore", "Changes discarded", _ => changes.DiscardAsync(Repository, files));
     }
 
     public async Task ResolveAsync(FileChange file, ConflictSide side) =>
@@ -100,10 +126,10 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
             _ => conflicts.ResolveConflictAsync(Repository, file, side));
 
     [RelayCommand(CanExecute = nameof(IsReady))]
-    private Task StageAllAsync() => ToggleStageAsync([.. _unstaged.Select(f => f.Change)], staged: false);
+    private Task StageAllAsync() => ToggleStageAsync([.. _shownUnstaged.Select(f => f.Change)], staged: false);
 
     [RelayCommand(CanExecute = nameof(IsReady))]
-    private Task UnstageAllAsync() => ToggleStageAsync([.. _staged.Select(f => f.Change)], staged: true);
+    private Task UnstageAllAsync() => ToggleStageAsync([.. _shownStaged.Select(f => f.Change)], staged: true);
 
     [RelayCommand(CanExecute = nameof(CanCommit))]
     private async Task CommitAsync()
@@ -127,9 +153,44 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
     /// <summary>Clears the selection, so that clicking the same file opens it again.</summary>
     public void ClearSelection() => SelectedRow = null;
 
-    private void ToggleGroup(string title)
+    /// <summary>Opens or closes a section or folder.</summary>
+    public void Toggle(string key)
     {
-        if (!_collapsed.Remove(title)) _collapsed.Add(title);
+        if (!_collapsed.Remove(key)) _collapsed.Add(key);
+        BuildRows();
+    }
+
+    /// <summary>Runs on Enter.</summary>
+    [RelayCommand]
+    private void ActivateSelected()
+    {
+        if (SelectedRow is WorkingFileViewModel file) OnSelectedRowChanged(file);
+        else ToggleSelected(null);
+    }
+
+    /// <summary>Runs on the right arrow.</summary>
+    [RelayCommand]
+    private void ExpandSelected() => ToggleSelected(isExpanded: false);
+
+    /// <summary>Runs on the left arrow.</summary>
+    [RelayCommand]
+    private void CollapseSelected() => ToggleSelected(isExpanded: true);
+
+    /// <param name="isExpanded">Only acts on a row in this state, or on any if null.</param>
+    private void ToggleSelected(bool? isExpanded)
+    {
+        if (SelectedRow is ChangeGroupViewModel group && group.IsExpanded == (isExpanded ?? group.IsExpanded)) group.ToggleCommand.Execute(null);
+        else if (SelectedRow is ChangeFolderViewModel folder && folder.IsExpanded == (isExpanded ?? folder.IsExpanded)) folder.ToggleCommand.Execute(null);
+    }
+
+    partial void OnFilterChanged(string value)
+    {
+        if (!_loading) BuildRows();
+    }
+
+    partial void OnIsTreeChanged(bool value)
+    {
+        Session.Settings.Update(s => s with { IsChangesTree = value });
         BuildRows();
     }
 
@@ -176,34 +237,62 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
 
     private void BuildRows()
     {
-        var selected = SelectedRow as WorkingFileViewModel;
-        var shown = selected ?? _shown;
+        var selected = SelectedRow;
+        var filter = Filter.Trim();
         List<object> rows = [];
         if (_conflicted.Count > 0) AddGroup("Conflicts", _conflicted, null, null);
-        AddGroup("Staged changes", _staged, "Unstage all", UnstageAllCommand);
-        AddGroup("Changes", _unstaged, "Stage all", StageAllCommand);
+        _shownStaged = AddGroup("Staged changes", _staged, filter.Length > 0 ? "Unstage shown" : "Unstage all", UnstageAllCommand);
+        _shownUnstaged = AddGroup("Changes", _unstaged, filter.Length > 0 ? "Stage shown" : "Stage all", StageAllCommand);
 
-        // Keep the same file, or show the first one. This must not open the comparison by itself.
-        _loading = true;
-        Rows = rows;
-        var files = rows.OfType<WorkingFileViewModel>().ToList();
+        // Keep the same row and file, or show the first file. This must not open the comparison by itself.
+        var shown = selected as WorkingFileViewModel ?? _shown;
+        List<WorkingFileViewModel> files = [.. _conflicted, .. _staged, .. _unstaged];
         var file = files.Find(f => f.Path == shown?.Path && f.IsStaged == shown.IsStaged)
             ?? files.Find(f => f.Path == shown?.Path) ?? files.FirstOrDefault();
-        SelectedRow = selected is null ? null : file;
+        _loading = true;
+        Rows = rows;
+        SelectedRow = selected switch
+        {
+            WorkingFileViewModel => rows.Find(r => r == file),
+            ChangeFolderViewModel folder => rows.Find(r => r is ChangeFolderViewModel f && f.Key == folder.Key),
+            ChangeGroupViewModel group => rows.Find(r => r is ChangeGroupViewModel g && g.Key == group.Key),
+            _ => null,
+        };
         _loading = false;
-        if (file is not null) ShowDiff(file);
-        else
+        if (file is null)
         {
             _shown = null;
             Diff.Clear();
         }
+        else if (file != _shown) ShowDiff(file);
 
-        void AddGroup(string title, IReadOnlyList<WorkingFileViewModel> group, string? action, IRelayCommand? command)
+        IReadOnlyList<WorkingFileViewModel> AddGroup(string title, IReadOnlyList<WorkingFileViewModel> all, string? action, IRelayCommand? command)
         {
-            var collapsed = _collapsed.Contains(title);
-            rows.Add(new ChangeGroupViewModel(title, group, collapsed, action, new RelayCommand(() => ToggleGroup(title)), command));
-            if (!collapsed) rows.AddRange(group);
+            IReadOnlyList<WorkingFileViewModel> group = [.. all.Where(f => f.Path.Contains(filter.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase))];
+            var isExpanded = IsExpanded(title);
+            rows.Add(new ChangeGroupViewModel(title, group, all.Count, isExpanded, action, new RelayCommand(() => Toggle(title)), command));
+            if (!isExpanded) return group;
+            if (IsTree)
+            {
+                ChangeTree.Walk(group, (folder, inside, depth) =>
+                {
+                    var key = $"{Repository}|{title}|{folder.Path}";
+                    rows.Add(new ChangeFolderViewModel(key, folder, inside, depth * IndentWidth, IsExpanded(key), Session, this));
+                    return IsExpanded(key);
+                }, (item, depth) => AddFile(item, depth * IndentWidth, ""));
+            }
+            else foreach (var item in group) AddFile(item, 0, item.Path[..Math.Max(0, item.Path.TrimEnd('/').LastIndexOf('/'))].Replace('/', '\\'));
+            return group;
         }
+
+        void AddFile(WorkingFileViewModel item, double indent, string folder)
+        {
+            (item.Indent, item.FolderText) = (indent, folder);
+            rows.Add(item);
+        }
+
+        // A filter would be of little use if its results were hidden.
+        bool IsExpanded(string key) => filter.Length > 0 || !_collapsed.Contains(key);
     }
 
     private void ShowDiff(WorkingFileViewModel file)

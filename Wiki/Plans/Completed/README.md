@@ -12,3 +12,4 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0007` | [Rebrand to VersionSidekick](MG-0007--rebrand-to-versionsidekick.plan.md) |
 | `MG-0008` | [Public GitHub Presentation](MG-0008--github-presentation.plan.md) |
 | `MG-0010` | [Choose and Add a Licence](MG-0010--mit-licence.plan.md) |
+| `MG-0011` | [Git Changes Folder Tree](MG-0011--git-changes-folder-tree.plan.md) |

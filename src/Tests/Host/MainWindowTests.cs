@@ -69,9 +69,17 @@ public class MainWindowTests
         CheckRepositories(main);
 
         // The largest sample has 1500 changed files. Only the visible ones may be created.
+        Wait(main.Repositories.OpenAsync(SampleRepositories.Folder + "large-history"));
         main.ShowCommand.Execute(DocumentKind.Incoming);
+        foreach (var isTree in new[] { false, true })
+        {
+            main.Changes.IsTree = isTree;
+            Pump(TimeSpan.FromMilliseconds(100));
+            Assert.True(main.Changes.Rows.Count > 1500);
+            Assert.InRange(Count<ListBoxItem>(window), 1, 200);
+        }
+        main.Changes.SelectedRow = main.Changes.Rows[^1];
         Pump(TimeSpan.FromMilliseconds(100));
-        Assert.InRange(Count<ListBoxItem>(window), 1, 200);
 
         Assert.Contains(((BitmapFrame)window.Icon).Decoder.Frames, f => f.PixelWidth == 256);
         var about = new AboutWindow { DataContext = new AboutViewModel(), WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false };

@@ -1,10 +1,23 @@
 namespace VersionSidekick.Presentation.Changes;
 
 /// <summary>An uncommitted file with its actions.</summary>
-public class WorkingFileViewModel(FileChange change, bool staged, RepositorySession session, ChangesViewModel owner)
+public partial class WorkingFileViewModel(FileChange change, bool staged, RepositorySession session, ChangesViewModel owner)
     : FileChangeViewModel(change, session)
 {
     public bool IsStaged { get; } = staged;
+
+    public bool IsFile => true;
+
+    public bool IsFolder => false;
+
+    /// <summary>Space before the name, in pixels.</summary>
+    [ObservableProperty] public partial double Indent { get; set; }
+
+    /// <summary>The folder, or empty in the tree, where the rows above show it.</summary>
+    [ObservableProperty] public partial string FolderText { get; set; } = "";
+
+    /// <summary>Read out by screen readers.</summary>
+    public string Summary => $"{Path}, {(IsConflicted ? "conflict" : Change.Kind == ChangeKind.Untracked ? "new" : Change.Kind.ToString().ToLowerInvariant())}";
 
     public bool IsConflicted => Change.Kind == ChangeKind.Conflicted;
 
@@ -21,7 +34,7 @@ public class WorkingFileViewModel(FileChange change, bool staged, RepositorySess
 
     public IAsyncRelayCommand StageCommand { get; } = new AsyncRelayCommand(() => owner.ToggleStageAsync([change], staged));
 
-    public IAsyncRelayCommand DiscardCommand { get; } = new AsyncRelayCommand(() => owner.DiscardAsync(change));
+    public IAsyncRelayCommand DiscardCommand { get; } = new AsyncRelayCommand(() => owner.DiscardAsync([change]));
 
     public IAsyncRelayCommand UseOursCommand { get; } = new AsyncRelayCommand(() => owner.ResolveAsync(change, ConflictSide.Ours));
 
