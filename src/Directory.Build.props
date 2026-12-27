@@ -4,5 +4,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Product>VersionSidekick</Product>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <!-- Debug information contains the folder names of the computer that built it. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
   </PropertyGroup>
 </Project>

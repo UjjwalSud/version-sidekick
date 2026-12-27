@@ -3,9 +3,9 @@
 - **Ticket Number:** MG-0009
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** Approved
-- **Last Verified:** 2026-12-27 (read against the current code)
-- **Last Checkpoint:** None
+- **Status:** In-Review: CHG-001 to CHG-004 built. The GitHub download waits, at the owner's request
+- **Last Verified:** 2026-12-27 (CHG-001 to CHG-004 tested)
+- **Last Checkpoint:** 2026-12-27, CHG-004. Next: CHG-005, only when the owner asks
 
 **Starts when:** `MG-0013` is completed, because it decides where the app keeps its settings.
 
@@ -64,24 +64,24 @@ Let people download VersionSidekick, unzip it and run it, without building it or
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | Version `0.1.0` in `Directory.Build.props` | Shown in About | Pending |
-| CHG-002 | Publish profile, its `.gitignore` exception and licence files | Publish; list the folder's contents | Pending |
-| CHG-003 | Run a copy of the published folder with temporary repositories | Settings are saved in its `Data` folder; copying a new publish over it keeps them; read-only folder | Pending |
-| CHG-004 | Wiki page for publishing, sharing and updating; Roadmap and Followups | Link check | Pending |
-| CHG-005 | ZIP file and release notes, shown to the owner | Unzip and start it; search it for personal data | Pending |
+| CHG-001 | Version `0.1.0` in `Directory.Build.props` | Shown in About | Done |
+| CHG-002 | Publish profile, its `.gitignore` exception and licence files | Publish; list the folder's contents | Done |
+| CHG-003 | Run a copy of the published folder with temporary repositories | Settings are saved in its `Data` folder; copying a new publish over it keeps them; read-only folder | Done |
+| CHG-004 | Wiki page for publishing, sharing and updating; Roadmap and Followups | Link check | Done |
+| CHG-005 | ZIP file and release notes, shown to the owner | Unzip and start it; search it for personal data | On hold |
 
 **Gate: stop here.** Only after the owner approves the ZIP and the release notes:
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-006 | Tag `v0.1.0`, GitHub pre-release with the ZIP, and the README sentence | Download it from GitHub and start it | Pending |
+| CHG-006 | Tag `v0.1.0`, GitHub pre-release with the ZIP, and the README sentence | Download it from GitHub and start it | On hold |
 
 ## Acceptance Criteria
 
-- [ ] One command, or Publish in Visual Studio, creates the complete folder.
-- [ ] A copy of the folder runs using the .NET it contains, and saves only in its own `Data` folder.
-- [ ] Copying a newer publish over it keeps the settings.
-- [ ] About shows 0.1.0.
+- [x] One command, or Publish in Visual Studio, creates the complete folder.
+- [x] A copy of the folder runs using the .NET it contains, and saves only in its own `Data` folder.
+- [x] Copying a newer publish over it keeps the settings.
+- [x] About shows 0.1.0.
 - [ ] The ZIP holds no settings, repository paths or personal data.
 - [ ] The downloaded release starts.
 
@@ -91,13 +91,22 @@ Delete the GitHub release and tag, with the owner's permission, and revert the c
 
 ## Verification Results
 
-Not started. Starting it on a computer without .NET needs a second computer, or a person to try it.
+Recorded 2026-12-27, for CHG-001 to CHG-004:
+
+- Build without warnings; 173 of 173 tests passed.
+- The published folder is 142 MB. It has no `Data` folder and no debug files. A search for local paths and the owner's email address found nothing.
+- A copy in another folder used the .NET it contains, opened a temporary repository and saved only in its own `Data` folder. After a new publish was copied over it, its settings were still there.
+- About shows 0.1.0.
+- A program folder without write permission is covered by a test only.
+- Not checked: a computer without .NET, publishing from the Visual Studio menu, and the Windows warning about an unknown publisher.
+- Release builds now leave out debug information, because it contains the folder names of the computer that built it.
 
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
 | v1 | 2026-12-27 | CHG-001 to CHG-006 | Approved |
+| v2 | 2026-12-27 | CHG-001 to CHG-004 now; CHG-005 and CHG-006 later | Decided by the owner |
 
 ## Completion Status
 
