@@ -7,6 +7,9 @@ public abstract class GitServiceBase(GitRunner runner)
     protected static readonly string[] DiffOptions = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "-M"];
     protected static readonly string[] DiffCommand = ["diff", .. DiffOptions];
 
+    /// <summary>The commits of the current branch that are on no remote branch, as of the last fetch.</summary>
+    protected static readonly string[] UnpublishedRange = ["HEAD", "--not", "--remotes"];
+
     protected GitRunner Runner { get; } = runner;
 
     protected async Task<string> RunAsync(string repository, IReadOnlyCollection<string> arguments, string? input = null,

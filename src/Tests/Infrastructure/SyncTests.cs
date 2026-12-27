@@ -81,10 +81,50 @@ public sealed class SyncTests : IDisposable
 
         await GitAsync(local, "switch", "-c", "unpublished");
         Assert.Null((await _repositories.GetStatusAsync(local)).Upstream);
-        var preview = await Assert.ThrowsAsync<GitException>(() => _sync.GetSyncCommitsAsync(local, SyncDirection.Outgoing));
+        var preview = await Assert.ThrowsAsync<GitException>(() => _sync.GetSyncCommitsAsync(local, SyncDirection.Incoming));
         Assert.Equal(GitErrorKind.NoUpstream, preview.Kind);
         var push = await Assert.ThrowsAsync<GitException>(() => _sync.PushAsync(local));
         Assert.Equal(GitErrorKind.NoUpstream, push.Kind);
+    }
+
+    [Fact]
+    public async Task An_unpublished_branch_counts_the_commits_on_no_remote_branch()
+    {
+        var (_, local, _) = await _temp.CreateWithRemoteAsync();
+        await GitAsync(local, "switch", "--no-track", "-c", "parent");
+        await OutgoingIsAsync(local, null);
+        await CommitFileAsync(local, "parent.txt", "x", "Parent work");
+        await OutgoingIsAsync(local, null, "Parent work");
+
+        // The parent branch is not published either, so its commit would be published too.
+        await GitAsync(local, "switch", "-c", "child");
+        await CommitFileAsync(local, "child.txt", "x", "Child work");
+        await OutgoingIsAsync(local, null, "Child work", "Parent work");
+
+        await _sync.PublishBranchAsync(local, "origin");
+        await OutgoingIsAsync(local, "origin/child");
+        await GitAsync(local, "switch", "parent");
+        await OutgoingIsAsync(local, null);
+
+        await GitAsync(local, "switch", "--detach", "main");
+        await CommitFileAsync(local, "detached.txt", "x", "Detached work");
+        Assert.Equal(0, (await _repositories.GetStatusAsync(local)).Ahead);
+    }
+
+    [Fact]
+    public async Task Without_a_remote_nothing_is_outgoing()
+    {
+        var repo = await _temp.CreateAsync();
+        Assert.Equal(0, (await _repositories.GetStatusAsync(repo)).Ahead);
+        await CommitFileAsync(repo, "a.txt", "x", "First");
+        Assert.Equal((null, 0), ((await _repositories.GetStatusAsync(repo)).Upstream, (await _repositories.GetStatusAsync(repo)).Ahead));
+    }
+
+    private async Task OutgoingIsAsync(string repository, string? upstream, params string[] subjects)
+    {
+        var status = await _repositories.GetStatusAsync(repository);
+        Assert.Equal((upstream, subjects.Length, 0), (status.Upstream, status.Ahead, status.Behind));
+        Assert.Equal(subjects, (await _sync.GetSyncCommitsAsync(repository, SyncDirection.Outgoing)).Select(c => c.Subject));
     }
 
     [Fact]

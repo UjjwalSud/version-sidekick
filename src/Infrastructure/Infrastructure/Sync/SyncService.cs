@@ -25,14 +25,22 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
 
     public Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default) => GetRemoteNamesAsync(repository, ct);
 
-    public async Task<IReadOnlyList<Commit>> GetSyncCommitsAsync(string repository, SyncDirection direction, CancellationToken ct = default) =>
-        CommitParser.Parse(await RunAsync(repository, CommitParser.LogCommand($"--max-count={ISyncService.MaxCommits}", direction == SyncDirection.Incoming ? "HEAD..@{upstream}" : "@{upstream}..HEAD"), ct: ct));
+    public async Task<IReadOnlyList<Commit>> GetSyncCommitsAsync(string repository, SyncDirection direction, CancellationToken ct = default)
+    {
+        string[] range = direction == SyncDirection.Incoming ? ["HEAD..@{upstream}"]
+            : await HasUpstreamAsync(repository, ct) ? ["@{upstream}..HEAD"]
+            : UnpublishedRange;
+        return CommitParser.Parse(await RunAsync(repository, CommitParser.LogCommand([$"--max-count={ISyncService.MaxCommits}", .. range]), ct: ct));
+    }
 
     public async Task<IReadOnlyList<FileChange>> GetSyncFilesAsync(string repository, SyncDirection direction, CancellationToken ct = default) =>
         FileChangeParser.Parse(await RunAsync(repository, [.. DiffCommand, "--name-status", "-z", SyncDiffRange(direction)], ct: ct));
 
     public Task<string> GetSyncFileDiffAsync(string repository, SyncDirection direction, FileChange file, CancellationToken ct = default) =>
         RunAsync(repository, [.. DiffCommand, SyncDiffRange(direction), "--", .. Paths(file)], ct: ct);
+
+    private async Task<bool> HasUpstreamAsync(string repository, CancellationToken ct) =>
+        (await Runner.RunAsync(repository, ["rev-parse", "--verify", "--quiet", "@{upstream}^{commit}"], ct: ct)).ExitCode == 0;
 
     /// <summary>Three dots compare against the common ancestor, so the other side's changes are left out.</summary>
     private static string SyncDiffRange(SyncDirection direction) =>

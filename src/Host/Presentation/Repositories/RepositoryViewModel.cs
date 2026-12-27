@@ -83,7 +83,9 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
         var changes = status.Staged.Concat(status.Unstaged).Concat(status.Conflicted).Select(f => f.Path).Distinct().Count();
         Problem = "";
         Branch = status.Branch ?? "Detached HEAD";
-        SyncText = status.Upstream is not null ? $"↓ {status.Behind}  ↑ {status.Ahead}" : status.Branch is not null ? "Not published" : "";
+        SyncText = status.Upstream is not null ? $"↓ {status.Behind}  ↑ {status.Ahead}"
+            : status.Branch is null ? ""
+            : status.Ahead > 0 ? $"Not published · ↑ {status.Ahead}" : "Not published";
         ChangesText = changes switch { 0 => "Clean", 1 => "1 change", _ => $"{changes} changes" };
         NeedsAttention = changes + status.Behind + status.Ahead > 0;
         OnPropertyChanged(nameof(Summary));

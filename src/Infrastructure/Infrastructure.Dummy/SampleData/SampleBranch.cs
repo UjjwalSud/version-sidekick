@@ -11,9 +11,9 @@ public class SampleBranch(string name, IEnumerable<SampleCommit> commits, string
     /// <summary>Switching to this branch fails while there are uncommitted changes.</summary>
     public bool ClashesWithChanges { get; init; }
 
-    public List<SampleCommit> MissingFrom(SampleBranch other)
+    public List<SampleCommit> MissingFrom(params IEnumerable<SampleBranch> others)
     {
-        var known = other.Commits.Select(c => c.Info.Hash).ToHashSet();
+        var known = others.SelectMany(b => b.Commits).Select(c => c.Info.Hash).ToHashSet();
         return [.. Commits.Where(c => !known.Contains(c.Info.Hash))];
     }
 }

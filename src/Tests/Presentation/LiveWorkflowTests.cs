@@ -35,8 +35,14 @@ public sealed class LiveWorkflowTests : IDisposable
         await Assert.Single(main.Changes.Unstaged).StageCommand.ExecuteAsync(null);
         main.Changes.CommitMessage = "Topic work";
         await main.Changes.CommitCommand.ExecuteAsync(null);
-        Assert.Equal("Publish", main.Sync.PushText);
+        Assert.Equal(("Publish (1)", "Outgoing (1)", true), (main.Sync.PushText, main.Sync.OutgoingText, main.Sync.IsPushOffered));
+        Assert.Equal("topic is not published yet. 1 commit to publish.", main.Sync.StatusText);
+        Assert.Equal("Not published · ↑ 1", main.Changes.SyncText);
+        main.Sync.IsOutgoing = true;
+        Assert.Equal("Topic work", Assert.Single(main.Sync.Review.Commits).Subject);
+        main.Sync.IsIncoming = true;
         await main.Sync.PushCommand.ExecuteAsync(null);
+        Assert.Equal(("Push", "Outgoing (0)", false), (main.Sync.PushText, main.Sync.OutgoingText, main.Sync.IsPushOffered));
         Assert.Equal("Branch published", main.Session.Notification);
 
         Write(repo, "topic.txt", "changed\n");

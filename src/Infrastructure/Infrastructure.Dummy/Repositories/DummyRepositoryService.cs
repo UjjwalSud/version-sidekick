@@ -43,7 +43,7 @@ public class DummyRepositoryService(SampleStore store) : DummyServiceBase(store)
         var repo = Find(repository);
         var upstream = repo.Current.Commits.Count > 0 ? repo.Upstream : null;
         return new RepositoryStatus(repo.Current.Name, repo.Current.Commits.FirstOrDefault()?.Info.Hash, upstream?.Name,
-            upstream is null ? 0 : repo.Current.MissingFrom(upstream).Count,
+            repo.Outgoing.Count,
             upstream?.MissingFrom(repo.Current).Count ?? 0,
             repo.MergeInProgress ? PausedOperation.Merge : PausedOperation.None,
             Changes(repo.Files.Where(f => f.Staged)),

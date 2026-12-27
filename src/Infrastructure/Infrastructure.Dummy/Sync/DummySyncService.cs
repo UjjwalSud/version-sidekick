@@ -70,8 +70,7 @@ public class DummySyncService(SampleStore store) : DummyServiceBase(store), ISyn
     private List<SampleCommit> SyncCommits(string repository, SyncDirection direction)
     {
         var repo = Find(repository);
-        var upstream = RequireUpstream(repo);
-        return direction == SyncDirection.Incoming ? upstream.MissingFrom(repo.Current) : repo.Current.MissingFrom(upstream);
+        return direction == SyncDirection.Incoming ? RequireUpstream(repo).MissingFrom(repo.Current) : repo.Outgoing;
     }
 
     private List<SampleFile> SyncFiles(string repository, SyncDirection direction) =>

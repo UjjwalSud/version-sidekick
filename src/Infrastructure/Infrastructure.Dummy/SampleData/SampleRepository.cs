@@ -19,4 +19,7 @@ public class SampleRepository
     public GitException? RemoteError { get; init; }
 
     public SampleBranch? Upstream => Remotes.Find(b => b.Name == Current.Upstream);
+
+    /// <summary>Without an upstream, these are the commits on no remote branch.</summary>
+    public List<SampleCommit> Outgoing => Upstream is { } upstream ? Current.MissingFrom(upstream) : HasRemote ? Current.MissingFrom(Remotes) : [];
 }

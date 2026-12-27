@@ -12,7 +12,7 @@ public interface ISyncService
     Task PushAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
     Task PublishBranchAsync(string repository, string remote, IProgress<string>? progress = null, CancellationToken ct = default);
 
-    // Preview against the upstream as of the last fetch
+    // Preview against the upstream as of the last fetch. Without an upstream, the outgoing commits are those on no remote branch.
     Task<IReadOnlyList<Commit>> GetSyncCommitsAsync(string repository, SyncDirection direction, CancellationToken ct = default);
     Task<IReadOnlyList<FileChange>> GetSyncFilesAsync(string repository, SyncDirection direction, CancellationToken ct = default);
     Task<string> GetSyncFileDiffAsync(string repository, SyncDirection direction, FileChange file, CancellationToken ct = default);

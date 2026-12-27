@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace VersionSidekick.Infrastructure.Repositories;
 
 /// <summary>Repository operations using the installed Git.</summary>
@@ -44,8 +46,15 @@ public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepo
     {
         var output = await RunAsync(repository, ["status", "--porcelain=v2", "--branch", "--untracked-files=all", "-z"], ct: ct);
         var gitFolder = (await RunAsync(repository, ["rev-parse", "--absolute-git-dir"], ct: ct)).TrimEnd('\n');
-        return StatusParser.Parse(output, FindPausedOperation(gitFolder));
+        var status = StatusParser.Parse(output, FindPausedOperation(gitFolder));
+        return status is { Upstream: null, Branch: not null, HeadCommit: not null }
+            ? status with { Ahead = await CountUnpublishedAsync(repository, ct) }
+            : status;
     }
+
+    private async Task<int> CountUnpublishedAsync(string repository, CancellationToken ct) =>
+        (await GetRemoteNamesAsync(repository, ct)).Count == 0 ? 0
+            : int.Parse(await RunAsync(repository, ["rev-list", "--count", .. UnpublishedRange], ct: ct), CultureInfo.InvariantCulture);
 
     private static PausedOperation FindPausedOperation(string gitFolder)
     {

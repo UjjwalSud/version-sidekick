@@ -87,7 +87,7 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
             _loading = false;
         }
         Operation = status.Operation;
-        SyncText = status.Upstream is null ? "Not published" : $"↓ {status.Behind} incoming · ↑ {status.Ahead} outgoing";
+        SyncText = status.Upstream is null ? status.Ahead > 0 ? $"Not published · ↑ {status.Ahead}" : "Not published" : $"↓ {status.Behind} incoming · ↑ {status.Ahead} outgoing";
         if (isSame && _shown is not null)
         {
             ShowDiff(_shown);

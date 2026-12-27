@@ -35,8 +35,8 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="82" />
-                <ColumnDefinition Width="86" />
+                <ColumnDefinition Width="112" />
+                <ColumnDefinition Width="80" />
                 <ColumnDefinition Width="66" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>

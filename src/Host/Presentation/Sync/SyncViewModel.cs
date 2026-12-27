@@ -12,7 +12,7 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     public CommitReviewViewModel Review { get; } = new(session, history, settings);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOutgoing))]
+    [NotifyPropertyChangedFor(nameof(IsOutgoing), nameof(IsPushOffered))]
     public partial bool IsIncoming { get; set; } = true;
 
     public bool IsOutgoing
@@ -20,6 +20,14 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
         get => !IsIncoming;
         set => IsIncoming = !value;
     }
+
+    /// <summary>An unpublished branch has nothing to pull from.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPushOffered))]
+    public partial bool IsUnpublished { get; private set; }
+
+    /// <summary>Whether the document offers Push or Publish instead of Pull.</summary>
+    public bool IsPushOffered => IsOutgoing || IsUnpublished;
 
     [ObservableProperty] public partial string IncomingText { get; private set; } = "Incoming (0)";
     [ObservableProperty] public partial string OutgoingText { get; private set; } = "Outgoing (0)";
@@ -41,18 +49,20 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
         LastFetched = Session.GetFetchTime(Repository) is { } time ? $"Last fetched {time:HH:mm}" : NotFetched;
         var published = status.Upstream is not null;
         _incoming = published ? await sync.GetSyncCommitsAsync(Repository, SyncDirection.Incoming) : [];
-        _outgoing = published ? await sync.GetSyncCommitsAsync(Repository, SyncDirection.Outgoing) : [];
+        _outgoing = status.Ahead > 0 ? await sync.GetSyncCommitsAsync(Repository, SyncDirection.Outgoing) : [];
         (_behind, _ahead) = (status.Behind, status.Ahead);
         int behind = _behind, ahead = _ahead;
+        IsUnpublished = !published && status.Branch is not null;
 
         IncomingText = $"Incoming ({behind})";
         OutgoingText = $"Outgoing ({ahead})";
         PullText = behind > 0 ? $"Pull ({behind})" : "Pull";
-        PushText = !published && status.Branch is not null ? "Publish" : ahead > 0 ? $"Push ({ahead})" : "Push";
+        var push = IsUnpublished ? "Publish" : "Push";
+        PushText = ahead > 0 ? $"{push} ({ahead})" : push;
         CountsText = $"↓ {behind} incoming   ↑ {ahead} outgoing";
         StatusText = status.Branch is null ? "No branch is checked out. Switch to a branch, or create one, to pull and push."
             : status.HeadCommit is null ? $"{Session.BranchName} has no commits yet."
-            : !published ? $"{Session.BranchName} is not published yet. Publish it to compare with the remote."
+            : !published ? $"{Session.BranchName} is not published yet. {(ahead > 0 ? $"{Commits(ahead)} to publish." : "Publish it to compare with the remote.")}"
             : behind + ahead == 0 ? $"{Session.BranchName} is up to date with {status.Upstream}."
             : $"{Session.BranchName} is {behind} behind and {ahead} ahead of {status.Upstream}.";
         ShowCommits();

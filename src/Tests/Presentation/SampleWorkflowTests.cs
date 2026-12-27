@@ -103,11 +103,15 @@ public class SampleWorkflowTests
         _desktop.Input = "topic";
         await main.Branches.CreateCommand.ExecuteAsync(null);
         Assert.Equal(("topic", "Publish"), (main.Session.BranchName, main.Sync.PushText));
+        main.Branches.Search = "";
+        await Assert.Single(main.Branches.Local, b => b.Name == "main").SwitchCommand.ExecuteAsync(null);
+        _desktop.Input = "second";
+        await main.Branches.CreateCommand.ExecuteAsync(null);
+        Assert.Equal(("second", "Publish (1)", "Outgoing (1)"), (main.Session.BranchName, main.Sync.PushText, main.Sync.OutgoingText));
         await main.Sync.PushCommand.ExecuteAsync(null);
         Assert.Equal("Push", main.Sync.PushText);
 
         // This branch is not merged, so a second confirmation is needed.
-        main.Branches.Search = "";
         _desktop.Asked.Clear();
         await main.Branches.Local.First(b => b.Name.Contains("qa-environment")).DeleteCommand.ExecuteAsync(null);
         Assert.Equal(["Delete branch", "Branch not merged"], _desktop.Asked);

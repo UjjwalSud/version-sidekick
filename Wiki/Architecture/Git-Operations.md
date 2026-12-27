@@ -35,6 +35,7 @@ VersionSidekick needs Git 2.32 or newer.
 | Publish | `push --set-upstream <remote> HEAD` |
 | Incoming commits | `log HEAD..@{upstream}` |
 | Outgoing commits | `log @{upstream}..HEAD` |
+| Outgoing commits of an unpublished branch | `log HEAD --not --remotes`, counted with `rev-list --count`. Always 0 without a remote |
 | Incoming files and diffs | `diff -M HEAD...@{upstream}` |
 | Outgoing files and diffs | `diff -M @{upstream}...HEAD` |
 | Stash | `stash push`, `list`, `show`, `apply`, `pop`, `drop`. The stash is found by its hash first, because its number can change |

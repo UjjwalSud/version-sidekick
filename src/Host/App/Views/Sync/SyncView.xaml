@@ -19,9 +19,9 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Style="{StaticResource OutlineButton}" Content="Fetch" Command="{Binding FetchCommand}" />
                     <Button Style="{StaticResource PrimaryButton}" Content="{Binding PullText}" Command="{Binding PullCommand}" Margin="5,0,0,0"
-                            Visibility="{Binding IsIncoming, Converter={StaticResource VisibleWhen}}" />
+                            Visibility="{Binding IsPushOffered, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}" />
                     <Button Style="{StaticResource PrimaryButton}" Content="{Binding PushText}" Command="{Binding PushCommand}" Margin="5,0,0,0"
-                            Visibility="{Binding IsOutgoing, Converter={StaticResource VisibleWhen}}" />
+                            Visibility="{Binding IsPushOffered, Converter={StaticResource VisibleWhen}}" />
                 </StackPanel>
                 <TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>
