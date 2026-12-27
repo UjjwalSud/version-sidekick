@@ -22,7 +22,7 @@ public static class TestServices
     {
         desktop ??= new FakeDesktop();
         var services = new ServiceCollection().AddPresentation()
-            .AddSingleton<IDialogService>(desktop).AddSingleton<IShellService>(desktop).AddSingleton<IThemeService>(desktop)
+            .AddSingleton<IDialogService>(desktop).AddSingleton<IShellService>(desktop).AddSingleton<IThemeService>(desktop).AddSingleton<IExplorerMenu>(desktop)
             .AddSingleton(new ProviderInfo("Test"));
         if (dummy) services.AddDummyInfrastructure().AddSingleton(new SampleStore(simulateDelays));
         else

@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.App.Controls;
 using VersionSidekick.App.Services;
 using VersionSidekick.App.Views.Dialogs;
 using VersionSidekick.App.Views.Shell;
@@ -51,7 +53,8 @@ public class MainWindowTests
         foreach (var name in new[] { "Colors.Light", "Icons", "Controls", "Lists", "Menus" })
             application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/VersionSidekick.App;component/Styles/{name}.xaml", UriKind.Relative) });
 
-        using var services = TestServices.Create(dummy: true, desktop: new FakeDesktop { Folder = SampleRepositories.Folder });
+        var desktop = new FakeDesktop { Folder = SampleRepositories.Folder };
+        using var services = TestServices.Create(dummy: true, desktop: desktop);
         var main = services.GetRequiredService<MainViewModel>();
         var window = new MainWindow(main) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false, ShowInTaskbar = false };
         window.Show();
@@ -66,6 +69,7 @@ public class MainWindowTests
         }
 
         CheckDiffSidesScrollTogether(window, main);
+        CheckCopy(window, main, desktop);
         CheckRepositories(main);
 
         // The largest sample has 1500 changed files. Only the visible ones may be created.
@@ -91,8 +95,31 @@ public class MainWindowTests
         new ThemeService().Apply(dark: true);
         Pump(TimeSpan.FromMilliseconds(100));
         Assert.Equal(Color.FromRgb(0x25, 0x2A, 0x30), ((SolidColorBrush)window.Background).Color);
+        Assert.Same(window.FindResource("Text"), Find<CodeLine>(window, c => c.Line!.IsCode)!.GetValue(CodeLine.ForegroundProperty));
         window.Close();
         application.Shutdown();
+    }
+
+    private static void CheckCopy(Window window, MainViewModel main, FakeDesktop desktop)
+    {
+        Wait(main.Repositories.OpenAsync(SampleRepositories.DefaultPath));
+        main.ShowCommand.Execute(DocumentKind.Incoming);
+        Pump(TimeSpan.FromMilliseconds(300));
+        var left = Find<CodeList>(window, c => c.Name == "Left")!;
+        var right = Find<CodeList>(window, c => c.Name == "Right")!;
+        Assert.False(ApplicationCommands.Copy.CanExecute(null, right));
+
+        // Selected from the bottom up, but copied from the top down.
+        var lines = main.Sync.Review.Diff.Content.Right;
+        right.SelectedItems.Add(lines[3]);
+        right.SelectedItems.Add(lines[1]);
+        ApplicationCommands.Copy.Execute(null, right);
+        Assert.Equal(lines[1].Source + Environment.NewLine + lines[3].Source, desktop.Copied);
+
+        left.SelectAll();
+        Assert.Empty(right.SelectedItems);
+        ApplicationCommands.Copy.Execute(null, left);
+        Assert.Equal(main.Sync.Review.Diff.Content.Left.Count(l => l.IsCode), desktop.Copied!.Split(Environment.NewLine).Length);
     }
 
     private static void CheckRepositories(MainViewModel main)

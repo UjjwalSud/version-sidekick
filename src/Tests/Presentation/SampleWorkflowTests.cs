@@ -1,3 +1,4 @@
+using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Presentation.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
@@ -89,6 +90,34 @@ public class SampleWorkflowTests
         await main.Changes.CommitCommand.ExecuteAsync(null);
         Assert.Equal("Reworded", main.History.Review.Commits[0].Subject);
         Assert.Equal("Push (1)", main.Sync.PushText);
+    }
+
+    [Fact]
+    public async Task Copied_lines_are_only_the_code()
+    {
+        var main = await OpenAsync();
+        var diff = main.Sync.Review.Diff;
+        for (var i = 0; i < 100 && diff.Content.Added == 0; i++) await Task.Delay(50);
+        diff.CopyLinesCommand.Execute(diff.Content.Unified.Cast<object>().ToList());
+        var code = diff.Content.Unified.Where(l => l.Kind != DiffLineKind.Heading).Select(l => l.Source).ToList();
+        Assert.Equal(string.Join(Environment.NewLine, code), _desktop.Copied);
+        Assert.Equal($"{code.Count} lines copied", main.Session.Notification);
+
+        // Headings and padding alone leave the clipboard as it is.
+        diff.CopyLinesCommand.Execute(new List<object> { diff.Content.Unified[0], DiffLineViewModel.CreateBlank() });
+        Assert.StartsWith(code[0], _desktop.Copied);
+    }
+
+    [Fact]
+    public async Task The_explorer_menu_follows_its_setting()
+    {
+        var settings = (await OpenAsync()).Settings;
+        Assert.True(settings.IsNotInExplorerMenu);
+        settings.IsInExplorerMenu = true;
+        Assert.True(_desktop.IsOn);
+        _desktop.CanChangeMenu = false;
+        settings.IsNotInExplorerMenu = true;
+        Assert.True(settings.IsInExplorerMenu);
     }
 
     [Fact]

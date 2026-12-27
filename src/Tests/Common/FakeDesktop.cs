@@ -3,7 +3,7 @@ using VersionSidekick.Presentation.Common;
 namespace VersionSidekick.Tests.Common;
 
 /// <summary>Stands in for the dialogs, Explorer, clipboard and theme of the desktop app.</summary>
-public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
+public sealed class FakeDesktop : IDialogService, IShellService, IThemeService, IExplorerMenu
 {
     public bool Accept { get; set; } = true;
 
@@ -25,6 +25,17 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService
     public string? Copied { get; private set; }
 
     public bool IsDark { get; private set; }
+
+    public bool IsOn { get; private set; }
+
+    /// <summary>Whether Windows allows changes to the Explorer menu.</summary>
+    public bool CanChangeMenu { get; set; } = true;
+
+    public bool Set(bool isOn)
+    {
+        if (CanChangeMenu) IsOn = isOn;
+        return CanChangeMenu;
+    }
 
     public void ShowAbout() => Asked.Add("About");
 

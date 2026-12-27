@@ -52,25 +52,25 @@ public static partial class DiffParser
         SetIndents(unified);
         return new DiffContent(left, right, unified, addedCount, removedCount);
 
-        void Add(char marker, string text)
+        void Add(char marker, string source)
         {
-            text = text.Replace("\t", "    ");
+            var text = DiffLineViewModel.Expand(source);
             switch (marker)
             {
                 case '-':
-                    removed.Add(new DiffLineViewModel(oldLine++, text, DiffLineKind.Removed, oldCode.Highlight(text)));
+                    removed.Add(new DiffLineViewModel(oldLine++, source, DiffLineKind.Removed, oldCode.Highlight(text)));
                     oldLeft--;
                     removedCount++;
                     break;
                 case '+':
-                    added.Add(new DiffLineViewModel(newLine++, text, DiffLineKind.Added, newCode.Highlight(text)));
+                    added.Add(new DiffLineViewModel(newLine++, source, DiffLineKind.Added, newCode.Highlight(text)));
                     newLeft--;
                     addedCount++;
                     break;
                 default:
                     Flush();
-                    left.Add(new DiffLineViewModel(oldLine++, text, DiffLineKind.Context, oldCode.Highlight(text)));
-                    var context = new DiffLineViewModel(newLine++, text, DiffLineKind.Context, newCode.Highlight(text));
+                    left.Add(new DiffLineViewModel(oldLine++, source, DiffLineKind.Context, oldCode.Highlight(text)));
+                    var context = new DiffLineViewModel(newLine++, source, DiffLineKind.Context, newCode.Highlight(text));
                     right.Add(context);
                     unified.Add(context);
                     oldLeft--;
@@ -86,8 +86,8 @@ public static partial class DiffParser
             unified.AddRange(added);
             for (var i = 0; i < Math.Max(removed.Count, added.Count); i++)
             {
-                left.Add(i < removed.Count ? removed[i] : DiffLineViewModel.Blank);
-                right.Add(i < added.Count ? added[i] : DiffLineViewModel.Blank);
+                left.Add(i < removed.Count ? removed[i] : DiffLineViewModel.CreateBlank());
+                right.Add(i < added.Count ? added[i] : DiffLineViewModel.CreateBlank());
             }
             removed.Clear();
             added.Clear();
@@ -108,7 +108,7 @@ public static partial class DiffParser
         var previous = 0;
         for (var i = 0; i < lines.Count; i++)
         {
-            if (lines[i].Kind is DiffLineKind.Blank or DiffLineKind.Heading) continue;
+            if (!lines[i].IsCode) continue;
             if (!string.IsNullOrWhiteSpace(lines[i].Text))
             {
                 lines[i].Indent = previous = Indent(lines[i]);

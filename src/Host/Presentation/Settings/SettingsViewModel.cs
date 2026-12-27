@@ -5,13 +5,15 @@ public partial class SettingsViewModel : DocumentViewModel
 {
     private readonly IRepositoryService _repositories;
     private readonly IThemeService _theme;
+    private readonly IExplorerMenu _explorerMenu;
     private string? _repository;
 
-    public SettingsViewModel(RepositorySession session, IRepositoryService repositories, IThemeService theme, ProviderInfo provider)
+    public SettingsViewModel(RepositorySession session, IRepositoryService repositories, IThemeService theme, IExplorerMenu explorerMenu, ProviderInfo provider)
         : base(session, "Settings", "settings", canClose: true)
     {
         _repositories = repositories;
         _theme = theme;
+        _explorerMenu = explorerMenu;
         Provider = provider.Name;
         IsDark = session.Settings.Current.IsDark;
     }
@@ -24,6 +26,25 @@ public partial class SettingsViewModel : DocumentViewModel
     {
         get => !IsDark;
         set => IsDark = !value;
+    }
+
+    /// <summary>Whether folders in Windows Explorer have an item that opens them in this app.</summary>
+    public bool IsInExplorerMenu
+    {
+        get => _explorerMenu.IsOn;
+        set
+        {
+            if (value == _explorerMenu.IsOn) return;
+            if (!_explorerMenu.Set(value)) Session.Notify("Windows did not allow the change to the Explorer menu.");
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsNotInExplorerMenu));
+        }
+    }
+
+    public bool IsNotInExplorerMenu
+    {
+        get => !IsInExplorerMenu;
+        set => IsInExplorerMenu = !value;
     }
 
     public string Provider { get; }

@@ -48,5 +48,13 @@ public class DiffParserTests
     }
 
     [Fact]
+    public void Every_line_can_be_selected_on_its_own_and_keeps_its_tabs()
+    {
+        var diff = DiffParser.Parse("@@ -1,1 +1,4 @@\n same\n+\ta\n+b\n+c\n", "x.cs");
+        Assert.Equal(diff.Left.Count, diff.Left.Distinct().Count());
+        Assert.Equal(("\ta", "    a"), (diff.Right[2].Source, diff.Right[2].Text));
+    }
+
+    [Fact]
     public void Empty_diff_has_no_lines() => Assert.Empty(DiffParser.Parse("", "x.cs").Unified);
 }

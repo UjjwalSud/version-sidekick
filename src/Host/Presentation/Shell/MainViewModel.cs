@@ -59,10 +59,10 @@ public partial class MainViewModel : ScreenViewModel
 
     protected override IEnumerable<IRelayCommand> Commands => [RefreshCommand];
 
-    /// <summary>Opens the most recent repository.</summary>
-    public async Task StartAsync()
+    /// <summary>Opens the repository of the given folder, or the most recent one.</summary>
+    public async Task StartAsync(string? folder = null)
     {
-        if (Repositories.Recent.FirstOrDefault() is { } recent) await Repositories.OpenAsync(recent.FullPath);
+        if ((folder ?? Repositories.Recent.FirstOrDefault()?.FullPath) is { } path) await Repositories.OpenAsync(path);
         if (Session.Repository is null) Show(DocumentKind.Repositories);
         if (Session.Settings.LoadProblem is { } problem)
         {

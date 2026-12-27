@@ -159,6 +159,9 @@ public sealed class LiveWorkflowTests : IDisposable
         await main.RefreshCommand.ExecuteAsync(null);
         await main.Sync.PushCommand.ExecuteAsync(null);
         Assert.Equal("This repository has no remote to publish to.", main.Session.Notification);
+        await main.Sync.FetchCommand.ExecuteAsync(null);
+        Assert.Equal("This repository has no remote to fetch from.", main.Session.Notification);
+        Assert.StartsWith("Not fetched", main.Sync.LastFetched);
 
         await GitAsync(empty, "switch", "--detach");
         await main.RefreshCommand.ExecuteAsync(null);
@@ -196,6 +199,32 @@ public sealed class LiveWorkflowTests : IDisposable
         var moved = third.GetRequiredService<MainViewModel>();
         await moved.StartAsync();
         Assert.Same(moved.Repositories, moved.ActiveDocument);
+    }
+
+    [Fact]
+    public async Task The_app_can_start_with_a_folder()
+    {
+        var last = await _temp.CreateAsync("last");
+        var chosen = await _temp.CreateAsync("chosen one");
+        Write(chosen, "src/a.txt", "a");
+        var plain = Directory.CreateDirectory(Path.Combine(_temp.Root, "plain")).FullName;
+        using (var first = Create()) await first.GetRequiredService<MainViewModel>().StartAsync(last);
+
+        using var second = Create();
+        var main = second.GetRequiredService<MainViewModel>();
+        await main.StartAsync(Path.Combine(chosen, "src"));
+        Assert.Equal(chosen, main.Session.Repository);
+        Assert.Equal(2, main.Repositories.GetAll().Count);
+
+        foreach (var (folder, message) in new[] { (plain, "This folder is not a Git repository."), (plain + "-missing", "The folder was not found") })
+        {
+            using var services = Create();
+            var other = services.GetRequiredService<MainViewModel>();
+            await other.StartAsync(folder);
+            Assert.Null(other.Session.Repository);
+            Assert.Same(other.Repositories, other.ActiveDocument);
+            Assert.StartsWith(message, other.Session.Notification);
+        }
     }
 
     private ServiceProvider Create(string? settingsFile = null) =>

@@ -73,11 +73,18 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     private void ShowCommits() => Review.SetCommits(IsIncoming ? _incoming : _outgoing);
 
     [RelayCommand(CanExecute = nameof(IsReady))]
-    private Task FetchAsync() => Session.RunAsync("git fetch", "Fetch completed. Working files unchanged.", async ct =>
+    private async Task FetchAsync()
     {
-        await sync.FetchAsync(Repository, Session.CreateProgress(), ct);
-        Session.SetFetched(Repository);
-    }, canCancel: true);
+        var hasRemote = true;
+        await Session.RunAsync("git fetch", () => hasRemote ? "Fetch completed. Working files unchanged." : "This repository has no remote to fetch from.", async ct =>
+        {
+            // Git reports success when there is nothing to fetch from.
+            hasRemote = (await sync.GetRemotesAsync(Repository, ct)).Count > 0;
+            if (!hasRemote) return;
+            await sync.FetchAsync(Repository, Session.CreateProgress(), ct);
+            Session.SetFetched(Repository);
+        }, canCancel: true);
+    }
 
     [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task PullAsync()

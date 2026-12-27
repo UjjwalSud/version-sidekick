@@ -20,21 +20,22 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
 
         // The only place that knows which provider is active.
-        var dummy = e.Args.Contains("--dummy");
+        var options = StartOptions.Parse(e.Args);
         var services = new ServiceCollection()
             .AddPresentation()
             .AddSingleton<IDialogService, DialogService>()
             .AddSingleton<IShellService, ShellService>()
             .AddSingleton<IThemeService, ThemeService>()
-            .AddSingleton(new ProviderInfo(dummy ? "Dummy data" : "Live Git"))
+            .AddSingleton<IExplorerMenu>(_ => new ExplorerMenu(ExplorerMenu.UserFolders, Environment.ProcessPath!))
+            .AddSingleton(new ProviderInfo(options.IsDummy ? "Dummy data" : "Live Git"))
             .AddSingleton<MainWindow>();
-        if (dummy) services.AddDummyInfrastructure();
+        if (options.IsDummy) services.AddDummyInfrastructure();
         else services.AddInfrastructure();
 
         var provider = services.BuildServiceProvider();
         provider.GetRequiredService<MainWindow>().Show();
         _main = provider.GetRequiredService<MainViewModel>();
-        await _main.StartAsync();
+        await _main.StartAsync(options.Folder);
     }
 
     protected override void OnExit(ExitEventArgs e)

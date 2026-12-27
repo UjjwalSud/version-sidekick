@@ -23,6 +23,16 @@
                     <TextBlock Text="{Binding Editor}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
                 </DockPanel>
             </Border>
+            <Border Style="{StaticResource ListRow}" ToolTip="Adds “Open in VersionSidekick” to the right-click menu of folders. If you move the app, turn it on again. Turn it off before you delete the app.">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                        <RadioButton Style="{StaticResource Segment}" Content="On" IsChecked="{Binding IsInExplorerMenu}" AutomationProperties.Name="Windows Explorer menu on" />
+                        <RadioButton Style="{StaticResource Segment}" Content="Off" IsChecked="{Binding IsNotInExplorerMenu}" Margin="-1,0,0,0" AutomationProperties.Name="Windows Explorer menu off" />
+                    </StackPanel>
+                    <TextBlock Text="Windows Explorer menu" VerticalAlignment="Center" />
+                    <TextBlock Text="On Windows 11, under Show more options" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
+                </DockPanel>
+            </Border>
             <Border Style="{StaticResource ListRow}">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Identity}" Style="{StaticResource MutedText}" />

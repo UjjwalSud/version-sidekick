@@ -62,13 +62,15 @@ View (XAML)  →  ViewModel  →  service interface  →  live or dummy service
 
 - **Views bind only to ViewModels.** They never see domain models or services. List items have their own ViewModels, such as `FileChangeViewModel`.
 - **No logic in code-behind.** Views use commands, not event handlers.
-- **ViewModels have no WPF types.** Windows features are behind interfaces, such as `IDialogService`, and implemented in `App/Services`.
+- **ViewModels have no WPF types.** Windows features are behind interfaces, such as `IDialogService`, and implemented in `App/Services`. `IExplorerMenu` is the only one that writes to the registry (`D-021`).
 - **`ScreenViewModel`** is the base for every screen, and **`RepositorySession`** holds the open repository and runs one operation at a time.
 - **`MainViewModel`** opens documents (`DocumentViewModel`) as tabs and reloads every panel after an operation.
 
 ## Dummy and live providers
 
 Both implement the same interfaces. `App.xaml.cs` registers one of them: `AddDummyInfrastructure()` with `--dummy`, otherwise `AddInfrastructure()`. No View or ViewModel knows which is active.
+
+A folder on the command line is opened instead of the last repository. `StartOptions` reads the arguments.
 
 ## Conventions
 

@@ -32,10 +32,38 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <ContextMenu x:Key="CodeMenu">
+            <MenuItem Header="Copy" InputGestureText="Ctrl+C" Command="Copy"
+                      CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+        </ContextMenu>
+
+        <!-- The selection is drawn over the row, so that added and removed lines keep their colour. -->
+        <Style x:Key="CodeRow" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <!-- A theme change must reach the code, which takes its colour from here. -->
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <ContentPresenter />
+                            <Rectangle x:Name="Selection" Fill="{DynamicResource Accent}" Opacity="0.25" IsHitTestVisible="False" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Selection" Property="Visibility" Value="Visible" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Virtualized, so that very long files scroll smoothly. -->
-        <Style x:Key="CodeList" TargetType="ItemsControl">
+        <Style x:Key="CodeList" TargetType="c:CodeList">
             <Setter Property="ItemTemplate" Value="{StaticResource CodeLine}" />
-            <Setter Property="Focusable" Value="False" />
+            <Setter Property="CopyCommand" Value="{Binding CopyLinesCommand}" />
+            <Setter Property="ContextMenu" Value="{StaticResource CodeMenu}" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource CodeRow}" />
             <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
@@ -48,9 +76,8 @@
             </Setter>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ItemsControl">
-                        <ScrollViewer CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                                      FocusVisualStyle="{StaticResource FocusRing}">
+                    <ControlTemplate TargetType="c:CodeList">
+                        <ScrollViewer CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
                             <ItemsPresenter />
                         </ScrollViewer>
                     </ControlTemplate>
@@ -111,7 +138,7 @@
                         <Border Style="{StaticResource SideTitle}">
                             <TextBlock Text="{Binding Before, StringFormat=Before · {0}}" Style="{StaticResource MutedText}" />
                         </Border>
-                        <ItemsControl x:Name="Left" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Left}"
+                        <c:CodeList x:Name="Left" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Left}"
                                       AutomationProperties.Name="Before" b:ScrollBehavior.Partner="{Binding ElementName=Right}" />
                     </DockPanel>
                     <GridSplitter Grid.Column="1" Width="3" AutomationProperties.Name="Resize comparison" />
@@ -119,7 +146,7 @@
                         <Border Style="{StaticResource SideTitle}">
                             <TextBlock Text="{Binding After, StringFormat=After · {0}}" Style="{StaticResource MutedText}" />
                         </Border>
-                        <ItemsControl x:Name="Right" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Right}"
+                        <c:CodeList x:Name="Right" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Right}"
                                       AutomationProperties.Name="After" b:ScrollBehavior.Partner="{Binding ElementName=Left}" />
                     </DockPanel>
                 </Grid>
@@ -129,7 +156,7 @@
                             <Run Text="{Binding Before, Mode=OneWay}" /><Run Text=" → " /><Run Text="{Binding After, Mode=OneWay}" />
                         </TextBlock>
                     </Border>
-                    <ItemsControl Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Unified}" AutomationProperties.Name="Unified" />
+                    <c:CodeList Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Unified}" AutomationProperties.Name="Unified" />
                 </DockPanel>
             </Grid>
         </DockPanel>
