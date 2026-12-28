@@ -11,7 +11,9 @@ namespace VersionSidekick.Infrastructure.Settings;
 public class SettingsStore : ISettingsStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private const int ReplaceTries = 5;
     private static readonly TimeSpan LockWait = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ReplaceWait = TimeSpan.FromMilliseconds(50);
     private readonly string _file;
     private readonly string _lockName;
 
@@ -110,9 +112,30 @@ public class SettingsStore : ISettingsStore
             stream.Write(Encoding.UTF8.GetBytes(text));
             stream.Flush(flushToDisk: true);
         }
-        if (File.Exists(_file)) File.Replace(temporary, _file, Backup, ignoreMetadataErrors: true);
-        else File.Move(temporary, _file);
+        Replace(temporary);
     }
+
+    /// <summary>Tries again when Windows refuses, because another program, such as a virus scanner, can have the file open for a moment.</summary>
+    private void Replace(string temporary)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                // Checked each time: a failed replace can already have moved the file to the backup.
+                if (File.Exists(_file)) File.Replace(temporary, _file, Backup, ignoreMetadataErrors: true);
+                else File.Move(temporary, _file);
+                return;
+            }
+            catch (Exception ex) when (attempt < ReplaceTries && ex is (IOException or UnauthorizedAccessException))
+            {
+                WaitToRetry();
+            }
+        }
+    }
+
+    /// <summary>Tests replace this, so that they do not depend on timing.</summary>
+    protected virtual void WaitToRetry() => Thread.Sleep(ReplaceWait);
 
     /// <summary>Returns null if the file does not exist.</summary>
     private static string? ReadText(string file)

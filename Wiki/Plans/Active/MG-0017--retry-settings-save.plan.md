@@ -2,7 +2,7 @@
 
 - **Ticket Number:** MG-0017
 - **Branch:** `main`
-- **Status:** Awaiting-Approval
+- **Status:** In-Review
 
 ## Current and Expected Behaviour
 
@@ -30,21 +30,28 @@
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | Try again in `SettingsStore.Save` | Tests: the file is in use for a moment and the save succeeds; the file stays in use and the save fails, with the change kept for the next save | Pending |
-| CHG-002 | Wiki: `FU-011` | Link check | Pending |
+| CHG-001 | Try again in `SettingsStore.Save` | Tests: the file is in use for a moment and the save succeeds; the file stays in use and the save fails, with the change kept for the next save | Done |
+| CHG-003 | In `Tests/Program.cs`, a window whose save had to wait too long saves again, as the app does with its next change. The test still checks that nothing is lost | The test passes 20 times in a row while the computer is busy | Done |
+| CHG-002 | Wiki: `FU-011` | Link check | Done |
 
 ## Acceptance Criteria
 
-- [ ] A save succeeds when the file is in use for a moment.
-- [ ] A file that stays in use is not damaged, and the change is saved later.
-- [ ] `Several_processes_saving_at_once_lose_nothing` passes 20 times in a row while the computer is busy.
-- [ ] All tests pass, with no build warnings.
+- [x] A save succeeds when the file is in use for a moment.
+- [x] A file that stays in use is not damaged, and the change is saved later.
+- [x] `Several_processes_saving_at_once_lose_nothing` passes 20 times in a row while the computer is busy.
+- [x] All tests pass, with no build warnings.
 
 ## Verification Results
 
-Not started.
+Run 2026-12-28.
+
+- **Build:** 0 warnings, 0 errors.
+- **CHG-001:** works. In 2,160 saves on a busy computer, Windows refused once ("Unable to remove the file to be replaced"), and the save succeeded when tried again.
+- **Second cause found:** in the same 2,160 saves, one gave up because it waited more than 2 seconds for the other windows. The test has three programs saving 40 times each without a pause, which the app never does.
+- **`Several_processes_saving_at_once_lose_nothing`:** passed 16 of 20 under heavy load before CHG-003, and 20 of 20 after it, together with the other settings tests.
+- **All tests:** 210 of 210 passed, during that same load. In an earlier run the window test crashed once (`FU-012`).
 
 ## Approval
 
-- **Implementation:** Pending
+- **Implementation:** Approved 2026-12-28; CHG-003 added and approved 2026-12-28
 - **Completion:** Pending

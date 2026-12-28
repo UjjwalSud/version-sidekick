@@ -136,6 +136,39 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_file_in_use_for_a_moment_is_still_saved()
+    {
+        var waits = 0;
+        FileStream? other = null;
+        var store = new WaitingStore(Settings, () =>
+        {
+            // The other program is done just before the last try.
+            if (++waits == 4) other!.Dispose();
+        });
+        Add(store, "one");
+        Assert.Equal(0, waits);
+        other = OpenAsOtherProgram();
+        Add(store, "two");
+        Assert.Equal(4, waits);
+        Assert.Equal(["one", "two"], Paths(new SettingsStore(Settings)));
+    }
+
+    [Fact]
+    public void A_file_that_stays_in_use_is_kept_and_saved_later()
+    {
+        var store = new SettingsStore(Settings);
+        Add(store, "one");
+        using (OpenAsOtherProgram())
+        {
+            Assert.False(store.Update(s => s with { Repositories = [.. s.Repositories ?? [], new RegisteredRepository("two")] }));
+            Assert.Equal(["one", "two"], Paths(store));
+            Assert.Equal(["one"], Paths(new SettingsStore(Settings)));
+        }
+        Add(store, "three");
+        Assert.Equal(["one", "two", "three"], Paths(new SettingsStore(Settings)));
+    }
+
+    [Fact]
     public void Saving_the_same_settings_again_keeps_the_backup()
     {
         var store = new SettingsStore(Settings);
@@ -146,8 +179,16 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(["one"], Paths(new SettingsStore(Settings)));
     }
 
+    /// <summary>Others can read the file meanwhile, but not replace it.</summary>
+    private FileStream OpenAsOtherProgram() => new(Settings, FileMode.Open, FileAccess.Read, FileShare.Read);
+
     private static void Add(SettingsStore store, string path) =>
         Assert.True(store.Update(s => s with { Repositories = [.. s.Repositories ?? [], new RegisteredRepository(path)] }));
 
     private static List<string> Paths(SettingsStore store) => [.. (store.Current.Repositories ?? []).Select(r => r.Path)];
+
+    private sealed class WaitingStore(string file, Action wait) : SettingsStore(file)
+    {
+        protected override void WaitToRetry() => wait();
+    }
 }
