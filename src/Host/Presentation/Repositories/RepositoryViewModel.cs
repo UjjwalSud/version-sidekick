@@ -25,6 +25,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [ObservableProperty] public partial string Branch { get; private set; } = NotLoaded;
 
     [ObservableProperty] public partial string SyncText { get; private set; } = "";
+    [ObservableProperty] public partial bool HasCounts { get; private set; }
 
     [ObservableProperty] public partial string ChangesText { get; private set; } = "";
 
@@ -87,13 +88,14 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
             : status.Branch is null ? ""
             : status.Ahead > 0 ? $"Not published · ↑ {status.Ahead}" : "Not published";
         ChangesText = changes switch { 0 => "Clean", 1 => "1 change", _ => $"{changes} changes" };
-        NeedsAttention = changes + status.Behind + status.Ahead > 0;
+        HasCounts = status.Behind + status.Ahead > 0;
+        NeedsAttention = changes > 0 || HasCounts;
         OnPropertyChanged(nameof(Summary));
     }
 
     public void ShowProblem(GitException error)
     {
-        (Branch, SyncText, ChangesText, NeedsAttention) = ("", "", "", false);
+        (Branch, SyncText, ChangesText, HasCounts, NeedsAttention) = ("", "", "", false, false);
         Problem = error.Kind == GitErrorKind.FolderNotFound ? "Folder not found" : ErrorText.For(error);
         OnPropertyChanged(nameof(Summary));
     }

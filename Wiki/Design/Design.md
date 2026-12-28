@@ -52,7 +52,10 @@ The reference does not show these version 1 features. They use the same styles.
 | Create repository; stash, view and drop | Repositories and Stashes documents |
 | Repository list | Repositories document: groups, filter, favourites, pins, status, refresh and fetch; **Find…** lists the repositories in a folder. Right-click a row for its other actions |
 | Quick switch | Repository picker in the toolbar, or `Ctrl+R` |
-| Unpushed commits | An **↑** in front of the commit in History; the tooltip says "Not pushed yet" |
+| Unpushed commits | Bold, with an **↑** in front, in History; the tooltip says "Not pushed yet" |
+| Counts of incoming and outgoing commits | Bold when above zero, everywhere they are shown |
+| Git Output | An empty line after each operation. Errors use the colour `Bad`, warnings `Info` (blue): nothing is broken, but the user must do something first. The text can be selected; right-click for **Copy**, **Select all** and **Clear** |
+| Sideways scrolling | `Shift`+wheel, or a sideways wheel or touchpad, over anything with a horizontal scroll bar |
 | Windows Explorer menu | Settings: **On** or **Off** adds or removes **Open in VersionSidekick** for folders |
 | Progress and cancel | Status bar |
 | About | Help menu: icon, version and trademark notice |

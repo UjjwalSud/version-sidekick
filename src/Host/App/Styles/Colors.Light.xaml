@@ -18,6 +18,7 @@
     <SolidColorBrush x:Key="Removed" Color="#FBE4E6" />
     <SolidColorBrush x:Key="Good" Color="#21723A" />
     <SolidColorBrush x:Key="Bad" Color="#A63243" />
+    <SolidColorBrush x:Key="Info" Color="#0B5CAD" />
     <!-- Code -->
     <SolidColorBrush x:Key="Code.Keyword" Color="#0000FF" />
     <SolidColorBrush x:Key="Code.Text" Color="#A31515" />

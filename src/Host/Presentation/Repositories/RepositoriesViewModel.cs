@@ -173,7 +173,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
                 catch (GitException ex)
                 {
                     failed++;
-                    Session.Write($"{row.Name}: {ex.Message}");
+                    Session.Write($"{row.Name}: {ex.Message}", ErrorText.KindOf(ex));
                     row.ShowFetch("Failed", ErrorText.For(ex));
                 }
                 catch (OperationCanceledException)
@@ -186,7 +186,9 @@ public partial class RepositoriesViewModel : DocumentViewModel
             }
         }, canCancel: true);
 
-        string Summarize()
+        OperationResult Summarize() => new(Describe(), failed > 0 ? OutputKind.Error : isCancelled || fetched == 0 ? OutputKind.Warning : OutputKind.Normal);
+
+        string Describe()
         {
             if (rows.Count == 1 && !isCancelled)
                 return failed > 0 ? $"{rows[0].Name}: {rows[0].FetchError}" : noRemote > 0 ? $"{rows[0].Name} has no remote" : $"Fetched {rows[0].Name}";

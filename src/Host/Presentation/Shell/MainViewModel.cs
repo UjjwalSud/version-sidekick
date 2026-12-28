@@ -66,7 +66,7 @@ public partial class MainViewModel : ScreenViewModel
         if (Session.Repository is null) Show(DocumentKind.Repositories);
         if (Session.Settings.LoadProblem is { } problem)
         {
-            Session.Write(problem);
+            Session.Write(problem, OutputKind.Warning);
             Session.Notify(problem);
         }
     }

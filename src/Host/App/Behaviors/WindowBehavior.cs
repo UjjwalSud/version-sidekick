@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace VersionSidekick.App.Behaviors;
 
@@ -37,7 +38,15 @@ public static class WindowBehavior
         if (e.NewValue is not null) window.Activated += OnActivated;
     }
 
-    private static void OnActivated(object? sender, EventArgs e) => GetActivatedCommand((Window)sender!)?.Execute(null);
+    /// <summary>Waits until the window is open and drawn. Work at the moment of activation can stop a minimized window from opening.</summary>
+    private static void OnActivated(object? sender, EventArgs e)
+    {
+        var window = (Window)sender!;
+        window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        {
+            if (window.IsActive && window.WindowState != WindowState.Minimized) GetActivatedCommand(window)?.Execute(null);
+        });
+    }
 
     private static void OnTitleBarChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {

@@ -109,7 +109,7 @@
                     <c:Icon Kind="branch" Margin="0,0,6,0" />
                     <StackPanel>
                         <TextBlock Text="{Binding Session.BranchName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding SyncText}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding SyncText}" FontWeight="{Binding HasCounts, Converter={StaticResource BoldWhen}}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
                     </StackPanel>
                 </DockPanel>
             </Border>

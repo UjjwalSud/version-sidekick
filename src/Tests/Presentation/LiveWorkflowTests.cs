@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.Presentation.Output;
 using VersionSidekick.Presentation.Shell;
 using static VersionSidekick.Tests.Common.TempRepositories;
 
@@ -36,6 +37,7 @@ public sealed class LiveWorkflowTests : IDisposable
         main.Changes.CommitMessage = "Topic work";
         await main.Changes.CommitCommand.ExecuteAsync(null);
         Assert.Equal(("Publish (1)", "Outgoing (1)", true), (main.Sync.PushText, main.Sync.OutgoingText, main.Sync.IsPushOffered));
+        Assert.Equal((false, true, true, true), (main.Sync.HasIncoming, main.Sync.HasOutgoing, main.Sync.HasCounts, main.Changes.HasCounts));
         Assert.Equal("topic is not published yet. 1 commit to publish.", main.Sync.StatusText);
         Assert.Equal("Not published · ↑ 1", main.Changes.SyncText);
         main.Sync.IsOutgoing = true;
@@ -47,6 +49,7 @@ public sealed class LiveWorkflowTests : IDisposable
         Assert.DoesNotContain(main.History.Review.Commits, c => c.IsUnpushed);
         Assert.Equal(("Push", "Outgoing (0)", false), (main.Sync.PushText, main.Sync.OutgoingText, main.Sync.IsPushOffered));
         Assert.Equal("Branch published", main.Session.Notification);
+        Assert.False(main.Sync.HasOutgoing || main.Sync.HasCounts || main.Changes.HasCounts);
 
         Write(repo, "topic.txt", "changed\n");
         await main.RefreshCommand.ExecuteAsync(null);
@@ -65,7 +68,7 @@ public sealed class LiveWorkflowTests : IDisposable
         Assert.Equal(["origin/main"], main.Branches.Remote.Select(b => b.Name));
         Assert.Equal("Push (1)", main.Sync.PushText);
         Assert.Equal("Topic work", Assert.Single(main.History.Review.Commits, c => c.IsUnpushed).Subject);
-        Assert.DoesNotContain(main.Output.Lines, l => l.Contains("Phase 3"));
+        Assert.DoesNotContain(main.Output.Lines, l => l.Text.Contains("Phase 3"));
     }
 
     [Fact]
@@ -166,7 +169,14 @@ public sealed class LiveWorkflowTests : IDisposable
         Assert.False(Assert.Single(main.History.Review.Commits).IsUnpushed);
         await main.Sync.FetchCommand.ExecuteAsync(null);
         Assert.Equal("This repository has no remote to fetch from.", main.Session.Notification);
+        Assert.Equal(OutputKind.Warning, main.Output.Lines[^2].Kind);
         Assert.StartsWith("Not fetched", main.Sync.LastFetched);
+
+        // Pulling is not even tried, so Git's long explanation does not appear.
+        main.Output.ClearCommand.Execute(null);
+        await main.Sync.PullCommand.ExecuteAsync(null);
+        Assert.StartsWith("This branch is not published yet, so there is nothing to pull.", main.Session.Notification);
+        Assert.Equal([OutputKind.Warning, OutputKind.Normal], main.Output.Lines.Select(l => l.Kind));
 
         await GitAsync(empty, "switch", "--detach");
         await main.RefreshCommand.ExecuteAsync(null);

@@ -9,16 +9,22 @@ public partial class OutputViewModel(ISettingsStore settings) : ObservableObject
     private const double DefaultHeight = 108;
     private const int MaxLines = 1000;
 
-    public ObservableCollection<string> Lines { get; } = [];
+    public ObservableCollection<OutputLineViewModel> Lines { get; } = [];
 
     [ObservableProperty]
     public partial double Height { get; set; } = settings.Current.OutputHeight;
 
-    public void Write(string text)
+    public void Write(string text, OutputKind kind = OutputKind.Normal)
     {
         foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            Lines.Add($"{DateTime.Now:HH:mm:ss}  {line.TrimEnd()}");
+            Lines.Add(new OutputLineViewModel($"{DateTime.Now:HH:mm:ss}  {line.TrimEnd()}", kind));
         while (Lines.Count > MaxLines) Lines.RemoveAt(0);
+    }
+
+    /// <summary>Adds an empty line, so that the next operation stands apart.</summary>
+    public void EndGroup()
+    {
+        if (Lines.Count > 0 && Lines[^1].Text.Length > 0) Lines.Add(new OutputLineViewModel(""));
     }
 
     [RelayCommand]

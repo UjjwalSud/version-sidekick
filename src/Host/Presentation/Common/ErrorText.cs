@@ -3,6 +3,11 @@ namespace VersionSidekick.Presentation.Common;
 /// <summary>Explains failures in plain words. Git's own message goes to the output panel.</summary>
 public static class ErrorText
 {
+    /// <summary>Failures that only need the user to do something first are warnings.</summary>
+    public static OutputKind KindOf(GitException error) => error.Kind is GitErrorKind.MissingIdentity or GitErrorKind.NothingToCommit
+        or GitErrorKind.NoUpstream or GitErrorKind.WouldOverwriteChanges or GitErrorKind.Conflict or GitErrorKind.BranchNotMerged
+        or GitErrorKind.PushRejected or GitErrorKind.Diverged ? OutputKind.Warning : OutputKind.Error;
+
     public static string For(GitException error) => error.Kind switch
     {
         GitErrorKind.GitNotFound => "Git was not found. Install Git for Windows and try again.",

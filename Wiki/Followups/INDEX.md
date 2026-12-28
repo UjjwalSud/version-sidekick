@@ -6,7 +6,7 @@ Known gaps and deferred work. A followup is not approval to start. Use the [Foll
 
 | ID | Title | Detail | Status | Ticket |
 |---|---|---|---|---|
-| `FU-001` | Untested authentication scenarios | Credential Manager with a private remote, its sign-in window, real pushes and SSH keys. See [Git Operations](../Architecture/Git-Operations.md#authentication). Needs a private test remote and an SSH key. | Not Started | Not assigned |
+| `FU-001` | Untested authentication scenarios | Pull from a private repository, the sign-in window, and SSH keys. A push to GitHub, and a fetch from a private repository, work with a saved sign-in, checked by the owner 2026-12-28. See [Git Operations](../Architecture/Git-Operations.md#authentication). Needs a private test remote and an SSH key. | In progress | Not assigned |
 | `FU-002` | Pull on diverged branches | Always merge, or follow the user's Git configuration (`D-010`). | Done: follows the user's Git settings (`D-010`) | `MG-0003` |
 | `FU-003` | Live methods without tests | In the live provider, `GetVersionAsync` and the amend option of `CommitAsync` are implemented but untested. | Done: both tested | `MG-0003` |
 | `FU-004` | Freshness of incoming changes | The preview is only as recent as the last fetch. The UI should fetch first or show the time. | Done: the status bar shows the last fetch in this session | `MG-0002` |

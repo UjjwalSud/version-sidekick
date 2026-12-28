@@ -59,10 +59,10 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
     /// Returns true if it succeeded. Does nothing while another operation is running.
     /// </summary>
     public Task<bool> RunAsync(string command, string doneMessage, Func<CancellationToken, Task> operation, bool canCancel = false) =>
-        RunAsync(command, () => doneMessage, operation, canCancel);
+        RunAsync(command, () => new OperationResult(doneMessage), operation, canCancel);
 
     /// <summary>The same, for operations whose message depends on what happened.</summary>
-    public async Task<bool> RunAsync(string command, Func<string> doneMessage, Func<CancellationToken, Task> operation, bool canCancel = false)
+    public async Task<bool> RunAsync(string command, Func<OperationResult> doneMessage, Func<CancellationToken, Task> operation, bool canCancel = false)
     {
         if (IsBusy) return false;
 
@@ -73,7 +73,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         Message = $"{command}...";
         output.Write(command);
         var succeeded = false;
-        string result;
+        OperationResult result;
         try
         {
             await _refresh;
@@ -83,12 +83,11 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         }
         catch (OperationCanceledException)
         {
-            result = "Cancelled";
+            result = new("Cancelled", OutputKind.Warning);
         }
         catch (GitException ex)
         {
-            output.Write(ex.Message);
-            result = ErrorText.For(ex);
+            result = Fail(ex);
         }
 
         CanCancel = false;
@@ -99,15 +98,21 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         }
         catch (GitException ex)
         {
-            output.Write(ex.Message);
-            result = ErrorText.For(ex);
+            result = Fail(ex);
             succeeded = false;
         }
         IsBusy = false;
-        Message = succeeded ? "Ready" : result;
-        output.Write(result);
-        Notify(result);
+        Message = succeeded ? "Ready" : result.Text;
+        output.Write(result.Text, result.Kind);
+        output.EndGroup();
+        Notify(result.Text);
         return succeeded;
+
+        OperationResult Fail(GitException ex)
+        {
+            output.Write(ex.Message, ErrorText.KindOf(ex));
+            return new(ErrorText.For(ex), ErrorText.KindOf(ex));
+        }
     }
 
     /// <summary>Picks up changes made outside VersionSidekick, without messages. Skipped while an operation is running, because that reloads anyway.</summary>
@@ -124,13 +129,24 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
 
     public void SetFetched(string repository) => _fetched[repository] = DateTime.Now;
 
-    /// <summary>Adds a line to the output panel.</summary>
-    public void Write(string text) => output.Write(text);
+    /// <summary>Adds text to the output panel. During an operation it belongs to that operation.</summary>
+    public void Write(string text, OutputKind kind = OutputKind.Normal)
+    {
+        output.Write(text, kind);
+        if (!IsBusy) output.EndGroup();
+    }
 
     public void ShowError(GitException error)
     {
-        output.Write(error.Message);
+        Write(error.Message, ErrorText.KindOf(error));
         Notify(ErrorText.For(error));
+    }
+
+    /// <summary>Tells the user what to do first, instead of running an operation that cannot work.</summary>
+    public void Warn(string text)
+    {
+        Write(text, OutputKind.Warning);
+        Notify(text);
     }
 
     public async void Notify(string text)
@@ -149,7 +165,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         }
         catch (GitException ex)
         {
-            output.Write(ex.Message);
+            Write(ex.Message, ErrorText.KindOf(ex));
         }
     }
 

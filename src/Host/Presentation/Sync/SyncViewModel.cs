@@ -36,6 +36,11 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     [ObservableProperty] public partial string OutgoingText { get; private set; } = "Outgoing (0)";
     [ObservableProperty] public partial string PullText { get; private set; } = "Pull";
     [ObservableProperty] public partial string PushText { get; private set; } = "Push";
+    [ObservableProperty] public partial bool HasIncoming { get; private set; }
+    [ObservableProperty] public partial bool HasOutgoing { get; private set; }
+
+    /// <summary>Whether there is anything to pull or push.</summary>
+    [ObservableProperty] public partial bool HasCounts { get; private set; }
     [ObservableProperty] public partial string StatusText { get; private set; } = "";
     [ObservableProperty] public partial string CountsText { get; private set; } = "";
     [ObservableProperty] public partial string LastFetched { get; private set; } = NotFetched;
@@ -56,6 +61,7 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
         (_behind, _ahead) = (status.Behind, status.Ahead);
         int behind = _behind, ahead = _ahead;
         IsUnpublished = !published && status.Branch is not null;
+        (HasIncoming, HasOutgoing, HasCounts) = (behind > 0, ahead > 0, behind + ahead > 0);
 
         IncomingText = $"Incoming ({behind})";
         OutgoingText = $"Outgoing ({ahead})";
@@ -79,7 +85,8 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     private async Task FetchAsync()
     {
         var hasRemote = true;
-        await Session.RunAsync("git fetch", () => hasRemote ? "Fetch completed. Working files unchanged." : "This repository has no remote to fetch from.", async ct =>
+        await Session.RunAsync("git fetch", () => hasRemote ? "Fetch completed. Working files unchanged."
+            : new OperationResult("This repository has no remote to fetch from.", OutputKind.Warning), async ct =>
         {
             // Git reports success when there is nothing to fetch from.
             hasRemote = (await sync.GetRemotesAsync(Repository, ct)).Count > 0;
@@ -92,6 +99,11 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
     [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task PullAsync()
     {
+        if (IsUnpublished)
+        {
+            Session.Warn("This branch is not published yet, so there is nothing to pull. Publish it first.");
+            return;
+        }
         if (_behind > 0 && !Session.Dialogs.Confirm("Pull", $"Pull {Commits(_behind)} into {Session.BranchName}?", "Pull")) return;
         await Session.RunAsync("git pull", "Pull completed", async ct =>
         {
@@ -118,7 +130,7 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
         var remotes = await sync.GetRemotesAsync(Repository);
         if (remotes.Count == 0)
         {
-            Session.Notify("This repository has no remote to publish to.");
+            Session.Warn("This repository has no remote to publish to.");
             return;
         }
         var remote = remotes.Contains(DefaultRemote) ? DefaultRemote : remotes[0];

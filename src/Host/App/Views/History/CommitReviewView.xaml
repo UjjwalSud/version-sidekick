@@ -79,7 +79,7 @@
                                             <TextBlock Text="↑" Foreground="{DynamicResource AccentText}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"
                                                        Visibility="{Binding IsUnpushed, Converter={StaticResource VisibleWhen}}" />
                                         </Border>
-                                        <TextBlock Text="{Binding Subject}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Subject}" FontWeight="{Binding IsUnpushed, Converter={StaticResource BoldWhen}}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
                                     <TextBlock Grid.Column="1" Text="{Binding Author}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Column="2" Text="{Binding Date}" Width="{StaticResource DateWidth}" Margin="6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />

@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -11,6 +13,7 @@ using VersionSidekick.App.Services;
 using VersionSidekick.App.Views.Dialogs;
 using VersionSidekick.App.Views.Shell;
 using VersionSidekick.Presentation.Diffs;
+using VersionSidekick.Presentation.Output;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Dialogs;
@@ -71,6 +74,7 @@ public class MainWindowTests
 
         CheckDiffSidesScrollTogether(window, main);
         CheckCopy(window, main, desktop);
+        CheckOutput(window, main);
         CheckRepositories(main);
 
         // The largest sample has 1500 changed files. Only the visible ones may be created.
@@ -221,7 +225,42 @@ public class MainWindowTests
         Assert.True(right.ScrollableWidth > 0);
         Assert.Equal(right.ScrollableWidth, right.HorizontalOffset, 1.0);
 
+        // A sideways wheel or touchpad. Windows sends the distance, and the place of the mouse on the screen.
+        right.ScrollToLeftEnd();
+        Pump(TimeSpan.FromMilliseconds(100));
+        var place = right.PointToScreen(new Point(150, 30));
+        var at = (((int)place.Y & 0xFFFF) << 16) | ((int)place.X & 0xFFFF);
+        SendMessage(new WindowInteropHelper(window).Handle, 0x020E, 120 << 16, at);
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.Equal(48, right.HorizontalOffset);
+        SendMessage(new WindowInteropHelper(window).Handle, 0x020E, -120 << 16, at);
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.Equal(0, right.HorizontalOffset);
+
         ScrollViewer Side(string name) => Find<ScrollViewer>(Find<ItemsControl>(window, c => c.Name == name)!)!;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern nint SendMessage(nint window, int message, nint wParam, nint lParam);
+
+    private static void CheckOutput(Window window, MainViewModel main)
+    {
+        main.Output.ClearCommand.Execute(null);
+        main.Session.Write("one\ntwo", OutputKind.Error);
+        main.Session.Write("three", OutputKind.Warning);
+        Pump(TimeSpan.FromMilliseconds(100));
+        var box = Find<OutputBox>(window)!;
+        var blocks = box.Document.Blocks.ToList();
+        Assert.Equal(["Bad", "Bad", "Text", "Info", "Text"], blocks.Select(b => new[] { "Bad", "Info", "Text" }.Single(n => ReferenceEquals(window.FindResource(n), b.Foreground))));
+
+        box.SelectAll();
+        Assert.Matches(@"^\S+  one\r\n\S+  two\r\n\r\n\S+  three\r\n", box.Selection.Text);
+        for (var i = 0; i < 1000; i++) main.Session.Write("more");
+        Pump(TimeSpan.FromMilliseconds(300));
+        Assert.Equal(main.Output.Lines.Count, box.Document.Blocks.Count);
+        Assert.Equal(box.ExtentHeight - box.ViewportHeight, box.VerticalOffset, 1.0);
+        main.Output.ClearCommand.Execute(null);
+        Assert.Empty(box.Document.Blocks);
     }
 
     private static T? Find<T>(DependencyObject parent, Func<T, bool>? match = null) where T : DependencyObject

@@ -24,7 +24,7 @@
         Width="1280" Height="800" MinWidth="960" MinHeight="480" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Chrome}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="12"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
-        b:WindowBehavior.HasTitleBarCommands="True" b:WindowBehavior.ActivatedCommand="{Binding ActivatedCommand}">
+        b:WindowBehavior.HasTitleBarCommands="True" b:ScrollBehavior.ScrollsSideways="True" b:WindowBehavior.ActivatedCommand="{Binding ActivatedCommand}">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="31" ResizeBorderThickness="5" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>

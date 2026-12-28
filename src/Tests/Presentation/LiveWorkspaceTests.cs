@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.Presentation.Output;
 using VersionSidekick.Presentation.Repositories;
 using VersionSidekick.Presentation.Shell;
 using static VersionSidekick.Tests.Common.TempRepositories;
@@ -132,7 +133,7 @@ public sealed class LiveWorkspaceTests : IDisposable
         var main = Create();
         await main.StartAsync();
         Assert.StartsWith("Your settings file was damaged", main.Session.Notification);
-        Assert.Contains(main.Output.Lines, l => l.Contains("settings.json.bad"));
+        Assert.Contains(main.Output.Lines, l => l.Text.Contains("settings.json.bad") && l.Kind == OutputKind.Warning);
     }
 
     private static (string, string, string) Texts(MainViewModel main, string name) => (Row(main, name).Branch, Row(main, name).SyncText, Row(main, name).ChangesText);

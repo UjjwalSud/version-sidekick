@@ -13,13 +13,20 @@
                     <TextBlock Text="Git Output" VerticalAlignment="Center" />
                 </DockPanel>
             </Border>
-            <ScrollViewer Background="{DynamicResource Editor}" Padding="8,5" VerticalScrollBarVisibility="Auto" b:ScrollBehavior.KeepAtEnd="True">
-                <ItemsControl ItemsSource="{Binding Lines}" FontFamily="{StaticResource CodeFont}" FontSize="11" Focusable="False" AutomationProperties.Name="Git Output">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" LineHeight="17" /></DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+            <c:OutputBox Lines="{Binding Lines}" FontFamily="{StaticResource CodeFont}" FontSize="11" Block.LineHeight="17"
+                         Background="{DynamicResource Editor}" Foreground="{DynamicResource Text}" SelectionBrush="{DynamicResource Accent}" BorderThickness="0" Padding="6,5"
+                         VerticalScrollBarVisibility="Auto" b:ScrollBehavior.KeepAtEnd="True" AutomationProperties.Name="Git Output">
+                <c:OutputBox.ContextMenu>
+                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                        <MenuItem Header="Copy" InputGestureText="Ctrl+C" Command="Copy"
+                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                        <MenuItem Header="Select all" InputGestureText="Ctrl+A" Command="SelectAll"
+                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                        <Separator />
+                        <MenuItem Header="Clear" Command="{Binding ClearCommand}" />
+                    </ContextMenu>
+                </c:OutputBox.ContextMenu>
+            </c:OutputBox>
         </DockPanel>
     </Border>
 </UserControl>

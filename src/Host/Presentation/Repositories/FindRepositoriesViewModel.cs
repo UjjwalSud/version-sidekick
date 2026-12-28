@@ -51,7 +51,8 @@ public partial class FindRepositoriesViewModel(RepositorySession session, IRepos
         }
         List<string> added = [];
         var failed = 0;
-        await Session.RunAsync("Add repositories", () => failed == 0 ? $"Added {Count(added.Count)}" : $"Added {Count(added.Count)}. {failed} could not be opened.", async ct =>
+        await Session.RunAsync("Add repositories", () => failed == 0 ? $"Added {Count(added.Count)}"
+            : new OperationResult($"Added {Count(added.Count)}. {failed} could not be opened.", OutputKind.Error), async ct =>
         {
             foreach (var path in paths)
             {
@@ -62,7 +63,7 @@ public partial class FindRepositoriesViewModel(RepositorySession session, IRepos
                 catch (GitException ex)
                 {
                     failed++;
-                    Session.Write($"{path}: {ex.Message}");
+                    Session.Write($"{path}: {ex.Message}", ErrorText.KindOf(ex));
                 }
             }
             list.Add(added, Group);

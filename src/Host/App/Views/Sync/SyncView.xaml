@@ -7,8 +7,12 @@
         <Border Style="{StaticResource DocumentHeader}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <RadioButton Style="{StaticResource Segment}" Content="{Binding IncomingText}" IsChecked="{Binding IsIncoming}" />
-                    <RadioButton Style="{StaticResource Segment}" Content="{Binding OutgoingText}" IsChecked="{Binding IsOutgoing}" Margin="-1,0,0,0" />
+                    <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding IsIncoming}" AutomationProperties.Name="{Binding IncomingText}">
+                        <TextBlock Text="{Binding IncomingText}" FontWeight="{Binding HasIncoming, Converter={StaticResource BoldWhen}}" />
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding IsOutgoing}" AutomationProperties.Name="{Binding OutgoingText}" Margin="-1,0,0,0">
+                        <TextBlock Text="{Binding OutgoingText}" FontWeight="{Binding HasOutgoing, Converter={StaticResource BoldWhen}}" />
+                    </RadioButton>
                 </StackPanel>
                 <TextBlock Text="Incoming / outgoing" Style="{StaticResource DocumentTitle}" />
             </DockPanel>
@@ -18,9 +22,9 @@
                 <c:Icon Kind="info" Foreground="{DynamicResource AccentText}" Margin="0,0,8,0" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Style="{StaticResource OutlineButton}" Content="Fetch" Command="{Binding FetchCommand}" />
-                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding PullText}" Command="{Binding PullCommand}" Margin="5,0,0,0"
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding PullText}" FontWeight="{Binding HasIncoming, Converter={StaticResource BoldWhen}}" Command="{Binding PullCommand}" Margin="5,0,0,0"
                             Visibility="{Binding IsPushOffered, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}" />
-                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding PushText}" Command="{Binding PushCommand}" Margin="5,0,0,0"
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding PushText}" FontWeight="{Binding HasOutgoing, Converter={StaticResource BoldWhen}}" Command="{Binding PushCommand}" Margin="5,0,0,0"
                             Visibility="{Binding IsPushOffered, Converter={StaticResource VisibleWhen}}" />
                 </StackPanel>
                 <TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />

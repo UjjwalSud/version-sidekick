@@ -67,8 +67,9 @@ VersionSidekick runs the user's own Git, so it uses their existing credential he
 | Server unreachable | **Tested:** network error |
 | GitHub over HTTPS | **Partly tested:** a read-only query works, but the repository is public, so this does not prove that saved credentials are used |
 | SSH with no accepted key | **Tried by hand:** `Permission denied (publickey)`, no hang |
-| Credential Manager with a private remote | **Not tested:** no private test remote |
+| Fetch from a private repository, with a saved sign-in | **Checked by the owner,** 2026-12-28: works |
+| Pull from a private repository | **Not tested** |
 | Credential Manager sign-in window, including cancelling it | **Not tested:** needs a person and a private test remote |
-| Push to a real remote | **Not tested:** needs explicit permission |
+| Push to GitHub from the app, with a saved sign-in | **Checked by the owner,** 2026-12-28: works |
 | SSH with a working key or a passphrase | **Not tested:** no SSH key on the development machine |
 | SSH to an unknown host | **Not tested** |

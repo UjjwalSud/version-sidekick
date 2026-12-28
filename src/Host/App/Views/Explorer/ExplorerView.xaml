@@ -71,7 +71,7 @@
                             </StackPanel.InputBindings>
                             <c:Icon Kind="{Binding Icon}" Margin="2,0,5,0" />
                             <TextBlock x:Name="Title" Text="{Binding Title}" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Branch.Track}" Style="{StaticResource MutedText}" Margin="8,0" FontWeight="Normal" />
+                            <TextBlock Text="{Binding Branch.Track}" Style="{StaticResource MutedText}" Margin="8,0" FontWeight="Bold" />
                         </StackPanel>
                         <HierarchicalDataTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsBold}" Value="True">

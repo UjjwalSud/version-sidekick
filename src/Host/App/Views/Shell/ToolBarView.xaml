@@ -89,8 +89,8 @@
 
             <Rectangle Style="{StaticResource Divider}" />
             <Button c:Icon.Before="fetch" Content="Fetch" ToolTip="Fetch (Ctrl+Shift+F)" Command="{Binding Sync.FetchCommand}" VerticalAlignment="Center" />
-            <Button c:Icon.Before="down" Content="{Binding Sync.PullText}" ToolTip="Pull (Ctrl+Shift+L)" Command="{Binding Sync.PullCommand}" VerticalAlignment="Center" />
-            <Button c:Icon.Before="up" Content="{Binding Sync.PushText}" ToolTip="Push (Ctrl+Shift+P)" Command="{Binding Sync.PushCommand}" VerticalAlignment="Center" />
+            <Button c:Icon.Before="down" Content="{Binding Sync.PullText}" FontWeight="{Binding Sync.HasIncoming, Converter={StaticResource BoldWhen}}" ToolTip="Pull (Ctrl+Shift+L)" Command="{Binding Sync.PullCommand}" VerticalAlignment="Center" />
+            <Button c:Icon.Before="up" Content="{Binding Sync.PushText}" FontWeight="{Binding Sync.HasOutgoing, Converter={StaticResource BoldWhen}}" ToolTip="Push (Ctrl+Shift+P)" Command="{Binding Sync.PushCommand}" VerticalAlignment="Center" />
             <Rectangle Style="{StaticResource Divider}" />
             <Button c:Icon.Before="compare" Content="Review" ToolTip="Review incoming and outgoing commits" VerticalAlignment="Center"
                     Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.Incoming}" />

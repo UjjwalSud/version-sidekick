@@ -5,6 +5,7 @@ using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Changes;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Explorer;
+using VersionSidekick.Presentation.Output;
 using VersionSidekick.Presentation.Shell;
 
 namespace VersionSidekick.Tests.Presentation;
@@ -237,6 +238,15 @@ public class SampleWorkflowTests
         var failing = await OpenAsync("failing-remote");
         await failing.Sync.FetchCommand.ExecuteAsync(null);
         Assert.StartsWith("Sign-in to the remote failed", failing.Session.Notification);
+
+        // Each operation is a group with an empty line after it.
+        var lines = failing.Output.Lines.ToList();
+        var end = lines.FindIndex(l => l.Text.Length == 0);
+        Assert.EndsWith("Repository opened", lines[end - 1].Text);
+        Assert.Equal(("", OutputKind.Normal), (lines[^1].Text, lines[^1].Kind));
+        Assert.EndsWith("git fetch", lines[end + 1].Text);
+        Assert.Equal(OutputKind.Normal, lines[end + 1].Kind);
+        Assert.All(lines.Skip(end + 2).SkipLast(1), l => Assert.Equal(OutputKind.Error, l.Kind));
 
         await failing.Repositories.OpenAsync(SampleRepositories.MissingPath);
         Assert.Equal("failing-remote", failing.Session.RepositoryName);

@@ -6,6 +6,7 @@
     <v:VisibleWhenConverter x:Key="VisibleWhen" />
     <v:PixelsConverter x:Key="Pixels" />
     <v:IsNarrowConverter x:Key="IsNarrow" />
+    <v:BoldWhenConverter x:Key="BoldWhen" />
     <FontFamily x:Key="CodeFont">Cascadia Mono, Consolas</FontFamily>
 
     <Style x:Key="FocusRing">

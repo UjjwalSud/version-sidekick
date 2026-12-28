@@ -52,6 +52,7 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
     private string OperationName => Operation == PausedOperation.CherryPick ? "Cherry-pick" : Operation.ToString();
 
     [ObservableProperty] public partial string SyncText { get; private set; } = "";
+    [ObservableProperty] public partial bool HasCounts { get; private set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CommitCommand))]
@@ -87,6 +88,7 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
             _loading = false;
         }
         Operation = status.Operation;
+        HasCounts = status.Ahead + status.Behind > 0;
         SyncText = status.Upstream is null ? status.Ahead > 0 ? $"Not published · ↑ {status.Ahead}" : "Not published" : $"↓ {status.Behind} incoming · ↑ {status.Ahead} outgoing";
         if (isSame && _shown is not null)
         {

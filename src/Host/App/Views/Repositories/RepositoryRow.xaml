@@ -60,7 +60,7 @@
             </TextBlock>
 
             <TextBlock Grid.Column="3" Text="{Binding Branch}" ToolTip="{Binding Branch}" Style="{StaticResource MutedText}" Margin="8,0,0,0" />
-            <TextBlock Grid.Column="4" Text="{Binding SyncText}" Style="{StaticResource StatusText}" />
+            <TextBlock Grid.Column="4" Text="{Binding SyncText}" FontWeight="{Binding HasCounts, Converter={StaticResource BoldWhen}}" Style="{StaticResource StatusText}" />
             <TextBlock Grid.Column="5" Text="{Binding ChangesText}" Style="{StaticResource StatusText}" />
             <DockPanel Grid.Column="3" Grid.ColumnSpan="3" Margin="8,0,0,0" Visibility="{Binding Problem, Converter={StaticResource VisibleWhen}}">
                 <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" MinHeight="22" Content="Locate…" ToolTip="Choose the folder this repository was moved to"
