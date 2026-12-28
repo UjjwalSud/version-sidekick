@@ -3,9 +3,9 @@
 - **Ticket Number:** MG-0015
 - **Branch:** `main`
 - **Owner:** Engineering Owner
-- **Status:** In-Review
+- **Status:** Completed
 - **Last Verified:** 2026-12-27 (read against the current code)
-- **Last Checkpoint:** 2026-12-27, all changes done; waiting for the owner
+- **Last Checkpoint:** 2026-12-28, signed off
 
 ## Objective
 
@@ -81,7 +81,7 @@ This replaces the whole-line selection of `MG-0014`.
 - [x] Only one side has a selection, and both sides still scroll together.
 - [x] Selecting and scrolling in 30,000 lines stay smooth.
 - [x] All tests pass, with no build warnings.
-- [ ] The owner has tried dragging and copying in the real app.
+- [x] The owner has tried dragging and copying in the real app.
 
 ## Rollback
 
@@ -102,7 +102,7 @@ Run 2026-12-27.
 
 **Also fixed:** Windows wraps lines of more than about 9,600 characters, so the comparison showed the wrong part of them. Now it shows their start.
 
-**Not checked:** a real mouse. The tests call the same code with the place of the mouse. The owner tries it.
+**Checked by the owner, 2026-12-28:** selecting and copying with a real mouse works. The tests call the same code with the place of the mouse.
 
 ## Approval History
 
@@ -112,4 +112,5 @@ Run 2026-12-27.
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
+- **Owner Completion Sign-Off:** Signed off 2026-12-28
+- **Status:** Completed

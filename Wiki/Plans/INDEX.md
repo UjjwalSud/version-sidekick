@@ -11,5 +11,4 @@
 | Ticket | Plan |
 |---|---|
 | `MG-0009` | [First Downloadable Preview](Active/MG-0009--first-preview.plan.md) |
-| `MG-0015` | [Select Code Like in Notepad](Active/MG-0015--select-code-like-notepad.plan.md) |
-| `MG-0016` | [Show Unpushed Commits in History](Active/MG-0016--show-unpushed-commits.plan.md) |
+| `MG-0017` | [Try Again When Settings Cannot Be Saved](Active/MG-0017--retry-settings-save.plan.md) |

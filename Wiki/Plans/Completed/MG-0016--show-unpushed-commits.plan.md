@@ -2,7 +2,7 @@
 
 - **Ticket Number:** MG-0016
 - **Branch:** `main`
-- **Status:** In-Review
+- **Status:** Completed
 
 ## Current and Expected Behaviour
 
@@ -37,4 +37,4 @@ Run 2026-12-27: 0 build warnings, and 208 of 208 tests passed, together with `MG
 ## Approval
 
 - **Implementation:** Approved 2026-12-27
-- **Completion:** Pending
+- **Completion:** Signed off 2026-12-28

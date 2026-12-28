@@ -25,7 +25,7 @@
 | Settings damaged, unreadable, or saved by several windows at once | Pass (automated) |
 | Select and copy any part of the comparison; unpushed commits marked in History; start with a folder; add and remove the Explorer menu item (on a temporary registry key) | Pass (automated) |
 | The real Explorer menu | Pass (owner) |
-| Selecting part of a line with a real mouse | **Not checked** (`MG-0015`) |
+| Selecting part of a line with a real mouse | Pass (owner) |
 | 50 repositories in the list | Pass (window): refreshes in 4 to 6 s; the UI never paused longer than 0.9 s |
 | Private remote with saved credentials; sign-in window; real push; SSH key | **Not checked** (`FU-001`) |
 | 150% and 200% scaling; keyboard only; screen reader | **Not checked** (`FU-006`) |
