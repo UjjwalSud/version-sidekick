@@ -2,7 +2,7 @@
 
 - **Ticket Number:** MG-0017
 - **Branch:** `main`
-- **Status:** In-Review
+- **Status:** Completed
 
 ## Current and Expected Behaviour
 
@@ -54,4 +54,4 @@ Run 2026-12-28.
 ## Approval
 
 - **Implementation:** Approved 2026-12-28; CHG-003 added and approved 2026-12-28
-- **Completion:** Pending
+- **Completion:** Signed off 2026-12-28

@@ -11,4 +11,3 @@
 | Ticket | Plan |
 |---|---|
 | `MG-0009` | [First Downloadable Preview](Active/MG-0009--first-preview.plan.md) |
-| `MG-0017` | [Try Again When Settings Cannot Be Saved](Active/MG-0017--retry-settings-save.plan.md) |
