@@ -71,6 +71,35 @@
             <Setter Property="BorderBrush" Value="{DynamicResource LineSoft}" />
             <Setter Property="Height" Value="24" />
         </Style>
+
+        <DataTemplate x:Key="ImageSide">
+            <DockPanel>
+                <Border Style="{StaticResource SideTitle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,10,0"
+                                       Visibility="{Binding Source, ElementName=Picture, Converter={StaticResource VisibleWhen}}">
+                                <Run Text="{Binding Source.PixelWidth, ElementName=Picture, Mode=OneWay}" /><Run Text=" × " /><Run Text="{Binding Source.PixelHeight, ElementName=Picture, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Text="{Binding Size}" Style="{StaticResource MutedText}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Border>
+                <Grid>
+                    <!-- Large images shrink to fit; small ones keep their size. -->
+                    <Image x:Name="Picture" Source="{Binding Data, Converter={StaticResource Picture}}" Margin="16" AutomationProperties.Name="{Binding Title}"
+                           MaxWidth="{Binding Source.PixelWidth, RelativeSource={RelativeSource Self}}" MaxHeight="{Binding Source.PixelHeight, RelativeSource={RelativeSource Self}}" />
+                    <TextBlock x:Name="NoPicture" Style="{StaticResource EmptyText}" Text="This image cannot be shown."
+                               Visibility="{Binding Source, ElementName=Picture, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}" />
+                </Grid>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Data}" Value="{x:Null}">
+                    <Setter TargetName="NoPicture" Property="Text" Value="Empty" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource Editor}">
@@ -81,7 +110,8 @@
             <Border Style="{StaticResource Bar}" Height="30">
                 <DockPanel>
                     <c:Icon Kind="compare" Margin="0,0,5,0" />
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                Visibility="{Binding IsImage, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}">
                         <TextBlock Text="{Binding Content.Added, StringFormat=+{0}}" Foreground="{DynamicResource Good}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Content.Removed, StringFormat=−{0}}" Foreground="{DynamicResource Bad}" Margin="6,0,0,0" VerticalAlignment="Center" />
                         <Rectangle Style="{StaticResource Divider}" />
@@ -109,36 +139,48 @@
             </Border>
 
             <Grid>
-                <Grid Visibility="{Binding Settings.IsSideBySide, Converter={StaticResource VisibleWhen}}">
+                <Grid Visibility="{Binding IsImage, Converter={StaticResource VisibleWhen}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition MinWidth="80" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition MinWidth="80" />
                     </Grid.ColumnDefinitions>
-                    <DockPanel>
+                    <ContentControl Content="{Binding BeforeImage}" ContentTemplate="{StaticResource ImageSide}" Focusable="False" />
+                    <GridSplitter Grid.Column="1" Width="3" AutomationProperties.Name="Resize images" />
+                    <ContentControl Grid.Column="2" Content="{Binding AfterImage}" ContentTemplate="{StaticResource ImageSide}" Focusable="False" />
+                </Grid>
+                <Grid Visibility="{Binding IsImage, Converter={StaticResource VisibleWhen}, ConverterParameter=Not}">
+                    <Grid Visibility="{Binding Settings.IsSideBySide, Converter={StaticResource VisibleWhen}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition MinWidth="80" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition MinWidth="80" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <Border Style="{StaticResource SideTitle}">
+                                <TextBlock Text="{Binding Before, StringFormat=Before · {0}}" Style="{StaticResource MutedText}" />
+                            </Border>
+                            <c:CodeList x:Name="Left" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Left}"
+                                          AutomationProperties.Name="Before" b:ScrollBehavior.Partner="{Binding ElementName=Right}" />
+                        </DockPanel>
+                        <GridSplitter Grid.Column="1" Width="3" AutomationProperties.Name="Resize comparison" />
+                        <DockPanel Grid.Column="2">
+                            <Border Style="{StaticResource SideTitle}">
+                                <TextBlock Text="{Binding After, StringFormat=After · {0}}" Style="{StaticResource MutedText}" />
+                            </Border>
+                            <c:CodeList x:Name="Right" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Right}"
+                                          AutomationProperties.Name="After" b:ScrollBehavior.Partner="{Binding ElementName=Left}" />
+                        </DockPanel>
+                    </Grid>
+                    <DockPanel Visibility="{Binding Settings.IsUnified, Converter={StaticResource VisibleWhen}}">
                         <Border Style="{StaticResource SideTitle}">
-                            <TextBlock Text="{Binding Before, StringFormat=Before · {0}}" Style="{StaticResource MutedText}" />
+                            <TextBlock Style="{StaticResource MutedText}">
+                                <Run Text="{Binding Before, Mode=OneWay}" /><Run Text=" → " /><Run Text="{Binding After, Mode=OneWay}" />
+                            </TextBlock>
                         </Border>
-                        <c:CodeList x:Name="Left" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Left}"
-                                      AutomationProperties.Name="Before" b:ScrollBehavior.Partner="{Binding ElementName=Right}" />
-                    </DockPanel>
-                    <GridSplitter Grid.Column="1" Width="3" AutomationProperties.Name="Resize comparison" />
-                    <DockPanel Grid.Column="2">
-                        <Border Style="{StaticResource SideTitle}">
-                            <TextBlock Text="{Binding After, StringFormat=After · {0}}" Style="{StaticResource MutedText}" />
-                        </Border>
-                        <c:CodeList x:Name="Right" Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Right}"
-                                      AutomationProperties.Name="After" b:ScrollBehavior.Partner="{Binding ElementName=Left}" />
+                        <c:CodeList Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Unified}" AutomationProperties.Name="Unified" />
                     </DockPanel>
                 </Grid>
-                <DockPanel Visibility="{Binding Settings.IsUnified, Converter={StaticResource VisibleWhen}}">
-                    <Border Style="{StaticResource SideTitle}">
-                        <TextBlock Style="{StaticResource MutedText}">
-                            <Run Text="{Binding Before, Mode=OneWay}" /><Run Text=" → " /><Run Text="{Binding After, Mode=OneWay}" />
-                        </TextBlock>
-                    </Border>
-                    <c:CodeList Style="{StaticResource CodeList}" ItemsSource="{Binding Content.Unified}" AutomationProperties.Name="Unified" />
-                </DockPanel>
             </Grid>
         </DockPanel>
     </Grid>

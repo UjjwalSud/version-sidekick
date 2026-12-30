@@ -9,6 +9,12 @@ public class DummyChangeService(SampleStore store) : DummyServiceBase(store), IC
         return Diff(Find(repository).Files.Where(f => f.Staged == staged), file);
     }
 
+    public async Task<ImageVersions> GetImagesAsync(string repository, FileChange file, bool staged, CancellationToken ct = default)
+    {
+        await LocalAsync(ct);
+        return Images(Find(repository).Files.Where(f => f.Staged == staged), file);
+    }
+
     public Task StageAsync(string repository, IReadOnlyList<FileChange> files, CancellationToken ct = default) =>
         UpdateFilesAsync(repository, files, staged: false, f => Restage(f, true), ct);
 

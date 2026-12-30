@@ -21,6 +21,13 @@ public abstract class GitServiceBase(GitRunner runner)
         return result.ExitCode == 0 ? result.Output : throw GitErrors.Create(result);
     }
 
+    /// <summary>Reads a file as it would be checked out, also when Git LFS keeps it elsewhere. The name is one that Git knows, such as "HEAD:a.png".</summary>
+    protected async Task<byte[]> ReadFileAsync(string repository, string name, CancellationToken ct)
+    {
+        var (exitCode, output, error) = await Runner.RunForBytesAsync(repository, ["cat-file", "--filters", name], ct);
+        return exitCode == 0 ? output : throw GitErrors.Create(new GitResult(exitCode, "", error));
+    }
+
     /// <summary>Passes file names through standard input, because long lists exceed the Windows command-line limit.</summary>
     protected async Task RunOnFilesAsync(string repository, string[] command, IReadOnlyList<FileChange> files, CancellationToken ct)
     {

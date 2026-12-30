@@ -205,7 +205,8 @@ public static class SampleRepositories
     private static List<SampleCommit> History() =>
     [
         Commit("Return orders by id", "Rahul K.", Ago(3), [File("src/Services/OrderService.cs", ChangeKind.Modified)]),
-        Commit("Add order service", "Priya S.", Ago(6), [File("src/Services/OrderService.cs", ChangeKind.Added), File("src/Data/OrderRepository.cs", ChangeKind.Added)]),
+        Commit("Add order service", "Priya S.", Ago(6), [File("src/Services/OrderService.cs", ChangeKind.Added), File("src/Data/OrderRepository.cs", ChangeKind.Added),
+            new SampleFile(new FileChange("assets/logo.png", ChangeKind.Modified), "", Images: new ImageVersions(SampleImages.OldLogo, SampleImages.NewLogo))]),
         Commit("Add order models", "Priya S.", Ago(9), [File("src/Models/OrderModel.cs", ChangeKind.Added), File("src/Models/OrderStatus.cs", ChangeKind.Added)]),
         Commit("Initial commit", "Rahul K.", Ago(10), [File("README.md", ChangeKind.Added)]),
     ];

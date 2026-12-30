@@ -12,8 +12,10 @@ using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.App.Behaviors;
 using VersionSidekick.App.Controls;
+using VersionSidekick.App.Converters;
 using VersionSidekick.App.Services;
 using VersionSidekick.App.Views.Branches;
+using VersionSidekick.App.Views.Diffs;
 using VersionSidekick.App.Views.Dialogs;
 using VersionSidekick.App.Views.Shell;
 using VersionSidekick.App.Views.Worktrees;
@@ -80,6 +82,7 @@ public class MainWindowTests
 
         CheckDiffSidesScrollTogether(window, main);
         CheckCopy(window, main, desktop);
+        CheckImages(window, main);
         CheckOutput(window, main);
         CheckRepositories(main);
         CheckReordering(window, main);
@@ -204,6 +207,32 @@ public class MainWindowTests
         Pump(TimeSpan.FromMilliseconds(500));
         Assert.Null(left.Selection);
         CheckWideCharacters();
+    }
+
+    private static void CheckImages(Window window, MainViewModel main)
+    {
+        Wait(main.Repositories.OpenAsync(SampleRepositories.DefaultPath));
+        main.ShowCommand.Execute(DocumentKind.History);
+        var review = main.History.Review;
+        review.SelectedCommit = review.Commits.First(c => c.Subject == "Add order service");
+        Pump(TimeSpan.FromMilliseconds(300));
+        review.SelectedFile = review.Files.Single(f => f.Path == "assets/logo.png");
+        Pump(TimeSpan.FromMilliseconds(300));
+        Assert.All(new[] { "Before · Parent commit", $"After · {review.SelectedCommit.ShortHash}" }, title =>
+        {
+            var image = Find<Image>(window, i => i.IsVisible && System.Windows.Automation.AutomationProperties.GetName(i) == title)!;
+            Assert.Equal(160, ((BitmapSource)image.Source).PixelWidth);
+            Assert.InRange(image.ActualWidth, 50, 160);
+        });
+        Assert.Null(Find<CodeList>(window, c => c.IsVisible));
+        // The two sides share the whole width.
+        var sides = new[] { review.Diff.BeforeImage, review.Diff.AfterImage }.Select(i => Find<ContentControl>(window, c => c.IsVisible && ReferenceEquals(c.Content, i))!.ActualWidth).ToList();
+        Assert.Equal(sides[0], sides[1], tolerance: 1);
+        Assert.InRange(sides.Sum(), Find<DiffView>(window, d => d.IsVisible)!.ActualWidth - 5, double.MaxValue);
+
+        var converter = new PictureConverter();
+        foreach (var data in new byte[]?[] { null, [], [1, 2, 3], SampleImages.NewLogo[..60] })
+            Assert.Null(converter.Convert(data, typeof(ImageSource), null, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     /// <summary>Characters that are wider than others are still found where they are drawn.</summary>

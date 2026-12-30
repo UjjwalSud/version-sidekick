@@ -95,4 +95,7 @@ public abstract class DummyServiceBase(SampleStore store)
 
     protected static string Diff(IEnumerable<SampleFile> files, FileChange file) =>
         files.FirstOrDefault(f => f.Change.Path == file.Path)?.Diff ?? "";
+
+    protected static ImageVersions Images(IEnumerable<SampleFile> files, FileChange file) =>
+        files.FirstOrDefault(f => f.Change.Path == file.Path)?.Images ?? new ImageVersions(null, null);
 }

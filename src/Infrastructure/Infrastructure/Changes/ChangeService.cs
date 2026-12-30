@@ -19,6 +19,40 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
         return await RunAsync(repository, [.. DiffCommand, .. cached, "--", .. Paths(file)], ct: ct);
     }
 
+    public async Task<ImageVersions> GetImagesAsync(string repository, FileChange file, bool staged, CancellationToken ct = default)
+    {
+        if (file.Kind == ChangeKind.Conflicted)
+            return new ImageVersions(await ReadSideAsync(ConflictSide.Ours), await ReadSideAsync(ConflictSide.Theirs));
+
+        var oldPath = file.OldPath ?? file.Path;
+        var before = file.Kind is ChangeKind.Added or ChangeKind.Untracked ? null
+            : await ReadFileAsync(repository, staged ? $"HEAD:{oldPath}" : $":0:{oldPath}", ct);
+        var after = file.Kind == ChangeKind.Deleted ? null
+            : staged ? await ReadFileAsync(repository, $":0:{file.Path}", ct) : await ReadWorkingFileAsync();
+        return new ImageVersions(before, after);
+
+        // Git keeps "ours" as number 2 and "theirs" as number 3. A side that deleted the file has none.
+        async Task<byte[]?> ReadSideAsync(ConflictSide side)
+        {
+            var name = $":{(side == ConflictSide.Ours ? 2 : 3)}:{file.Path}";
+            var exists = (await Runner.RunAsync(repository, ["rev-parse", "--verify", "--quiet", name], ct: ct)).ExitCode == 0;
+            return exists ? await ReadFileAsync(repository, name, ct) : null;
+        }
+
+        async Task<byte[]?> ReadWorkingFileAsync()
+        {
+            var path = Path.Combine(repository, file.Path);
+            try
+            {
+                return File.Exists(path) ? await File.ReadAllBytesAsync(path, ct) : null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new GitException(GitErrorKind.Other, $"'{file.Path}' could not be read. {ex.Message}");
+            }
+        }
+    }
+
     public Task StageAsync(string repository, IReadOnlyList<FileChange> files, CancellationToken ct = default) =>
         RunOnFilesAsync(repository, ["add", "--all"], files, ct);
 

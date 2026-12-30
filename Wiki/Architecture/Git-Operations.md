@@ -15,6 +15,7 @@ VersionSidekick needs Git 2.32 or newer.
 | Operation in progress; worktree and its original | `rev-parse --path-format=absolute --git-dir --git-common-dir`. In a worktree the two differ. The first has the files that Git leaves during an operation |
 | File diff | `diff [--cached] -M -- <paths>` |
 | Untracked file diff | `diff --no-index -- /dev/null <path>` |
+| Image before and after a change | `cat-file --filters <name>`, read as bytes. The name is `HEAD:<path>` or `:0:<path>` (index); in a conflict `:2:<path>` (ours) and `:3:<path>` (theirs), after `rev-parse --verify --quiet` has shown that the side has the file. A file that is not staged is read from the disk. `--filters` also gets the real image when Git LFS keeps it, which can download it |
 | Stage | `add --all --pathspec-from-file=-` |
 | Unstage | `reset --quiet --pathspec-from-file=-` |
 | Discard | `restore`; new files: `clean --force`. Never deletes a repository inside the repository |
@@ -23,6 +24,7 @@ VersionSidekick needs Git 2.32 or newer.
 | History | `log -z --format=... --skip --max-count` |
 | Commit files | `show --diff-merges=first-parent --name-status` |
 | Commit file diff | `show --diff-merges=first-parent -- <paths>` |
+| Image before and after a commit | `cat-file --filters <commit>^:<path>` and `<commit>:<path>` |
 | Branches | `for-each-ref --format=... refs/heads refs/remotes` |
 | Create branch | `switch --create <name> --no-track <base>`; without checkout: `branch --no-track -- <name> <base>` |
 | New branch in a separate folder | `worktree add --quiet --no-track -b <name> <folder> <base>`. If it fails, `branch -D <name>`, because Git leaves the new branch behind |

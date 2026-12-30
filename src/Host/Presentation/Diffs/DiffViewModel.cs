@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace VersionSidekick.Presentation.Diffs;
 
 /// <summary>The comparison of one file.</summary>
@@ -10,6 +12,12 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     public DiffSettings Settings { get; } = settings;
 
     [ObservableProperty] public partial DiffContent Content { get; private set; } = DiffContent.Empty;
+    [ObservableProperty] public partial DiffImage? BeforeImage { get; private set; }
+    [ObservableProperty] public partial DiffImage? AfterImage { get; private set; }
+
+    /// <summary>True if the file is shown as two pictures instead of as code.</summary>
+    [ObservableProperty] public partial bool IsImage { get; private set; }
+
     [ObservableProperty] public partial bool HasFile { get; private set; }
     [ObservableProperty] public partial bool IsLoading { get; private set; }
     [ObservableProperty] public partial string Name { get; private set; } = "";
@@ -24,24 +32,26 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     public void Clear()
     {
         _loading?.Cancel();
-        _shown = default;
         HasFile = false;
         IsLoading = false;
-        Content = DiffContent.Empty;
+        SetContent(DiffContent.Empty);
     }
 
-    public Task ShowFileAsync(FileChange file, string before, string after, Func<CancellationToken, Task<string>> load)
+    /// <summary>Shows an image as two pictures, and any other file as code.</summary>
+    public Task ShowFileAsync(FileChange file, string before, string after,
+        Func<CancellationToken, Task<string>> load, Func<CancellationToken, Task<ImageVersions>> loadImages)
     {
         Location = session.CreatePath(file.Path);
         return ShowAsync(file.Path.Split('/')[^1], file.OldPath is null ? file.Path : $"{file.OldPath} → {file.Path}",
-            $"{file.Kind} file", before, after, load, showFileNames: false);
+            $"{file.Kind} file", before, after,
+            DiffImage.IsImage(file.Path) ? ct => ShowImagesAsync(file, loadImages, ct) : ct => ShowCodeAsync(load, showFileNames: false, ct));
     }
 
     /// <summary>Shows changes to several files as one diff.</summary>
     public Task ShowAllAsync(string name, string before, string after, Func<CancellationToken, Task<string>> load)
     {
         Location = null;
-        return ShowAsync(name, "All files", "Several files", before, after, load, showFileNames: true);
+        return ShowAsync(name, "All files", "Several files", before, after, ct => ShowCodeAsync(load, showFileNames: true, ct));
     }
 
     /// <summary>Copies the selected code, without line numbers, markers, headings and padding.</summary>
@@ -55,7 +65,7 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
 
     /// <summary>Cancels the previous load, so that a slow diff cannot replace a newer one.</summary>
     private async Task ShowAsync(string name, string path, string description, string before, string after,
-        Func<CancellationToken, Task<string>> load, bool showFileNames)
+        Func<CancellationToken, Task> show)
     {
         _loading?.Cancel();
         var current = _loading = new CancellationTokenSource();
@@ -64,28 +74,58 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
         IsLoading = true;
         try
         {
-            var text = await load(current.Token);
-            // Reloading the same comparison must not lose the user's place in it.
-            var shown = (session.Repository, path, before, after, text);
-            if (shown == _shown) return;
-            if (text.Length > MaxLength) text = DiffParser.TooLarge;
-            var content = await Task.Run(() => DiffParser.Parse(text, name, showFileNames), current.Token);
-            if (current.IsCancellationRequested) return;
-            Content = content;
-            _shown = shown;
+            await show(current.Token);
         }
         catch (OperationCanceledException)
         {
         }
         catch (GitException ex)
         {
-            _shown = default;
-            Content = DiffContent.Empty;
+            SetContent(DiffContent.Empty);
             session.ShowError(ex);
         }
         finally
         {
             if (_loading == current) IsLoading = false;
         }
+    }
+
+    private async Task ShowCodeAsync(Func<CancellationToken, Task<string>> load, bool showFileNames, CancellationToken ct)
+    {
+        var name = Name;
+        var text = await load(ct);
+        if (ct.IsCancellationRequested || IsShown(text, out var shown)) return;
+        if (text.Length > MaxLength) text = DiffParser.TooLarge;
+        var content = await Task.Run(() => DiffParser.Parse(text, name, showFileNames), ct);
+        if (ct.IsCancellationRequested) return;
+        SetContent(content);
+        _shown = shown;
+    }
+
+    private async Task ShowImagesAsync(FileChange file, Func<CancellationToken, Task<ImageVersions>> load, CancellationToken ct)
+    {
+        var images = await load(ct);
+        if (ct.IsCancellationRequested || IsShown($"{Hash(images.Before)} {Hash(images.After)}", out var shown)) return;
+        var isConflict = file.Kind == ChangeKind.Conflicted;
+        SetContent(DiffContent.Empty,
+            new DiffImage(isConflict ? "Ours" : $"Before · {Before}", images.Before),
+            new DiffImage(isConflict ? "Theirs" : $"After · {After}", images.After));
+        _shown = shown;
+
+        static string Hash(byte[]? data) => data is null ? "" : Convert.ToHexString(SHA256.HashData(data));
+    }
+
+    /// <summary>Reloading the same comparison must not lose the user's place in it.</summary>
+    private bool IsShown(string content, out (string?, string, string, string, string) shown)
+    {
+        shown = (session.Repository, Path, Before, After, content);
+        return shown == _shown;
+    }
+
+    /// <summary>Shows either code or two images.</summary>
+    private void SetContent(DiffContent content, DiffImage? before = null, DiffImage? after = null)
+    {
+        _shown = default;
+        (Content, BeforeImage, AfterImage, IsImage) = (content, before, after, before is not null);
     }
 }
