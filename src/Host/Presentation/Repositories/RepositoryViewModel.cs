@@ -12,7 +12,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
 
     public PathViewModel Location { get; } = new(path, session);
 
-    /// <summary>Tells repositories and group headings apart in the list.</summary>
+    /// <summary>Tells repositories and folder headings apart in the list.</summary>
     public bool IsGroup => false;
 
     /// <summary>What the user chose for this repository.</summary>
@@ -27,6 +27,12 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [ObservableProperty] public partial string SyncText { get; private set; } = "";
     [ObservableProperty] public partial bool HasCounts { get; private set; }
 
+    /// <summary>The number of incoming commits, as of the last fetch.</summary>
+    public int Incoming { get; private set; }
+
+    /// <summary>Whether the status has been read, successfully or not.</summary>
+    public bool IsLoaded => Branch != NotLoaded;
+
     [ObservableProperty] public partial string ChangesText { get; private set; } = "";
 
     /// <summary>True when there is something to pull, push or commit.</summary>
@@ -37,10 +43,10 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [NotifyCanExecuteChangedFor(nameof(LocateCommand))]
     public partial string Problem { get; private set; } = "";
 
-    /// <summary>Progress or result of the last fetch, or empty.</summary>
+    /// <summary>Progress or result of the last fetch or pull of several repositories, or empty.</summary>
     [ObservableProperty] public partial string FetchText { get; private set; } = "";
 
-    /// <summary>Why the last fetch failed, or null.</summary>
+    /// <summary>Why it failed or was left as it is, or null.</summary>
     [ObservableProperty] public partial string? FetchError { get; private set; }
 
     public bool IsFavourite => Entry.IsFavourite;
@@ -71,7 +77,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
 
     private bool CanLocate => IsIdle && Problem.Length > 0;
 
-    /// <summary>True if the name, group or path contains the text.</summary>
+    /// <summary>True if the name, folder or path contains the text.</summary>
     public bool Matches(string text)
     {
         var part = text.Trim();
@@ -93,13 +99,14 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
             : status.Ahead > 0 ? $"Not published · ↑ {status.Ahead}" : "Not published";
         ChangesText = changes switch { 0 => "Clean", 1 => "1 change", _ => $"{changes} changes" };
         HasCounts = status.Behind + status.Ahead > 0;
+        Incoming = status.Behind;
         NeedsAttention = changes > 0 || HasCounts;
         OnPropertyChanged(nameof(Summary));
     }
 
     public void ShowProblem(GitException error)
     {
-        (Branch, SyncText, ChangesText, HasCounts, NeedsAttention) = ("", "", "", false, false);
+        (Branch, SyncText, ChangesText, HasCounts, NeedsAttention, Incoming) = ("", "", "", false, false, 0);
         Problem = error.Kind == GitErrorKind.FolderNotFound ? "Folder not found" : ErrorText.For(error);
         OnPropertyChanged(nameof(Summary));
     }
@@ -110,7 +117,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
         OnPropertyChanged(nameof(Summary));
     }
 
-    /// <summary>The groups to choose from, and whether it can move, depend on the whole list.</summary>
+    /// <summary>The folders to choose from, and whether it can move, depend on the whole list.</summary>
     public void ListChanged()
     {
         MoveUpCommand.NotifyCanExecuteChanged();

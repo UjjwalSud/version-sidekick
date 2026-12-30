@@ -21,18 +21,22 @@
 | Push rejected or refused; switch, pull or stash that would lose work | Pass (automated) |
 | Long paths (with `core.longpaths`), non-English names, very large comparison | Pass (automated) |
 | 60,000 commits | Pass (window): opens in 0.7 s; the UI never paused longer than 0.2 s |
-| Repository list: find, add, group, locate, remove; refresh and fetch several, with failures and cancelling | Pass (automated) |
+| Repository list: find, add, locate, remove; refresh, fetch and pull several, with failures and cancelling | Pass (automated) |
+| Folders: create, rename, remove, reorder, empty ones, restart, and settings from before folders; dragging into, out of and between them | Pass (automated) |
+| Pull all: behind, up to date, commits on both sides, changes or a new file in the way, `pull.rebase` and `merge.autostash` set, not published, no branch, no remote | Pass (automated) |
 | Settings damaged, unreadable, or saved by several windows at once | Pass (automated) |
 | Select and copy any part of the comparison; unpushed commits marked in History; start with a folder; add and remove the Explorer menu item (on a temporary registry key) | Pass (automated) |
 | Pull on an unpublished branch; colours, groups and copying in Git Output; sideways wheel | Pass (automated) |
 | Order of the repositories in the explorer: dragging, menu, restart, and two windows | Pass (automated) |
-| Highlighted rows, bold names and the drop line, in both themes | Pass (window) |
+| Highlighted rows, bold names, folders, the drop line and the frame around a folder, in both themes | Pass (window) |
 | Dragging a repository with a real mouse | Pass (owner) |
 | Opening the minimized window | Pass (window): 10 of 10. Before `MG-0018`, 5 of 10 |
 | `Shift`+wheel, a real sideways wheel, and one click on the taskbar | Pass (owner) |
 | The real Explorer menu | Pass (owner) |
 | Selecting part of a line with a real mouse | Pass (owner) |
 | 50 repositories in the list | Pass (window): refreshes in 4 to 6 s; the UI never paused longer than 0.9 s |
+| Start with 50 small repositories, all in folders | Pass (measured without the window): the open one is ready in 0.35 to 0.5 s, about as fast as without folders, and all counts in 3 s |
+| Dragging into and out of folders with a real mouse | Signed off by the owner with `MG-0021`; no separate result recorded |
 | Push to GitHub and fetch from a private repository, with a saved sign-in | Pass (owner) |
 | Pull from a private repository; sign-in window; SSH key | **Not checked** (`FU-001`) |
 | 150% and 200% scaling; keyboard only; screen reader | **Not checked** (`FU-006`) |

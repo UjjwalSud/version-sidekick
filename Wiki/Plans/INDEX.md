@@ -12,4 +12,3 @@
 |---|---|
 | `MG-0009` | [First Downloadable Preview](Active/MG-0009--first-preview.plan.md) |
 | `MG-0019` | [Work on Two Branches at Once (Git Worktrees)](Active/MG-0019--git-worktrees.plan.md) |
-| `MG-0021` | [Repository Folders with Fetch All and Pull All](Active/MG-0021--repository-folders.plan.md) |

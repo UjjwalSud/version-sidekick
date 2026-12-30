@@ -21,6 +21,9 @@ public record AppSettings
 
     public IReadOnlyList<string> RecentRepositories { get; init; } = [];
 
+    /// <summary>The names of the user's folders for repositories, in their order. A repository's folder is its group.</summary>
+    public IReadOnlyList<string> Folders { get; init; } = [];
+
     /// <summary>The user's repository list, or null if it was never set up.</summary>
     public IReadOnlyList<RegisteredRepository>? Repositories { get; init; }
 }

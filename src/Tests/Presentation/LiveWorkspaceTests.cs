@@ -128,7 +128,7 @@ public sealed class LiveWorkspaceTests : IDisposable
     }
 
     [Fact]
-    public async Task The_order_in_the_explorer_is_kept_and_shared_with_other_windows()
+    public async Task The_order_and_folders_in_the_explorer_are_kept_and_shared_with_other_windows()
     {
         var paths = new List<string>();
         foreach (var name in new[] { "one", "two", "three" }) paths.Add(await _temp.CreateAsync(name));
@@ -139,11 +139,22 @@ public sealed class LiveWorkspaceTests : IDisposable
         await second.Repositories.OpenAsync(paths[1]);
         Assert.Equal(["one", "two", "three"], Titles(second));
 
-        first.Explorer.MoveCommand.Execute(new NodeMove(first.Explorer.Nodes[2], first.Explorer.Nodes[0]));
+        first.Explorer.MoveCommand.Execute(new NodeMove(first.Explorer.Nodes[2], null, first.Explorer.Nodes[0]));
         Assert.Equal(["three", "one", "two"], Titles(first));
         await second.ActivatedCommand.ExecuteAsync(null);
         Assert.Equal(["three", "one", "two"], Titles(second));
         Assert.Equal(["three", "one", "two"], Titles(Create()));
+
+        // Folders too, with an empty one.
+        second.Repositories.List.AddFolder("Shop");
+        second.Repositories.List.AddFolder("Empty");
+        second.Explorer.MoveCommand.Execute(new NodeMove(second.Explorer.Nodes.Single(n => n.Title == "one"), second.Explorer.Nodes[0], null));
+        await first.ActivatedCommand.ExecuteAsync(null);
+        foreach (var main in new[] { second, first, Create() })
+        {
+            Assert.Equal(["Shop", "Empty", "three", "two"], Titles(main));
+            Assert.Equal("one", Assert.Single(main.Explorer.Nodes[0].Children).Title);
+        }
 
         static IEnumerable<string> Titles(MainViewModel main) => main.Explorer.Nodes.Select(n => n.Title);
     }

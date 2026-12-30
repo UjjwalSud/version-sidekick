@@ -64,6 +64,7 @@ public partial class MainViewModel : ScreenViewModel
     {
         if ((folder ?? Repositories.Recent.FirstOrDefault()?.FullPath) is { } path) await Repositories.OpenAsync(path);
         if (Session.Repository is null) Show(DocumentKind.Repositories);
+        _ = Repositories.RefreshFoldersAsync();
         if (Session.Settings.LoadProblem is { } problem)
         {
             Session.Write(problem, OutputKind.Warning);

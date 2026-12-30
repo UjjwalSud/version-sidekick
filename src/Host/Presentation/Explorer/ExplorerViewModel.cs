@@ -1,6 +1,6 @@
 namespace VersionSidekick.Presentation.Explorer;
 
-/// <summary>The Repository Explorer panel: every repository in the user's order, and the pages and branches of the open one.</summary>
+/// <summary>The Repository Explorer panel: folders and repositories in the user's order, and the pages and branches of the open repository.</summary>
 public partial class ExplorerViewModel : ScreenViewModel
 {
     private readonly StashesViewModel _stashes;
@@ -20,10 +20,18 @@ public partial class ExplorerViewModel : ScreenViewModel
             // While another repository is being opened, the branches are still those of the last one.
             if (_loaded == Session.Repository) Refresh();
         };
+        repositories.StatusChanged += () =>
+        {
+            foreach (var node in Nodes.Where(n => n.Folder is not null)) node.Track = node.Folder!.Track;
+        };
         Refresh();
     }
 
     public BranchesViewModel Branches { get; }
+
+    public IRelayCommand NewFolderCommand => _repositories.NewFolderCommand;
+
+    protected override IEnumerable<IRelayCommand> Commands => Nodes.SelectMany(n => n.Folder?.SessionCommands ?? []);
 
     [ObservableProperty] public partial string Search { get; set; } = "";
     [ObservableProperty] public partial IReadOnlyList<TreeNodeViewModel> Nodes { get; private set; } = [];
@@ -56,11 +64,12 @@ public partial class ExplorerViewModel : ScreenViewModel
 
     private bool IsSearching => Search.Trim().Length > 0;
 
-    /// <summary>Runs when a repository is dropped in another place.</summary>
+    /// <summary>Runs when a repository or folder is dropped in another place.</summary>
     [RelayCommand(CanExecute = nameof(CanMove))]
     private void Move(NodeMove move)
     {
-        if (move.Node.Repository is { } repository) _repositories.List.MoveBefore(repository.FullPath, move.Before?.Repository?.FullPath);
+        if (move.Node.Folder is { } folder) _repositories.List.MoveFolder(folder.Name, move.Before?.Folder?.Name);
+        else if (move.Node.Repository is { } repository) _repositories.List.Move(repository.FullPath, move.Folder?.Folder?.Name, move.Before?.Repository?.FullPath);
     }
 
     partial void OnSearchChanged(string value) => Build();
@@ -71,7 +80,7 @@ public partial class ExplorerViewModel : ScreenViewModel
         string[] content =
         [
             _loaded ?? "", .. Branches.Find("", false).Concat(Branches.Find("", true)).Select(b => $"{b.Name} {b.IsCurrent} {b.Track}"),
-            $"{_stashes.Stashes.Count}", .. _repositories.GetInOrder().Select(r => r.FullPath),
+            $"{_stashes.Stashes.Count}", .. _repositories.List.GetFolders(), .. _repositories.GetInOrder().Select(r => $"{r.Entry.Group}|{r.FullPath}"),
         ];
         if (content.SequenceEqual(_content)) return;
         _content = content;
@@ -80,18 +89,33 @@ public partial class ExplorerViewModel : ScreenViewModel
 
     private void Build()
     {
-        var selected = All(Nodes).FirstOrDefault(n => n.IsSelected)?.Repository;
+        var selected = All(Nodes).FirstOrDefault(n => n.IsSelected);
+        var repositories = _repositories.GetInOrder();
+        if (IsSearching)
+        {
+            Nodes = [.. repositories.Where(r => r.IsOpen).Select(RepositoryNode)];
+            return;
+        }
         Nodes =
         [
-            .. _repositories.GetInOrder().Where(r => r.IsOpen || !IsSearching).Select(r => new TreeNodeViewModel(r.Name, "repo")
-            {
-                Repository = r,
-                IsBold = r.IsOpen,
-                IsSelected = r == selected,
-                Children = r.IsOpen ? OpenRepository() : [],
-                ActivateCommand = r.IsOpen ? null : r.OpenCommand,
-            }),
+            .. _repositories.List.GetFolders().Select(f => FolderNode(f, [.. repositories.Where(r => f.Equals(r.Entry.Group, StringComparison.OrdinalIgnoreCase))])),
+            .. repositories.Where(r => r.Entry.Group is null).Select(RepositoryNode),
         ];
+
+        TreeNodeViewModel FolderNode(string name, IReadOnlyList<RepositoryViewModel> inside)
+        {
+            var folder = new FolderViewModel(name, inside, Session, _repositories);
+            return Folder(name, false, [.. inside.Select(RepositoryNode)], key: $"folder {name}", folder, isSelected: selected?.Folder?.Name == name);
+        }
+
+        TreeNodeViewModel RepositoryNode(RepositoryViewModel repository) => new(repository.Name, "repo")
+        {
+            Repository = repository,
+            IsBold = repository.IsOpen,
+            IsSelected = repository == selected?.Repository,
+            Children = repository.IsOpen ? OpenRepository() : [],
+            ActivateCommand = repository.IsOpen ? null : repository.OpenCommand,
+        };
     }
 
     private List<TreeNodeViewModel> OpenRepository()
@@ -125,18 +149,23 @@ public partial class ExplorerViewModel : ScreenViewModel
     private static TreeNodeViewModel BranchNode(BranchViewModel branch) => new(branch.Name, "branch")
     {
         Branch = branch,
+        Track = branch.Track,
         IsActive = branch.IsCurrent,
         IsBold = branch.IsCurrent,
         IsMuted = branch.IsRemote,
         ActivateCommand = branch.SwitchCommand,
     };
 
-    private TreeNodeViewModel Folder(string title, bool forceOpen, IReadOnlyList<TreeNodeViewModel> children, string? key = null)
+    private TreeNodeViewModel Folder(string title, bool forceOpen, IReadOnlyList<TreeNodeViewModel> children, string? key = null,
+        FolderViewModel? folder = null, bool isSelected = false)
     {
         key ??= title;
         return new TreeNodeViewModel(title, "folder")
         {
             Children = children,
+            Folder = folder,
+            Track = folder?.Track ?? "",
+            IsSelected = isSelected,
             IsExpanded = forceOpen || !_collapsed.Contains(key),
             ExpandedChanged = expanded =>
             {

@@ -37,14 +37,14 @@ Each module has its own folder, with the same name, in every project where it ha
 
 | Module | Interface | Responsibility |
 |---|---|---|
-| `Repositories` | `IRepositoryService`, `IRecentRepositories` | Open, clone, init, find, status, identity, recent list. `WorkspaceList` in Presentation keeps the user's repository list through `ISettingsStore` |
+| `Repositories` | `IRepositoryService`, `IRecentRepositories` | Open, clone, init, find, status, identity, recent list. `WorkspaceList` in Presentation keeps the user's repository list and its folders through `ISettingsStore` |
 | `Changes` | `IChangeService` | Diff, stage, unstage, discard, commit |
 | `History` | `IHistoryService` | Commits, their files and diffs |
 | `Branches` | `IBranchService` | List, create, switch, delete, merge |
-| `Sync` | `ISyncService` | Fetch, pull, push, publish, incoming and outgoing previews |
+| `Sync` | `ISyncService` | Fetch, pull, pull forward for several repositories, push, publish, incoming and outgoing previews |
 | `Stashes` | `IStashService` | Save, list, apply, drop |
 | `Conflicts` | `IConflictService` | Resolve, continue and abort |
-| `Settings` | `ISettingsStore` | Theme, layout, tree or list view, editor, recent repositories and the repository list, saved in `settings.json`. It is in the `Data` folder next to the program, or if that folder cannot be written to, in `%LocalAppData%\VersionSidekick`. `DataFolder` decides, also for files added later. Each save applies only its own change to the latest file, under a lock shared by all windows, and keeps the previous version as `settings.json.bak`. A damaged file is kept as `settings.json.bad` and the backup is loaded. The dummy provider keeps settings in memory |
+| `Settings` | `ISettingsStore` | Theme, layout, tree or list view, editor, recent repositories, the repository list and its folders, saved in `settings.json`. It is in the `Data` folder next to the program, or if that folder cannot be written to, in `%LocalAppData%\VersionSidekick`. `DataFolder` decides, also for files added later. Each save applies only its own change to the latest file, under a lock shared by all windows, and keeps the previous version as `settings.json.bak`. A damaged file is kept as `settings.json.bad` and the backup is loaded. The dummy provider keeps settings in memory |
 
 - Code used by several modules in one project goes in its `Common` folder.
 - Enums are in `Domain/Enums/<Module>`.

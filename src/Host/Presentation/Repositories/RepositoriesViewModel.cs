@@ -4,6 +4,9 @@ namespace VersionSidekick.Presentation.Repositories;
 public partial class RepositoriesViewModel : DocumentViewModel
 {
     private const int RefreshLimit = 4;
+
+    /// <summary>The most repositories that a summary names.</summary>
+    private const int MaxNames = 3;
     private readonly IRepositoryService _repositories;
     private readonly ISyncService _sync;
     private readonly IRecentRepositories _recent;
@@ -22,13 +25,17 @@ public partial class RepositoriesViewModel : DocumentViewModel
         Picker = new RepositoryPickerViewModel(this);
         list.Changed += saved =>
         {
-            var known = _rows.Values.ToHashSet();
+            var folders = _rows.Values.ToDictionary(r => r, r => r.Entry.Group);
             Build();
-            _ = RefreshAsync([.. _rows.Values.Where(r => !known.Contains(r))]);
+            // New ones, and those just moved to a folder. The others are read by RefreshFoldersAsync, after the open repository.
+            _ = RefreshAsync([.. _rows.Values.Where(r => !folders.TryGetValue(r, out var folder) || (folder is null && r.Entry.Group is not null && !r.IsLoaded))]);
             if (!saved) session.Notify("Your repository list could not be saved. VersionSidekick will try again with the next change.");
         };
         Build();
     }
+
+    /// <summary>Raised when the status of a repository was read.</summary>
+    public event Action? StatusChanged;
 
     public WorkspaceList List { get; }
 
@@ -74,6 +81,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
         {
             row.BeginRefresh();
             row.ShowStatus(status);
+            StatusChanged?.Invoke();
         }
         return Task.CompletedTask;
     }
@@ -123,13 +131,34 @@ public partial class RepositoriesViewModel : DocumentViewModel
 
     public IReadOnlyList<GroupChoiceViewModel> GetGroupChoices(RepositoryViewModel row) =>
     [
-        .. List.GetGroups().Select(g => new GroupChoiceViewModel(g, () => List.SetGroup(row.FullPath, g), g.Equals(row.Entry.Group, StringComparison.OrdinalIgnoreCase))),
-        new GroupChoiceViewModel("No group", () => List.SetGroup(row.FullPath, null), row.Entry.Group is null),
-        new GroupChoiceViewModel("New group…", () =>
+        .. List.GetFolders().Select(f => new GroupChoiceViewModel(f, () => List.Move(row.FullPath, f, null), f.Equals(row.Entry.Group, StringComparison.OrdinalIgnoreCase))),
+        new GroupChoiceViewModel("No folder", () => List.Move(row.FullPath, null, null), row.Entry.Group is null),
+        new GroupChoiceViewModel("New folder…", () =>
         {
-            if (Session.Dialogs.Prompt("New group", $"Group for {row.Name}:", "Move") is { Length: > 0 } name) List.SetGroup(row.FullPath, name);
+            if (Session.Dialogs.Prompt("New folder", $"Folder for {row.Name}:", "Move") is { Length: > 0 } name) List.Move(row.FullPath, name, null);
         }),
     ];
+
+    [RelayCommand]
+    private void NewFolder()
+    {
+        if (Session.Dialogs.Prompt("New folder", "Name of the new folder:", "Create") is not { Length: > 0 } name) return;
+        if (!List.AddFolder(name)) Session.Notify($"There is already a folder named {name}.");
+    }
+
+    public void RenameFolder(string folder)
+    {
+        if (Session.Dialogs.Prompt("Rename folder", $"New name for {folder}:", "Rename") is { Length: > 0 } name) List.RenameFolder(folder, name);
+    }
+
+    public void RemoveFolder(string folder)
+    {
+        if (Session.Dialogs.Confirm("Remove folder", $"Remove {folder} from the list? Its repositories stay in the list, without a folder. Nothing on disk is deleted.", "Remove folder"))
+            List.RemoveFolder(folder);
+    }
+
+    /// <summary>Reads the status of the repositories in folders, which show their incoming commits.</summary>
+    public Task RefreshFoldersAsync() => RefreshAsync([.. _rows.Values.Where(r => r.Entry.Group is not null && !r.IsLoaded)]);
 
     /// <summary>Reads the status of several repositories in the background, a few at a time.</summary>
     public Task RefreshAsync(IReadOnlyList<RepositoryViewModel> rows)
@@ -147,41 +176,98 @@ public partial class RepositoriesViewModel : DocumentViewModel
         return RefreshAsync(_shown);
     }
 
-    /// <summary>Fetches one repository at a time, so that sign-in windows never pile up. One failure does not stop the others.</summary>
-    public async Task FetchAsync(IReadOnlyList<RepositoryViewModel> rows)
+    public Task FetchAsync(IReadOnlyList<RepositoryViewModel> rows)
+    {
+        int fetched = 0, noRemote = 0;
+        return RunEachAsync(rows, "git fetch", "Fetching", async (row, progress, ct) =>
+        {
+            // Git reports success when there is nothing to fetch from.
+            if ((await _sync.GetRemotesAsync(row.FullPath, ct)).Count == 0)
+            {
+                noRemote++;
+                row.ShowFetch("No remote");
+                return;
+            }
+            await _sync.FetchAsync(row.FullPath, progress, ct);
+            Session.SetFetched(row.FullPath);
+            fetched++;
+            row.ShowFetch("Fetched");
+        }, (failed, isCancelled) => new OperationResult(Describe(failed.Count, isCancelled),
+            failed.Count > 0 ? OutputKind.Error : isCancelled || fetched == 0 ? OutputKind.Warning : OutputKind.Normal));
+
+        string Describe(int failed, bool isCancelled)
+        {
+            if (rows.Count == 1 && !isCancelled)
+                return failed > 0 ? $"{rows[0].Name}: {rows[0].FetchError}" : noRemote > 0 ? $"{rows[0].Name} has no remote" : $"Fetched {rows[0].Name}";
+            List<string> problems = [];
+            if (failed > 0) problems.Add($"{failed} failed");
+            if (noRemote > 0) problems.Add(noRemote == 1 ? "1 has no remote" : $"{noRemote} have no remote");
+            var details = problems.Count > 0 ? $" {string.Join(", ", problems)}." : "";
+            return $"{(isCancelled ? "Cancelled. " : "")}Fetched {fetched} of {rows.Count}.{details}";
+        }
+    }
+
+    /// <summary>Pulls where the branch only has to move forward. Repositories that need more are left as they are and named in the summary.</summary>
+    public Task PullAsync(IReadOnlyList<RepositoryViewModel> rows)
+    {
+        List<string> pulled = [], upToDate = [], diverged = [], nothing = [];
+        return RunEachAsync(rows, "git pull", "Pulling", async (row, progress, ct) =>
+        {
+            var outcome = await _sync.PullForwardAsync(row.FullPath, progress, ct);
+            if (outcome != PullOutcome.NothingToPullFrom) Session.SetFetched(row.FullPath);
+            var (names, text, reason) = outcome switch
+            {
+                PullOutcome.Updated => (pulled, "Pulled", null),
+                PullOutcome.UpToDate => (upToDate, "Up to date", null),
+                PullOutcome.Diverged => (diverged, "Not pulled", "You and the remote both have new commits. Open the repository and pull it on its own."),
+                _ => (nothing, "Not pulled", "The branch has nothing to pull from, because it is not published."),
+            };
+            names.Add(row.Name);
+            row.ShowFetch(text, reason);
+            if (reason is not null) Session.Write($"{row.Name}: {reason}", OutputKind.Warning);
+        }, (failed, isCancelled) => new OperationResult(Describe(failed, isCancelled),
+            failed.Count > 0 ? OutputKind.Error : isCancelled || diverged.Count + nothing.Count > 0 ? OutputKind.Warning : OutputKind.Normal));
+
+        string Describe(IReadOnlyList<string> failed, bool isCancelled)
+        {
+            List<string> parts = [];
+            if (isCancelled) parts.Add("Cancelled.");
+            parts.Add(upToDate.Count == rows.Count ? "Already up to date." : $"Pulled {pulled.Count} of {rows.Count}.");
+            if (upToDate.Count > 0 && upToDate.Count < rows.Count) parts.Add(upToDate.Count == 1 ? "1 was already up to date." : $"{upToDate.Count} were already up to date.");
+            if (diverged.Count > 0) parts.Add($"{Names(diverged)} {(diverged.Count == 1 ? "needs its own pull." : "need their own pull.")}");
+            if (nothing.Count > 0) parts.Add($"{Names(nothing)} {(nothing.Count == 1 ? "has" : "have")} nothing to pull from.");
+            if (failed.Count > 0) parts.Add($"{Names(failed)} failed.");
+            return string.Join(' ', parts);
+        }
+
+        static string Names(IReadOnlyList<string> names) => names.Count <= MaxNames ? string.Join(", ", names) : $"{names.Count} repositories";
+    }
+
+    /// <summary>Runs an operation in one repository at a time, so that sign-in windows never pile up. One failure does not stop the others.</summary>
+    /// <param name="summarize">Gets the names of those that failed, and whether the user cancelled.</param>
+    private async Task RunEachAsync(IReadOnlyList<RepositoryViewModel> rows, string command, string doing,
+        Func<RepositoryViewModel, IProgress<string>, CancellationToken, Task> operation, Func<IReadOnlyList<string>, bool, OperationResult> summarize)
     {
         if (rows.Count == 0 || Session.IsBusy) return;
-        int fetched = 0, failed = 0, noRemote = 0;
+        List<string> failed = [];
         var isCancelled = false;
         foreach (var row in rows) row.ShowFetch("Waiting");
-        await Session.RunAsync(rows.Count == 1 ? $"git fetch in {rows[0].Name}" : $"git fetch in {rows.Count} repositories", Summarize, async ct =>
+        await Session.RunAsync(rows.Count == 1 ? $"{command} in {rows[0].Name}" : $"{command} in {rows.Count} repositories", () => summarize(failed, isCancelled), async ct =>
         {
             for (var i = 0; i < rows.Count && !isCancelled; i++)
             {
                 var row = rows[i];
-                var title = $"Fetching {i + 1} of {rows.Count}: {row.Name}";
+                var title = $"{doing} {i + 1} of {rows.Count}: {row.Name}";
                 Session.CreateProgress().Report(title);
-                row.ShowFetch("Fetching…");
+                row.ShowFetch($"{doing}…");
                 try
                 {
                     ct.ThrowIfCancellationRequested();
-                    // Git reports success when there is nothing to fetch from.
-                    if ((await _sync.GetRemotesAsync(row.FullPath, ct)).Count == 0)
-                    {
-                        noRemote++;
-                        row.ShowFetch("No remote");
-                    }
-                    else
-                    {
-                        await _sync.FetchAsync(row.FullPath, Session.CreateProgress($"{title} — "), ct);
-                        Session.SetFetched(row.FullPath);
-                        fetched++;
-                        row.ShowFetch("Fetched");
-                    }
+                    await operation(row, Session.CreateProgress($"{title} — "), ct);
                 }
                 catch (GitException ex)
                 {
-                    failed++;
+                    failed.Add(row.Name);
                     Session.Write($"{row.Name}: {ex.Message}", ErrorText.KindOf(ex));
                     row.ShowFetch("Failed", ErrorText.For(ex));
                 }
@@ -194,19 +280,6 @@ public partial class RepositoriesViewModel : DocumentViewModel
                 await RefreshRowAsync(row);
             }
         }, canCancel: true);
-
-        OperationResult Summarize() => new(Describe(), failed > 0 ? OutputKind.Error : isCancelled || fetched == 0 ? OutputKind.Warning : OutputKind.Normal);
-
-        string Describe()
-        {
-            if (rows.Count == 1 && !isCancelled)
-                return failed > 0 ? $"{rows[0].Name}: {rows[0].FetchError}" : noRemote > 0 ? $"{rows[0].Name} has no remote" : $"Fetched {rows[0].Name}";
-            List<string> problems = [];
-            if (failed > 0) problems.Add($"{failed} failed");
-            if (noRemote > 0) problems.Add(noRemote == 1 ? "1 has no remote" : $"{noRemote} have no remote");
-            var details = problems.Count > 0 ? $" {string.Join(", ", problems)}." : "";
-            return $"{(isCancelled ? "Cancelled. " : "")}Fetched {fetched} of {rows.Count}.{details}";
-        }
     }
 
     /// <summary>Rebuilds the rows from the list, the filter and the collapsed groups.</summary>
@@ -218,7 +291,12 @@ public partial class RepositoriesViewModel : DocumentViewModel
         if (!recent.SequenceEqual(Recent)) Recent = recent;
 
         var kept = entries.Select(e => e.Path).Concat(recent.Select(r => r.FullPath)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (Session.Repository is { } open) kept.Add(open);
+        if (Session.Repository is { } open)
+        {
+            kept.Add(open);
+            // Removed from the list, and so no longer in a folder.
+            if (!List.Contains(open)) GetRow(open).Entry = new RegisteredRepository(open);
+        }
         foreach (var path in _rows.Keys.Where(p => !kept.Contains(p)).ToList()) _rows.Remove(path);
         foreach (var row in _rows.Values)
         {
@@ -227,7 +305,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
         }
 
         var isSearching = Filter.Trim().Length > 0;
-        var unnamed = List.GetGroups().Count > 0 ? "No group" : "All repositories";
+        var unnamed = List.GetFolders().Count > 0 ? "No folder" : "All repositories";
         List<object> rows = [];
         List<RepositoryViewModel> shown = [];
         foreach (var group in GetAll().Where(r => (!IsFavouritesOnly || r.IsFavourite) && r.Matches(Filter))
@@ -323,6 +401,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
         {
             _refreshes.Release();
         }
+        StatusChanged?.Invoke();
     }
 
     private RepositoryViewModel GetRow(string path)

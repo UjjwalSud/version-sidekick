@@ -5,14 +5,14 @@ using System.Windows.Media.Imaging;
 
 namespace VersionSidekick.App.Controls;
 
-/// <summary>Drawn over a list while a row is dragged: a faint copy of the row at the mouse, and a line where it will land.</summary>
+/// <summary>Drawn over a list while a row is dragged: a faint copy of the row at the mouse, and a line where it will land, or a frame around the row it goes into.</summary>
 public class DragPreview : Adorner
 {
     private const double LineThickness = 2, Margins = 4, Padding = 5, PictureOpacity = 0.75;
     private readonly ImageSource _picture;
     private readonly Vector _grip;
     private Point _mouse;
-    private double? _line;
+    private Rect? _target;
 
     /// <param name="list">The list that the row belongs to.</param>
     /// <param name="row">What to copy.</param>
@@ -27,23 +27,26 @@ public class DragPreview : Adorner
     }
 
     /// <summary>Whether the row can be dropped here.</summary>
-    public bool HasLine => _line is not null;
+    public bool HasTarget => _target is not null;
 
-    /// <param name="mouse">Relative to the list, as is <paramref name="line"/>.</param>
-    /// <param name="line">Distance of the line from the top, or null for none.</param>
-    public void Update(Point mouse, double? line)
+    /// <param name="mouse">Relative to the list, as is <paramref name="target"/>.</param>
+    /// <param name="target">The row it goes into. Without a height it is a line between two rows. Null if it cannot be dropped here.</param>
+    public void Update(Point mouse, Rect? target)
     {
-        (_mouse, _line) = (mouse, line);
+        (_mouse, _target) = (mouse, target);
         InvalidateVisual();
     }
 
     protected override void OnRender(DrawingContext drawingContext)
     {
         var size = AdornedElement.RenderSize;
-        if (_line is { } line && size.Width > 2 * Margins && size.Height > LineThickness)
+        var brush = (Brush)FindResource("AccentText");
+        if (_target is { } target && size.Width > target.X + (2 * Margins) && size.Height > LineThickness)
         {
-            var top = Math.Clamp(line - (LineThickness / 2), 0, size.Height - LineThickness);
-            drawingContext.DrawRectangle((Brush)FindResource("AccentText"), null, new Rect(Margins, top, size.Width - (2 * Margins), LineThickness));
+            var left = target.X + Margins;
+            var width = size.Width - left - Margins;
+            if (target.Height > 0) drawingContext.DrawRectangle(null, new Pen(brush, LineThickness), new Rect(left, target.Y, width, target.Height));
+            else drawingContext.DrawRectangle(brush, null, new Rect(left, Math.Clamp(target.Y - (LineThickness / 2), 0, size.Height - LineThickness), width, LineThickness));
         }
         var picture = new Rect(_mouse - _grip, new Size(_picture.Width, _picture.Height));
         drawingContext.PushOpacity(PictureOpacity);

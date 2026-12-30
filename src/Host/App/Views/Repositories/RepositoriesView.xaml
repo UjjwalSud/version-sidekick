@@ -20,14 +20,7 @@
             <Separator />
             <MenuItem Header="{Binding FavouriteText}" Command="{Binding ToggleFavouriteCommand}" />
             <MenuItem Header="{Binding PinText}" Command="{Binding TogglePinCommand}" />
-            <MenuItem Header="Move to group" ItemsSource="{Binding GroupChoices}">
-                <MenuItem.ItemContainerStyle>
-                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                        <Setter Property="Header" Value="{Binding Title}" />
-                        <Setter Property="Command" Value="{Binding ChooseCommand}" />
-                    </Style>
-                </MenuItem.ItemContainerStyle>
-            </MenuItem>
+            <MenuItem Header="Move to folder" ItemsSource="{Binding GroupChoices}" ItemContainerStyle="{StaticResource FolderChoice}" />
             <Separator />
             <MenuItem Header="Locate…" Command="{Binding LocateCommand}" />
             <MenuItem Header="Remove from list" Command="{Binding RemoveCommand}" />
@@ -36,14 +29,17 @@
         <ContextMenu x:Key="GroupMenu">
             <MenuItem Header="Refresh" Command="{Binding RefreshCommand}" />
             <MenuItem Header="Fetch" Command="{Binding FetchCommand}" />
+            <MenuItem Header="Pull" Command="{Binding PullCommand}" />
             <Separator />
-            <MenuItem Header="Rename group…" Command="{Binding RenameCommand}" />
-            <MenuItem Header="Remove group…" Command="{Binding RemoveCommand}" />
+            <MenuItem Header="Rename folder…" Command="{Binding RenameCommand}" />
+            <MenuItem Header="Remove folder…" Command="{Binding RemoveCommand}" />
         </ContextMenu>
 
         <DataTemplate DataType="{x:Type p:RepositoryGroupViewModel}">
             <Border Background="{DynamicResource Toolbar}" Height="26" Padding="3,0">
                 <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="Pull" FontSize="11" Command="{Binding PullCommand}"
+                            ToolTip="Pull the repositories shown that only have to move forward, one at a time" />
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="Fetch" FontSize="11" Command="{Binding FetchCommand}" />
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="Refresh" FontSize="11" Command="{Binding RefreshCommand}" />
                     <ToggleButton Style="{StaticResource TreeExpander}" IsChecked="{Binding IsExpanded, Mode=OneWay}" Command="{Binding ToggleCommand}"

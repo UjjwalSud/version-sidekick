@@ -17,6 +17,28 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
         await RunAsync(repository, ["pull", "--progress", "--no-edit", .. merge], progress: progress, ct: ct);
     }
 
+    public async Task<PullOutcome> PullForwardAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        CheckRepository(repository);
+        if (!await HasUpstreamAsync(repository, ct)) return PullOutcome.NothingToPullFrom;
+        await FetchAsync(repository, progress, ct);
+        // The fetch may have found that the branch was deleted on the remote.
+        if (!await HasUpstreamAsync(repository, ct)) return PullOutcome.NothingToPullFrom;
+        var before = await GetHeadAsync();
+        try
+        {
+            // The user's own autostash setting could leave conflicts behind.
+            await RunAsync(repository, ["merge", "--ff-only", "--no-autostash", "@{upstream}"]);
+        }
+        catch (GitException ex) when (ex.Kind == GitErrorKind.Diverged)
+        {
+            return PullOutcome.Diverged;
+        }
+        return await GetHeadAsync() == before ? PullOutcome.UpToDate : PullOutcome.Updated;
+
+        async Task<string> GetHeadAsync() => (await Runner.RunAsync(repository, ["rev-parse", "--verify", "--quiet", "HEAD"])).Output;
+    }
+
     public Task PushAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default) =>
         RunAsync(repository, ["push", "--progress"], progress: progress, ct: ct);
 

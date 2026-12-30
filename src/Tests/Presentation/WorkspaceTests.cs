@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
+using VersionSidekick.Presentation.Explorer;
+using VersionSidekick.Presentation.Output;
 using VersionSidekick.Presentation.Repositories;
 using VersionSidekick.Presentation.Shell;
 
@@ -15,7 +17,7 @@ public class WorkspaceTests
     public async Task Repositories_are_shown_in_groups_with_their_status()
     {
         var main = await ShowAsync();
-        Assert.Equal(["Contoso (3)", "shop-api", "clean", "failing-remote", "Fabrikam (3)", "large-history", "merge-conflict", "moved-away", "No group (2)", "brand-new", "notes"], Titles(main));
+        Assert.Equal(["Contoso (3)", "shop-api", "clean", "failing-remote", "Fabrikam (3)", "large-history", "merge-conflict", "moved-away", "No folder (2)", "brand-new", "notes"], Titles(main));
 
         var shop = Row(main, "shop-api");
         Assert.Equal(("main", "↓ 3  ↑ 1", "4 changes", true), (shop.Branch, shop.SyncText, shop.ChangesText, shop.IsOpen));
@@ -58,7 +60,7 @@ public class WorkspaceTests
         Assert.Same(notes, Row(main, "notes"));
         Assert.Equal((true, "Unpin", "1 change"), (notes.IsFavourite, notes.PinText, notes.ChangesText));
 
-        Assert.Equal(["Contoso", "Fabrikam", "No group", "New group…"], notes.GroupChoices.Select(c => c.Title));
+        Assert.Equal(["Contoso", "Fabrikam", "No folder", "New folder…"], notes.GroupChoices.Select(c => c.Title));
         Assert.False(notes.GroupChoices[2].ChooseCommand.CanExecute(null));
         notes.GroupChoices[0].ChooseCommand.Execute(null);
         Assert.Equal("Contoso", notes.Entry.Group);
@@ -74,7 +76,7 @@ public class WorkspaceTests
         Assert.Contains("Fabrikam (4)", Titles(main));
         _desktop.Accept = true;
         Group(main, "Fabrikam").RemoveCommand.Execute(null);
-        Assert.Contains("No group (5)", Titles(main));
+        Assert.Contains("No folder (5)", Titles(main));
         Assert.False(Group(main, "").RenameCommand.CanExecute(null));
     }
 
@@ -93,10 +95,62 @@ public class WorkspaceTests
 
         await Row(main, "failing-remote").FetchCommand.ExecuteAsync(null);
         Assert.StartsWith("failing-remote: Sign-in", main.Session.Notification);
-        await Group(main, "No group").FetchCommand.ExecuteAsync(null);
+        await Group(main, "No folder").FetchCommand.ExecuteAsync(null);
         Assert.Equal("Fetched 0 of 2. 2 have no remote.", main.Session.Notification);
         await main.Repositories.RefreshShownCommand.ExecuteAsync(null);
         Assert.Equal("", Row(main, "clean").FetchText);
+    }
+
+    [Fact]
+    public async Task Pulling_a_folder_only_moves_forward_and_names_what_needs_attention()
+    {
+        var main = await ShowAsync();
+        var list = main.Repositories.List;
+        list.Move(Row(main, "shop-api").FullPath, "Shop", null);
+        list.Add([SampleRepositories.Folder + "shop-web"], "Shop");
+        await WaitUntil(() => Row(main, "shop-web").IsLoaded);
+        Assert.Equal(("Shop", "↓3"), (Shop().Title, Shop().Track));
+
+        await Shop().Folder!.FetchCommand.ExecuteAsync(null);
+        Assert.Equal("Fetched 2 of 2.", main.Session.Notification);
+        Assert.Equal("↓5", Shop().Track);
+
+        // The open repository has its own commit, and the other one only has to move forward.
+        await Shop().Folder!.PullCommand.ExecuteAsync(null);
+        Assert.Equal("Pulled 1 of 2. shop-api needs its own pull.", main.Session.Notification);
+        Assert.Equal(OutputKind.Warning, main.Output.Lines.Last(l => l.Text.Length > 0).Kind);
+        Assert.Equal(("Pulled", "↓ 0  ↑ 0"), (Row(main, "shop-web").FetchText, Row(main, "shop-web").SyncText));
+        Assert.Equal(("Not pulled", "↓ 4  ↑ 1"), (Row(main, "shop-api").FetchText, Row(main, "shop-api").SyncText));
+        Assert.StartsWith("You and the remote both have new commits", Row(main, "shop-api").FetchError);
+        Assert.Equal("↓4", Shop().Track);
+
+        await main.Repositories.PullAsync([Row(main, "shop-web")]);
+        Assert.Equal("Already up to date.", main.Session.Notification);
+        await main.Repositories.PullAsync(main.Repositories.GetAll());
+        Assert.Equal("Pulled 0 of 9. 4 were already up to date. shop-api needs its own pull. brand-new, notes have nothing to pull from. failing-remote, moved-away failed.",
+            main.Session.Notification);
+
+        // Nothing to do in an empty folder.
+        list.AddFolder("Empty");
+        var empty = main.Explorer.Nodes.Single(n => n.Title == "Empty").Folder!;
+        Assert.False(empty.PullCommand.CanExecute(null) || empty.FetchCommand.CanExecute(null));
+
+        TreeNodeViewModel Shop() => main.Explorer.Nodes.Single(n => n.Title == "Shop");
+    }
+
+    [Fact]
+    public async Task Folders_show_their_incoming_commits_from_the_start()
+    {
+        var main = Create();
+        await main.StartAsync();
+        Assert.Equal(["Contoso", "Fabrikam", "brand-new", "notes"], main.Explorer.Nodes.Select(n => n.Title));
+        await WaitUntil(() => main.Repositories.GetAll().Where(r => r.Entry.Group is not null).All(r => r.IsLoaded));
+        Assert.Equal(["↓3", ""], main.Explorer.Nodes.Take(2).Select(n => n.Track));
+        Assert.False(Row(main, "notes").IsLoaded);
+
+        // Moved to a folder, its status is needed too.
+        Row(main, "notes").GroupChoices[0].ChooseCommand.Execute(null);
+        await WaitUntil(() => Row(main, "notes").IsLoaded);
     }
 
     [Fact]
@@ -114,6 +168,19 @@ public class WorkspaceTests
         Assert.Equal("Cancelled. Fetched 1 of 8.", main.Session.Notification);
         Assert.Equal(("Fetched", "Skipped", "Skipped"), (Row(main, "shop-api").FetchText, Row(main, "clean").FetchText, Row(main, "notes").FetchText));
         Assert.True(Row(main, "clean").OpenCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Cancelling_a_pull_keeps_what_was_done()
+    {
+        var main = Create(simulateDelays: true);
+        await main.StartAsync();
+        var pull = main.Explorer.Nodes[0].Folder!.PullCommand.ExecuteAsync(null);
+        await WaitUntil(() => Row(main, "shop-api").FetchText == "Not pulled" && main.Session.Message.StartsWith("Pulling 2 of 3: clean"));
+        main.Sync.CancelCommand.Execute(null);
+        await pull;
+        Assert.Equal("Cancelled. Pulled 0 of 3. shop-api needs its own pull.", main.Session.Notification);
+        Assert.Equal(("Skipped", "Skipped"), (Row(main, "clean").FetchText, Row(main, "failing-remote").FetchText));
     }
 
     [Fact]
@@ -250,7 +317,7 @@ public class WorkspaceTests
     private static RepositoryViewModel Row(MainViewModel main, string name) => main.Repositories.GetAll().Single(r => r.Name == name);
 
     private static RepositoryGroupViewModel Group(MainViewModel main, string name) =>
-        main.Repositories.Rows.OfType<RepositoryGroupViewModel>().Single(g => g.Name == (name == "No group" ? "" : name));
+        main.Repositories.Rows.OfType<RepositoryGroupViewModel>().Single(g => g.Name == (name == "No folder" ? "" : name));
 
     private MainViewModel Create(bool simulateDelays = false) =>
         TestServices.Create(dummy: true, simulateDelays, _desktop).GetRequiredService<MainViewModel>();

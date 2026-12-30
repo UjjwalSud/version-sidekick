@@ -157,6 +157,7 @@ public class SettingsStore : ISettingsStore
         {
             var settings = text is null ? null : JsonSerializer.Deserialize<AppSettings>(text);
             var isComplete = settings?.RecentRepositories is { } recent && recent.All(p => p is not null)
+                && settings.Folders is { } folders && folders.All(f => f is not null)
                 && settings.Repositories?.All(r => r?.Path is not null) != false;
             return isComplete ? settings : null;
         }

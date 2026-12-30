@@ -9,6 +9,12 @@ public interface ISyncService
     Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default);
     Task FetchAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
     Task PullAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Fetches, then moves the current branch forward if that is all it takes. Never merges or rebases, and never touches uncommitted changes.
+    /// Only the fetch can be cancelled.
+    /// </summary>
+    Task<PullOutcome> PullForwardAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
     Task PushAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default);
     Task PublishBranchAsync(string repository, string remote, IProgress<string>? progress = null, CancellationToken ct = default);
 

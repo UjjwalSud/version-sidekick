@@ -280,7 +280,7 @@ public class SampleWorkflowTests
     public async Task Explorer_lists_pages_branches_and_repositories()
     {
         var main = await OpenAsync();
-        var root = main.Explorer.Nodes[0];
+        var root = Root();
         Assert.Equal(["Incoming / outgoing", "History", "Branches", "Stashes (1)"], root.Children.Select(n => n.Title));
         Assert.Equal(["Local (5)", "Remote (5)"], root.Children[2].Children.Select(n => n.Title));
 
@@ -291,16 +291,61 @@ public class SampleWorkflowTests
 
         root.Children[2].IsExpanded = false;
         await main.RefreshCommand.ExecuteAsync(null);
-        Assert.False(main.Explorer.Nodes[0].Children[2].IsExpanded);
+        Assert.False(Root().Children[2].IsExpanded);
         main.Explorer.Search = "dev";
         Assert.True(main.Explorer.Nodes[0].Children[0].IsExpanded);
         Assert.Equal(["dev", "origin/dev"], Leaves(main.Explorer.Nodes).Select(n => n.Title));
+
+        TreeNodeViewModel Root() => main.Explorer.Nodes[0].Children.Single(n => n.IsBold);
+    }
+
+    [Fact]
+    public async Task Explorer_shows_folders_with_their_repositories()
+    {
+        var main = await OpenAsync();
+        Assert.Equal(["Contoso: shop-api clean failing-remote", "Fabrikam: merge-conflict large-history moved-away", "brand-new", "notes"], Rows());
+
+        _desktop.Input = "Personal";
+        main.Explorer.NewFolderCommand.Execute(null);
+        Node("Contoso").Folder!.NewCommand.Execute(null); // There is one already.
+        Assert.Equal("There is already a folder named Personal.", main.Session.Notification);
+        Assert.Equal(["Contoso", "Fabrikam", "Personal", "brand-new", "notes"], main.Explorer.Nodes.Select(n => n.Title));
+
+        // Dragged into a folder, to a place in it, and out again.
+        Node("Fabrikam").IsExpanded = false;
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("notes"), Node("Personal"), null));
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("shop-api"), Node("Personal"), Node("notes")));
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("moved-away"), null, Node("brand-new")));
+        Assert.Equal(["Contoso: clean failing-remote", "Fabrikam: merge-conflict large-history", "Personal: shop-api notes", "moved-away", "brand-new"], Rows());
+        Assert.Equal(4, Node("shop-api").Children.Count);
+        Assert.False(Node("Fabrikam").IsExpanded);
+
+        Node("Personal").IsSelected = true;
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("Personal"), null, Node("Contoso")));
+        Node("Fabrikam").Folder!.MoveUpCommand.Execute(null);
+        Assert.Equal(["Personal", "Fabrikam", "Contoso"], main.Explorer.Nodes.Take(3).Select(n => n.Title));
+        Assert.True(Node("Personal").IsSelected);
+        Assert.False(Node("Contoso").Folder!.MoveDownCommand.CanExecute(null));
+
+        _desktop.Input = "Mine";
+        Node("Personal").Folder!.RenameCommand.Execute(null);
+        Node("Fabrikam").Folder!.RemoveCommand.Execute(null);
+        Assert.Contains("Nothing on disk is deleted", _desktop.Message);
+        Assert.Equal(["Mine: shop-api notes", "Contoso: clean failing-remote", "moved-away", "brand-new", "merge-conflict", "large-history"], Rows().Order(Comparer<string>.Create((_, _) => 0)));
+
+        // Removed from the list, the open repository is in no folder any more.
+        Node("shop-api").Repository!.RemoveCommand.Execute(null);
+        Assert.Equal("shop-api", main.Explorer.Nodes[^1].Title);
+
+        IEnumerable<string> Rows() => main.Explorer.Nodes.Select(n => n.Folder is null ? n.Title : $"{n.Title}: {string.Join(' ', n.Children.Select(c => c.Title))}");
+        TreeNodeViewModel Node(string name) => main.Explorer.Nodes.SelectMany(n => n.Folder is null ? [n] : n.Children.Prepend(n)).Single(n => n.Title == name);
     }
 
     [Fact]
     public async Task Explorer_shows_all_repositories_in_the_users_order()
     {
         var main = await OpenAsync();
+        foreach (var folder in new[] { "Contoso", "Fabrikam" }) main.Repositories.List.RemoveFolder(folder);
         string[] names = ["shop-api", "clean", "brand-new", "merge-conflict", "large-history", "failing-remote", "notes", "moved-away"];
         Assert.Equal(names, Titles());
         Assert.Equal("shop-api", Open().Title);
@@ -313,7 +358,7 @@ public class SampleWorkflowTests
 
         // Dragged, and moved from the menu. The selection stays on the repository.
         Node("notes").IsSelected = true;
-        main.Explorer.MoveCommand.Execute(new NodeMove(Node("notes"), Node("clean")));
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("notes"), null, Node("clean")));
         Assert.Equal(["shop-api", "notes", "clean"], Titles().Take(3));
         Assert.True(Node("notes").IsSelected);
         Assert.Equal(4, Open().Children.Count);
@@ -321,7 +366,7 @@ public class SampleWorkflowTests
         Assert.Equal(["notes", "shop-api"], Titles().Take(2));
         Assert.False(Node("notes").Repository!.MoveUpCommand.CanExecute(null));
         Assert.True(Node("notes").Repository!.MoveDownCommand.CanExecute(null));
-        main.Explorer.MoveCommand.Execute(new NodeMove(Node("notes"), null));
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("notes"), null, null));
         Assert.Equal("notes", Titles()[^1]);
         Assert.False(Node("notes").Repository!.MoveDownCommand.CanExecute(null));
 
