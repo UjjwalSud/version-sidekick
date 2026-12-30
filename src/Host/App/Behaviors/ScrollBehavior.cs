@@ -129,7 +129,7 @@ public static class ScrollBehavior
         if (e.ExtentHeightChange > 0) (e.OriginalSource as ScrollViewer)?.ScrollToEnd();
     }
 
-    private static ScrollViewer? FindScrollViewer(DependencyObject? element)
+    public static ScrollViewer? FindScrollViewer(DependencyObject? element)
     {
         if (element is null or ScrollViewer) return element as ScrollViewer;
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)

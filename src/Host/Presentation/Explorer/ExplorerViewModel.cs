@@ -1,14 +1,29 @@
 namespace VersionSidekick.Presentation.Explorer;
 
-/// <summary>The Repository Explorer panel.</summary>
-public partial class ExplorerViewModel(RepositorySession session, BranchesViewModel branches, StashesViewModel stashes, RepositoriesViewModel repositories)
-    : ScreenViewModel(session)
+/// <summary>The Repository Explorer panel: every repository in the user's order, and the pages and branches of the open one.</summary>
+public partial class ExplorerViewModel : ScreenViewModel
 {
+    private readonly StashesViewModel _stashes;
+    private readonly RepositoriesViewModel _repositories;
     private readonly HashSet<string> _collapsed = [];
+
+    /// <summary>The repository whose branches and stashes have loaded.</summary>
+    private string? _loaded;
     private string[] _content = [];
     private DocumentKind _document = DocumentKind.Incoming;
 
-    public BranchesViewModel Branches { get; } = branches;
+    public ExplorerViewModel(RepositorySession session, BranchesViewModel branches, StashesViewModel stashes, RepositoriesViewModel repositories) : base(session)
+    {
+        (Branches, _stashes, _repositories) = (branches, stashes, repositories);
+        repositories.List.Changed += _ =>
+        {
+            // While another repository is being opened, the branches are still those of the last one.
+            if (_loaded == Session.Repository) Refresh();
+        };
+        Refresh();
+    }
+
+    public BranchesViewModel Branches { get; }
 
     [ObservableProperty] public partial string Search { get; set; } = "";
     [ObservableProperty] public partial IReadOnlyList<TreeNodeViewModel> Nodes { get; private set; } = [];
@@ -18,11 +33,8 @@ public partial class ExplorerViewModel(RepositorySession session, BranchesViewMo
     public override Task LoadAsync(RepositoryStatus status)
     {
         Remote = status.Upstream is null ? "Not published" : $"Tracks {status.Upstream}";
-        // A refresh that finds nothing new must not disturb the tree.
-        string[] content = [Repository, .. Branches.Find("", false).Concat(Branches.Find("", true)).Select(b => $"{b.Name} {b.IsCurrent} {b.Track}"), $"{stashes.Stashes.Count}", .. repositories.Recent.Select(r => r.FullPath)];
-        if (content.SequenceEqual(_content)) return Task.CompletedTask;
-        _content = content;
-        Build();
+        _loaded = Repository;
+        Refresh();
         return Task.CompletedTask;
     }
 
@@ -40,12 +52,51 @@ public partial class ExplorerViewModel(RepositorySession session, BranchesViewMo
         (node?.ActivateCommand ?? node?.OpenCommand)?.Execute(null);
     }
 
+    private bool CanMove => !IsSearching;
+
+    private bool IsSearching => Search.Trim().Length > 0;
+
+    /// <summary>Runs when a repository is dropped in another place.</summary>
+    [RelayCommand(CanExecute = nameof(CanMove))]
+    private void Move(NodeMove move)
+    {
+        if (move.Node.Repository is { } repository) _repositories.List.MoveBefore(repository.FullPath, move.Before?.Repository?.FullPath);
+    }
+
     partial void OnSearchChanged(string value) => Build();
+
+    /// <summary>A refresh that finds nothing new must not disturb the tree.</summary>
+    private void Refresh()
+    {
+        string[] content =
+        [
+            _loaded ?? "", .. Branches.Find("", false).Concat(Branches.Find("", true)).Select(b => $"{b.Name} {b.IsCurrent} {b.Track}"),
+            $"{_stashes.Stashes.Count}", .. _repositories.GetInOrder().Select(r => r.FullPath),
+        ];
+        if (content.SequenceEqual(_content)) return;
+        _content = content;
+        Build();
+    }
 
     private void Build()
     {
-        if (Session.Repository is not { } repository) return;
-        var searching = Search.Trim().Length > 0;
+        var selected = All(Nodes).FirstOrDefault(n => n.IsSelected)?.Repository;
+        Nodes =
+        [
+            .. _repositories.GetInOrder().Where(r => r.IsOpen || !IsSearching).Select(r => new TreeNodeViewModel(r.Name, "repo")
+            {
+                Repository = r,
+                IsBold = r.IsOpen,
+                IsSelected = r == selected,
+                Children = r.IsOpen ? OpenRepository() : [],
+                ActivateCommand = r.IsOpen ? null : r.OpenCommand,
+            }),
+        ];
+    }
+
+    private List<TreeNodeViewModel> OpenRepository()
+    {
+        var searching = IsSearching;
         List<TreeNodeViewModel> children = [];
         if (!searching)
         {
@@ -60,21 +111,8 @@ public partial class ExplorerViewModel(RepositorySession session, BranchesViewMo
             Folder($"Local ({local.Count})", searching, [.. local.Select(BranchNode)], key: "Local"),
             Folder($"Remote ({remote.Count})", searching, [.. remote.Select(BranchNode)], key: "Remote"),
         ]));
-        if (!searching) children.Add(Page($"Stashes ({stashes.Stashes.Count})", "stash", DocumentKind.Stashes));
-
-        List<TreeNodeViewModel> nodes =
-        [
-            new(Session.RepositoryName, "repo")
-            {
-                IsBold = true, Children = children, Location = new PathViewModel(repository, Session),
-            },
-        ];
-        if (!searching)
-        {
-            nodes.Add(Folder("Other repositories", false, [.. repositories.Recent.Where(r => !r.IsOpen)
-                .Select(r => new TreeNodeViewModel(r.Name, "repo") { ActivateCommand = r.OpenCommand, Location = r.Location })]));
-        }
-        Nodes = nodes;
+        if (!searching) children.Add(Page($"Stashes ({_stashes.Stashes.Count})", "stash", DocumentKind.Stashes));
+        return children;
     }
 
     private TreeNodeViewModel Page(string title, string icon, DocumentKind document) => new(title, icon)

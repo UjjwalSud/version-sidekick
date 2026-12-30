@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Input;
 using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Presentation.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
@@ -294,6 +295,59 @@ public class SampleWorkflowTests
         main.Explorer.Search = "dev";
         Assert.True(main.Explorer.Nodes[0].Children[0].IsExpanded);
         Assert.Equal(["dev", "origin/dev"], Leaves(main.Explorer.Nodes).Select(n => n.Title));
+    }
+
+    [Fact]
+    public async Task Explorer_shows_all_repositories_in_the_users_order()
+    {
+        var main = await OpenAsync();
+        string[] names = ["shop-api", "clean", "brand-new", "merge-conflict", "large-history", "failing-remote", "notes", "moved-away"];
+        Assert.Equal(names, Titles());
+        Assert.Equal("shop-api", Open().Title);
+
+        // Opening does not move a repository, and only the open one has anything below it.
+        await OpenNodeAsync("notes");
+        Assert.Equal(names, Titles());
+        Assert.Equal("notes", Open().Title);
+        Assert.Equal(["notes"], main.Explorer.Nodes.Where(n => n.Children.Count > 0).Select(n => n.Title));
+
+        // Dragged, and moved from the menu. The selection stays on the repository.
+        Node("notes").IsSelected = true;
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("notes"), Node("clean")));
+        Assert.Equal(["shop-api", "notes", "clean"], Titles().Take(3));
+        Assert.True(Node("notes").IsSelected);
+        Assert.Equal(4, Open().Children.Count);
+        Node("notes").Repository!.MoveUpCommand.Execute(null);
+        Assert.Equal(["notes", "shop-api"], Titles().Take(2));
+        Assert.False(Node("notes").Repository!.MoveUpCommand.CanExecute(null));
+        Assert.True(Node("notes").Repository!.MoveDownCommand.CanExecute(null));
+        main.Explorer.MoveCommand.Execute(new NodeMove(Node("notes"), null));
+        Assert.Equal("notes", Titles()[^1]);
+        Assert.False(Node("notes").Repository!.MoveDownCommand.CanExecute(null));
+
+        // New ones come last.
+        _desktop.Folder = SampleRepositories.Folder + "shop-web";
+        await main.Repositories.BrowseCommand.ExecuteAsync(null);
+        Assert.Equal(["notes", "shop-web"], Titles().TakeLast(2));
+
+        // An open repository stays visible when it is removed from the list, until another one is opened.
+        Node("shop-api").Repository!.MoveDownCommand.Execute(null);
+        await OpenNodeAsync("clean");
+        Node("clean").Repository!.RemoveCommand.Execute(null);
+        Assert.Equal(["shop-web", "clean"], Titles().TakeLast(2));
+        Assert.Equal("clean", Open().Title);
+        Assert.False(Open().Repository!.MoveUpCommand.CanExecute(null) || Open().Repository!.MoveDownCommand.CanExecute(null));
+        await OpenNodeAsync("notes");
+        Assert.DoesNotContain("clean", Titles());
+
+        main.Explorer.Search = "main";
+        Assert.Equal(["notes"], Titles());
+        Assert.False(main.Explorer.MoveCommand.CanExecute(null));
+
+        List<string> Titles() => [.. main.Explorer.Nodes.Select(n => n.Title)];
+        TreeNodeViewModel Node(string name) => main.Explorer.Nodes.Single(n => n.Title == name);
+        TreeNodeViewModel Open() => main.Explorer.Nodes.Single(n => n.IsBold);
+        Task OpenNodeAsync(string name) => ((IAsyncRelayCommand)Node(name).ActivateCommand!).ExecuteAsync(null);
     }
 
     [Fact]

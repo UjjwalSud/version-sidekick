@@ -51,6 +51,8 @@ The reference does not show these version 1 features. They use the same styles.
 | Many changed files | Git Changes shows them in their folders or in one list, with a filter. While filtering, the buttons affect only the files shown |
 | Create repository; stash, view and drop | Repositories and Stashes documents |
 | Repository list | Repositories document: groups, filter, favourites, pins, status, refresh and fetch; **Find…** lists the repositories in a folder. Right-click a row for its other actions |
+| All repositories in the explorer | One list in the user's own order, new ones last. Drag a repository up or down, or right-click it for **Move up**, **Move down** and **Remove from list**. Only the open one has its pages and branches below it. While dragging, a faint copy of the row follows the mouse and a line shows where it will land; outside the list it cannot be dropped. `ReorderBehavior` handles the mouse, `DragPreview` draws, and the order is that of the saved list. The Repositories document and the quick switch sort by name |
+| Highlighted row | A tint (`Selected`) with a 3-pixel bar (`AccentText`) on the left. The current branch and the open repository are bold. Text colours are chosen to be easy to read on the tint: at least 4.2:1 for grey text |
 | Quick switch | Repository picker in the toolbar, or `Ctrl+R` |
 | Unpushed commits | Bold, with an **↑** in front, in History; the tooltip says "Not pushed yet" |
 | Counts of incoming and outgoing commits | Bold when above zero, everywhere they are shown |

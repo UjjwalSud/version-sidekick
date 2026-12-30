@@ -27,6 +27,31 @@ public class WorkspaceList(ISettingsStore settings, IRecentRepositories recent)
         Update(list => [.. list.Where(r => !IsSame(r.Path, path))]);
     }
 
+    /// <summary>Moves the repository in front of another one, or to the end if null. Does nothing if either is not listed any more.</summary>
+    public void MoveBefore(string path, string? before) => Update(list =>
+    {
+        if (list.FirstOrDefault(r => IsSame(r.Path, path)) is not { } moved || IsSame(path, before)) return list;
+        var others = list.Where(r => r != moved).ToList();
+        var place = before is null ? others.Count : others.FindIndex(r => IsSame(r.Path, before));
+        if (place < 0) return list;
+        others.Insert(place, moved);
+        return others;
+    });
+
+    /// <summary>Moves the repository down by the given number of places, or up if negative.</summary>
+    public void MoveBy(string path, int places) => Update(list =>
+    {
+        if (!CanMoveBy(list, path, places)) return list;
+        var others = list.ToList();
+        var place = others.FindIndex(r => IsSame(r.Path, path));
+        var moved = others[place];
+        others.RemoveAt(place);
+        others.Insert(place + places, moved);
+        return others;
+    });
+
+    public bool CanMoveBy(string path, int places) => CanMoveBy(GetAll(), path, places);
+
     public void SetFavourite(string path, bool value) => Change(path, r => r with { IsFavourite = value });
 
     public void SetPinned(string path, bool value) => Change(path, r => r with { IsPinned = value });
@@ -48,6 +73,12 @@ public class WorkspaceList(ISettingsStore settings, IRecentRepositories recent)
     {
         if (!IsSame(path, newPath)) recent.Remove(path);
         Change(path, r => r with { Path = newPath });
+    }
+
+    private static bool CanMoveBy(IReadOnlyList<RegisteredRepository> list, string path, int places)
+    {
+        var place = list.TakeWhile(r => !IsSame(r.Path, path)).Count();
+        return place < list.Count && place + places >= 0 && place + places < list.Count;
     }
 
     private static bool IsSame(string? first, string? second) => string.Equals(first, second, StringComparison.OrdinalIgnoreCase);

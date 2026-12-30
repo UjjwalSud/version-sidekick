@@ -16,3 +16,9 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0011` | [Git Changes Folder Tree](MG-0011--git-changes-folder-tree.plan.md) |
 | `MG-0012` | [Show Outgoing Commits for Unpublished Branches](MG-0012--unpublished-outgoing-commits.plan.md) |
 | `MG-0013` | [Keep Settings in a Data Folder Next to the App](MG-0013--data-folder.plan.md) |
+| `MG-0014` | [Copy Code, Explorer Menu and Fetch Message](MG-0014--copy-code-and-explorer-menu.plan.md) |
+| `MG-0015` | [Select Code Like in Notepad](MG-0015--select-code-like-notepad.plan.md) |
+| `MG-0016` | [Show Unpushed Commits in History](MG-0016--show-unpushed-commits.plan.md) |
+| `MG-0017` | [Try Again When Settings Cannot Be Saved](MG-0017--retry-settings-save.plan.md) |
+| `MG-0018` | [Daily Use Improvements](MG-0018--daily-use-improvements.plan.md) |
+| `MG-0020` | [Clearer Explorer and Highlights](MG-0020--clearer-explorer.plan.md) |
