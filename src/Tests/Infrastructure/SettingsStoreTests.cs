@@ -29,6 +29,7 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("null")]
     [InlineData("""{ "RecentRepositories": null }""")]
     [InlineData("""{ "Repositories": [ null ] }""")]
+    [InlineData("""{ "Folders": null }""")]
     public void A_damaged_file_is_set_aside_and_the_backup_is_loaded(string damaged)
     {
         var store = new SettingsStore(Settings);

@@ -24,6 +24,17 @@ public class DummySyncService(SampleStore store) : DummyServiceBase(store), ISyn
         Merge(repo, RequireUpstream(repo));
     }
 
+    public async Task<PullOutcome> PullForwardAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        var repo = Find(repository);
+        if (repo.Upstream is not { } upstream) return PullOutcome.NothingToPullFrom;
+        await FetchAsync(repository, progress, ct);
+        if (upstream.MissingFrom(repo.Current).Count == 0) return PullOutcome.UpToDate;
+        if (repo.Current.MissingFrom(upstream).Count > 0) return PullOutcome.Diverged;
+        Merge(repo, upstream);
+        return PullOutcome.Updated;
+    }
+
     public async Task PushAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default)
     {
         var repo = Find(repository);

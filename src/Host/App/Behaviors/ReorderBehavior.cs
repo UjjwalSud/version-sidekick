@@ -9,7 +9,7 @@ using VersionSidekick.Presentation.Explorer;
 
 namespace VersionSidekick.App.Behaviors;
 
-/// <summary>Lets the user drag the top rows of a tree to another place. The ViewModel only learns about the result.</summary>
+/// <summary>Lets the user drag repositories and folders in the explorer. The ViewModel only learns about the result.</summary>
 public sealed class ReorderBehavior
 {
     /// <summary>Close to the top or bottom, the tree scrolls while dragging.</summary>
@@ -25,7 +25,7 @@ public sealed class ReorderBehavior
     private readonly TreeView _tree;
     private TreeViewItem? _row;
     private TreeNodeViewModel? _node;
-    private TreeNodeViewModel? _before;
+    private NodeMove? _move;
     private Point _start;
     private DragPreview? _preview;
 
@@ -59,14 +59,14 @@ public sealed class ReorderBehavior
 
     public static ReorderBehavior? Of(TreeView tree) => (ReorderBehavior?)tree.GetValue(InstanceProperty);
 
-    /// <summary>Remembers the top row that was pressed, if any. Rows inside it cannot be dragged.</summary>
+    /// <summary>Remembers the row that was pressed, if it can be dragged.</summary>
     public void Press(DependencyObject? source, Point place)
     {
         Cancel();
         while (source is Visual and not (TreeViewItem or ToggleButton)) source = VisualTreeHelper.GetParent(source);
-        if (source is not TreeViewItem row || ItemsControl.ItemsControlFromItemContainer(row) != _tree) return;
+        if (source is not TreeViewItem { DataContext: TreeNodeViewModel { CanMove: true } node } row) return;
         if (GetMoveCommand(_tree)?.CanExecute(null) != true) return;
-        (_row, _node, _start) = (row, row.DataContext as TreeNodeViewModel, place);
+        (_row, _node, _start) = (row, node, place);
     }
 
     /// <summary>Shows the row at the mouse, and where it would land. Outside the tree it cannot be dropped.</summary>
@@ -89,20 +89,20 @@ public sealed class ReorderBehavior
         _tree.Cursor = Cursors.Arrow;
         if (place.Y < ScrollEdge) ScrollBehavior.FindScrollViewer(_tree)?.LineUp();
         else if (place.Y > _tree.ActualHeight - ScrollEdge) ScrollBehavior.FindScrollViewer(_tree)?.LineDown();
-        (_before, var line) = FindPlace(place.Y);
-        _preview.Update(place, line);
+        (_move, var target) = _node.Folder is null ? PlaceRepository(_node, place.Y) : PlaceFolder(_node, place.Y);
+        _preview.Update(place, target);
     }
 
     public void Drop()
     {
-        var move = _preview?.HasLine == true ? new NodeMove(_node!, _before) : null;
+        var move = _preview?.HasTarget == true ? _move : null;
         Cancel();
         if (move is not null) GetMoveCommand(_tree)?.Execute(move);
     }
 
     public void Cancel()
     {
-        (_row, _node, _before) = (null, null, null);
+        (_row, _node, _move) = (null, null, null);
         if (_preview is null) return;
         AdornerLayer.GetAdornerLayer(_tree)?.Remove(_preview);
         _preview = null;
@@ -136,18 +136,55 @@ public sealed class ReorderBehavior
         e.Handled = true;
     }
 
-    /// <summary>The top row that would follow, and where the line goes. An open repository counts with everything below it.</summary>
-    private (TreeNodeViewModel? Before, double Line) FindPlace(double place)
+    /// <summary>Folders stay above the repositories that are in none.</summary>
+    private (NodeMove Move, Rect Target) PlaceFolder(TreeNodeViewModel node, double place)
     {
-        var (next, bottom) = (0, 0.0);
-        for (var i = 0; i < _tree.Items.Count; i++)
+        var (before, line) = FindGap(_tree, place, n => n.Folder is not null);
+        return (new NodeMove(node, null, before), line);
+    }
+
+    private (NodeMove Move, Rect Target) PlaceRepository(TreeNodeViewModel node, double place)
+    {
+        foreach (var (folder, row, area) in GetRows(_tree).Where(r => r.Node.Folder is not null))
         {
-            // Rows far outside the view have no container.
-            if (_tree.ItemContainerGenerator.ContainerFromIndex(i) is not TreeViewItem { IsVisible: true } row) continue;
-            var top = row.TranslatePoint(new Point(), _tree).Y;
-            if (place < top + (row.ActualHeight / 2)) return ((TreeNodeViewModel)_tree.Items[i]!, top);
-            (next, bottom) = (i + 1, top + row.ActualHeight);
+            if (place < area.Top || place >= area.Bottom) continue;
+            // On the folder itself, it goes to the end of the folder.
+            var heading = ((FrameworkElement)row.Template.FindName("Row", row)).ActualHeight;
+            if (place < area.Top + heading || !folder.IsExpanded) return (new NodeMove(node, folder, null), new Rect(area.X, area.Y, area.Width, heading));
+            var (inside, insideLine) = FindGap(row, place, _ => true);
+            return (new NodeMove(node, folder, inside), insideLine);
         }
-        return (next < _tree.Items.Count ? (TreeNodeViewModel)_tree.Items[next]! : null, bottom);
+        var (before, line) = FindGap(_tree, place, n => n.Folder is null);
+        return (new NodeMove(node, null, before), line);
+    }
+
+    /// <summary>The row that would follow, and where the line goes. A row counts with everything below it.</summary>
+    private (TreeNodeViewModel? Before, Rect Line) FindGap(ItemsControl parent, double place, Func<TreeNodeViewModel, bool> isSibling)
+    {
+        TreeNodeViewModel? last = null;
+        var line = new Rect();
+        foreach (var (node, _, area) in GetRows(parent))
+        {
+            if (!isSibling(node))
+            {
+                // Repositories without a folder start below the last folder.
+                if (last is null) line = new Rect(area.X, area.Bottom, area.Width, 0);
+                continue;
+            }
+            if (place < area.Top + (area.Height / 2)) return (node, new Rect(area.X, area.Top, area.Width, 0));
+            (last, line) = (node, new Rect(area.X, area.Bottom, area.Width, 0));
+        }
+        // The next one can be far outside the view.
+        return (parent.Items.Cast<TreeNodeViewModel>().SkipWhile(n => last is not null && n != last).Skip(last is null ? 0 : 1).FirstOrDefault(isSibling), line);
+    }
+
+    /// <summary>The rows directly below, with their place in the tree. Those far outside the view have none.</summary>
+    private IEnumerable<(TreeNodeViewModel Node, TreeViewItem Row, Rect Area)> GetRows(ItemsControl parent)
+    {
+        for (var i = 0; i < parent.Items.Count; i++)
+        {
+            if (parent.ItemContainerGenerator.ContainerFromIndex(i) is TreeViewItem { IsVisible: true } row)
+                yield return ((TreeNodeViewModel)parent.Items[i]!, row, new Rect(row.TranslatePoint(new Point(), _tree), row.RenderSize));
+        }
     }
 }

@@ -1,6 +1,6 @@
 namespace VersionSidekick.Presentation.Repositories;
 
-/// <summary>The heading of a group of repositories. The name is empty for repositories without a group.</summary>
+/// <summary>The heading of a folder in the Repositories document. The name is empty for repositories without a folder.</summary>
 public partial class RepositoryGroupViewModel(string name, RepositorySession session, RepositoriesViewModel owner) : ObservableObject
 {
     public string Name { get; } = name;
@@ -12,14 +12,14 @@ public partial class RepositoryGroupViewModel(string name, RepositorySession ses
     public partial string Title { get; private set; } = "";
 
     /// <summary>Read out by screen readers.</summary>
-    public string Summary => $"Group {Title}";
+    public string Summary => $"Folder {Title}";
 
-    /// <summary>The group's repositories that match the filter.</summary>
+    /// <summary>The folder's repositories that match the filter.</summary>
     [ObservableProperty] public partial IReadOnlyList<RepositoryViewModel> Repositories { get; private set; } = [];
 
     [ObservableProperty] public partial bool IsExpanded { get; set; } = true;
 
-    public IEnumerable<IRelayCommand> SessionCommands => [FetchCommand];
+    public IEnumerable<IRelayCommand> SessionCommands => [FetchCommand, PullCommand];
 
     private bool IsIdle => !session.IsBusy;
 
@@ -44,16 +44,12 @@ public partial class RepositoryGroupViewModel(string name, RepositorySession ses
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private Task FetchAsync() => owner.FetchAsync(Repositories);
 
-    [RelayCommand(CanExecute = nameof(HasName))]
-    private void Rename()
-    {
-        if (session.Dialogs.Prompt("Rename group", $"New name for {Name}:", "Rename") is { Length: > 0 } newName) owner.List.RenameGroup(Name, newName);
-    }
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task PullAsync() => owner.PullAsync(Repositories);
 
     [RelayCommand(CanExecute = nameof(HasName))]
-    private void Remove()
-    {
-        if (session.Dialogs.Confirm("Remove group", $"The repositories in {Name} stay in the list, without a group.", "Remove group"))
-            owner.List.RenameGroup(Name, null);
-    }
+    private void Rename() => owner.RenameFolder(Name);
+
+    [RelayCommand(CanExecute = nameof(HasName))]
+    private void Remove() => owner.RemoveFolder(Name);
 }

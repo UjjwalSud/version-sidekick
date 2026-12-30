@@ -31,6 +31,7 @@ VersionSidekick needs Git 2.32 or newer.
 | Merge | `merge --no-edit <name>` |
 | Fetch | `fetch --progress` |
 | Pull | `pull --progress --no-edit`; adds `--no-rebase` only if the user has configured neither `pull.rebase`, `pull.ff` nor `branch.<name>.rebase` |
+| Pull all | In each repository: `fetch --progress`, then `merge --ff-only --no-autostash @{upstream}`. `rev-parse HEAD` before and after tells whether anything was new |
 | Push | `push --progress` |
 | Publish | `push --set-upstream <remote> HEAD` |
 | Incoming commits | `log HEAD..@{upstream}` |
@@ -51,7 +52,8 @@ Branch search filters the loaded list, opening Windows Explorer is a UI action, 
 - **File names are always exact.** `--literal-pathspecs` is added only when a command is given file names. Otherwise it breaks the user's hooks, and `stash push` leaves untracked files behind.
 - **During a rebase, Git swaps "ours" and "theirs".** The menu says which side is which.
 - **Only network operations can be cancelled.** Stopping a local write midway could leave a lock file behind.
-- **Several repositories** are fetched one at a time, so that sign-in windows never pile up, and refreshed 4 at a time.
+- **Several repositories** are fetched and pulled one at a time, so that sign-in windows never pile up, and refreshed 4 at a time.
+- **Pull all only moves forward** (`D-022`). A repository with commits of its own, or with uncommitted changes in the way, is left as it is, apart from the fetch. `--no-autostash` is needed because the user's own `merge.autostash` could otherwise leave a conflict.
 - **A listed folder must have its own `.git`.** Otherwise Git would use a repository further up.
 - **Passwords in addresses** are removed from error messages.
 

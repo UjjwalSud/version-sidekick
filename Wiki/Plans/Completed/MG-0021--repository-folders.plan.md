@@ -1,11 +1,11 @@
 # MG-0021 — Repository Folders with Fetch All and Pull All
 
 - **Ticket Number:** MG-0021
-- **Branch:** `main`
+- **Branch:** `feat/MG-0021-repository-folders`
 - **Owner:** Engineering Owner
-- **Status:** Awaiting-Approval
+- **Status:** Completed
 - **Last Verified:** 2026-12-30 (current code read; pulling tried in temporary repositories)
-- **Last Checkpoint:** None
+- **Last Checkpoint:** 2026-12-30, signed off
 
 ## Objective
 
@@ -93,8 +93,8 @@ The folder adds up the incoming commits of its repositories. Their status is rea
 | Operation | Command |
 |---|---|
 | Fetch | `fetch --progress` |
-| Compare | `rev-list --left-right --count HEAD...@{upstream}` |
 | Move forward | `merge --ff-only --no-autostash @{upstream}` |
+| Tell whether anything was new | `rev-parse HEAD`, before and after |
 
 ## Out of Scope
 
@@ -125,23 +125,23 @@ Starts after `MG-0020`, whose list and drag and drop it extends.
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | `Folders` in the settings and `WorkspaceList`: create, rename, remove, order, empty folders | Tests, with settings from the current version included | Pending |
-| CHG-002 | Folders in the explorer, with menus; the word **folder** in the Repositories document | ViewModel tests; seen in both themes | Pending |
-| CHG-003 | Drag into, out of and between folders, and reorder folders | ViewModel and window tests; a real drag checked by the owner | Pending |
-| CHG-004 | `PullForwardAsync` in both providers | Tests on temporary repositories for each case in both tables above | Pending |
-| CHG-005 | **Fetch all** and **Pull all**, with progress, summary and cancel | ViewModel tests, failures and cancelling included | Pending |
-| CHG-006 | Incoming count on folders | ViewModel test; start measured with 50 repositories | Pending |
-| CHG-007 | Wiki: Architecture Overview, Git Operations, Decisions, Design, End-to-End Checklist | Link check | Pending |
+| CHG-001 | `Folders` in the settings and `WorkspaceList`: create, rename, remove, order, empty folders | Tests, with settings from the current version included | Done |
+| CHG-002 | Folders in the explorer, with menus; the word **folder** in the Repositories document | ViewModel tests; seen in both themes | Done |
+| CHG-003 | Drag into, out of and between folders, and reorder folders | ViewModel and window tests; a real drag checked by the owner | Done |
+| CHG-004 | `PullForwardAsync` in both providers | Tests on temporary repositories for each case in both tables above | Done |
+| CHG-005 | **Fetch all** and **Pull all**, with progress, summary and cancel | ViewModel tests, failures and cancelling included | Done |
+| CHG-006 | Incoming count on folders | ViewModel test; start measured with 50 repositories | Done |
+| CHG-007 | Wiki: Architecture Overview, Git Operations, Decisions, Design, End-to-End Checklist | Link check | Done |
 
 ## Acceptance Criteria
 
-- [ ] Folders can be created, renamed, reordered and removed, and stay after a restart.
-- [ ] Repositories can be moved between folders by dragging and from the menu.
-- [ ] Existing groups appear as folders.
-- [ ] **Pull all** updates every repository that is only behind, and leaves all others as they were.
-- [ ] A failure in one repository does not stop the others, and the summary names it.
-- [ ] A folder shows its incoming commits.
-- [ ] All tests pass, with no build warnings.
+- [x] Folders can be created, renamed, reordered and removed, and stay after a restart.
+- [x] Repositories can be moved between folders by dragging and from the menu.
+- [x] Existing groups appear as folders.
+- [x] **Pull all** updates every repository that is only behind, and leaves all others as they were.
+- [x] A failure in one repository does not stop the others, and the summary names it.
+- [x] A folder shows its incoming commits.
+- [x] All tests pass, with no build warnings.
 
 ## Rollback
 
@@ -149,14 +149,22 @@ Revert the commit. Repositories keep their groups, because that part of the sett
 
 ## Verification Results
 
-Not started.
+Run on 2026-12-30, with Git 2.53 on Windows 11:
+
+- **Build:** no warnings. **Tests:** 222 of 222 passed.
+- **Pull all:** every case in both tables above is tested in temporary repositories, also with `pull.rebase`, `merge.ff` and `merge.autostash` set.
+- **Both themes:** folders, menus, the frame around a folder, the line between rows and the summary were seen in pictures of the window on sample data.
+- **Start with 50 repositories in folders:** the open one is ready in 0.35 to 0.5 s, about as fast as without folders, and all counts in 3 s. Measured without the window. At first the folders were read too early and slowed the start by up to 0.4 s; fixed.
+- **Not checked during the work:** dragging into and out of folders with a real mouse, and **Pull all** on repositories with a real remote server. Handed to the owner to try before signing off.
+
+Difference from the plan: Git itself refuses when both sides have new commits, so they are not counted first with `rev-list`.
 
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
-| v1 | | CHG-001 to CHG-007 | Pending |
+| v1 | 2026-12-30 | CHG-001 to CHG-007 | Approved |
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
+- **Owner Completion Sign-Off:** Signed off 2026-12-30

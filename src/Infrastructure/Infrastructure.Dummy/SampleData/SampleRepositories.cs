@@ -36,7 +36,7 @@ public static class SampleRepositories
         [Folder + "failing-remote"] = Clean(new GitException(GitErrorKind.Authentication,
             "fatal: Authentication failed for 'https://example.com/failing-remote.git/'")),
         [Folder + "notes"] = Notes(),
-        [Folder + "shop-web"] = Clean(),
+        [Folder + "shop-web"] = Behind(),
         [Folder + "shop-tools"] = Clean(),
     };
 
@@ -51,6 +51,14 @@ public static class SampleRepositories
     {
         var main = new SampleBranch("main", History());
         return new SampleRepository { Current = main, Locals = { main }, HasRemote = false, Files = { File("ideas.md", ChangeKind.Modified) } };
+    }
+
+    /// <summary>Has a new commit on the server that the next fetch brings in.</summary>
+    private static SampleRepository Behind()
+    {
+        var repo = Clean();
+        repo.NotFetched.Add(Commit("Add the checkout page", "Priya S.", Ago(0.01), [File("src/pages/Checkout.tsx", ChangeKind.Added)]));
+        return repo;
     }
 
     public static SampleRepository Clean(GitException? remoteError = null)

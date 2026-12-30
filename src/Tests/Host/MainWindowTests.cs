@@ -20,6 +20,7 @@ using VersionSidekick.Presentation.Output;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Dialogs;
+using VersionSidekick.Presentation.Explorer;
 using VersionSidekick.Presentation.Shell;
 
 namespace VersionSidekick.Tests.Host;
@@ -212,30 +213,42 @@ public class MainWindowTests
         Pump(TimeSpan.FromMilliseconds(100));
         var tree = Find<TreeView>(window)!;
         var reorder = ReorderBehavior.Of(tree)!;
-        var titles = Titles();
+        Assert.Equal(["Contoso: shop-api clean failing-remote", "Fabrikam: merge-conflict large-history moved-away", "brand-new", "notes"], Titles());
 
-        // In front of the first one, whose upper half is under the mouse.
+        // Into a folder: in front of its first repository, whose upper half is under the mouse, and on its name.
         Drag("notes", Top("shop-api") + 2);
-        Assert.Equal(["notes", .. titles.Where(t => t != "notes")], Titles());
+        Assert.Equal("Contoso: notes shop-api clean failing-remote", Titles()[0]);
+        Drag("notes", Top("Fabrikam") + 2);
+        Assert.Equal("Fabrikam: merge-conflict large-history moved-away notes", Titles()[1]);
 
         // The open repository counts with everything below it.
         Drag("notes", Top("clean") + Row("clean").ActualHeight - 2);
-        Assert.Equal("notes", Titles()[Titles().IndexOf("clean") + 1]);
+        Assert.Equal("Contoso: shop-api clean notes failing-remote", Titles()[0]);
+
+        // Out of the folder again, to the end.
         Find<ScrollViewer>(tree)!.ScrollToEnd();
         Pump(TimeSpan.FromMilliseconds(30));
-        Drag("notes", Math.Min(Top(Titles()[^1]) + 20, tree.ActualHeight - 1));
-        Assert.Equal("notes", Titles()[^1]);
+        Drag("notes", Math.Min(Top("brand-new") + Row("brand-new").ActualHeight + 20, tree.ActualHeight - 1));
+        Assert.Equal(["brand-new", "notes"], Titles()[2..]);
+
+        // A folder stays above the repositories that are in none.
+        Find<ScrollViewer>(tree)!.ScrollToHome();
+        Pump(TimeSpan.FromMilliseconds(30));
+        Drag("Fabrikam", Top("Contoso") + 2);
+        Assert.Equal(["Fabrikam", "Contoso", "brand-new", "notes"], main.Explorer.Nodes.Select(n => n.Title));
+        Drag("Fabrikam", Top("notes") + 2);
+        Assert.Equal(["Contoso", "Fabrikam", "brand-new", "notes"], main.Explorer.Nodes.Select(n => n.Title));
 
         // Outside the tree, cancelled, and rows that cannot be dragged: a branch, and the arrow of a repository.
-        titles = Titles();
+        var titles = Titles();
         Drag("notes", -20);
         Assert.Equal(titles, Titles());
         reorder.Press(Row("notes"), new Point());
         reorder.DragTo(new Point(20, 0));
-        Assert.True(Preview()!.HasLine);
+        Assert.True(Preview()!.HasTarget);
         Assert.Same(Cursors.Arrow, tree.Cursor);
         reorder.DragTo(new Point(tree.ActualWidth + 20, 20));
-        Assert.False(Preview()!.HasLine);
+        Assert.False(Preview()!.HasTarget);
         Assert.Same(Cursors.No, tree.Cursor);
         reorder.DragTo(new Point(20, 0));
         reorder.Cancel();
@@ -259,8 +272,11 @@ public class MainWindowTests
             Pump(TimeSpan.FromMilliseconds(30));
         }
 
-        List<string> Titles() => [.. main.Explorer.Nodes.Select(n => n.Title)];
-        TreeViewItem Row(string name) => (TreeViewItem)tree.ItemContainerGenerator.ContainerFromItem(main.Explorer.Nodes.Single(n => n.Title == name));
+        List<string> Titles() => [.. main.Explorer.Nodes.Select(n => n.Folder is null ? n.Title : $"{n.Title}: {string.Join(' ', n.Children.Select(c => c.Title))}")];
+        TreeViewItem Row(string name) => FindRow(tree, main.Explorer.Nodes, name)
+            ?? main.Explorer.Nodes.Where(n => n.Folder is not null).Select(n => FindRow(FindRow(tree, main.Explorer.Nodes, n.Title)!, n.Children, name)).First(r => r is not null)!;
+        TreeViewItem? FindRow(ItemsControl parent, IEnumerable<TreeNodeViewModel> nodes, string name) =>
+            nodes.SingleOrDefault(n => n.Title == name) is { } node ? (TreeViewItem?)parent.ItemContainerGenerator.ContainerFromItem(node) : null;
         double Top(string name) => Row(name).TranslatePoint(new Point(), tree).Y;
         DragPreview? Preview() => AdornerLayer.GetAdornerLayer(tree)!.GetAdorners(tree)?.OfType<DragPreview>().SingleOrDefault();
     }

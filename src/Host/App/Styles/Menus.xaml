@@ -110,6 +110,12 @@
         </Style.Triggers>
     </Style>
 
+    <!-- An entry of the menu "Move to folder". -->
+    <Style x:Key="FolderChoice" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+        <Setter Property="Header" Value="{Binding Title}" />
+        <Setter Property="Command" Value="{Binding ChooseCommand}" />
+    </Style>
+
     <!-- For any item with a Location: files and folders. -->
     <ContextMenu x:Key="LocationMenu">
         <MenuItem Header="Open in editor" Command="{Binding Location.OpenInEditorCommand}" Visibility="{Binding Location.IsFile, Converter={StaticResource VisibleWhen}}" />

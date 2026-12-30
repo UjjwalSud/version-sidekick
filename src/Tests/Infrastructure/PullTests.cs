@@ -41,6 +41,68 @@ public sealed class PullTests : LiveServices
     }
 
     [Fact]
+    public async Task Pull_forward_updates_a_branch_that_is_only_behind()
+    {
+        var (_, local, other) = await Temp.CreateWithRemoteAsync();
+        await CommitFileAsync(local, "mine.txt", "x", "Mine");
+        await GitAsync(local, "push");
+        await GitAsync(other, "pull");
+        Assert.Equal(PullOutcome.UpToDate, await Sync.PullForwardAsync(other));
+        await CommitFileAsync(local, "theirs.txt", "x", "Theirs");
+        await GitAsync(local, "push");
+
+        // Uncommitted work in other files stays, whatever the user's settings for pulling are.
+        await GitAsync(other, "config", "pull.rebase", "true");
+        await GitAsync(other, "config", "merge.ff", "false");
+        Write(other, "mine.txt", "my work");
+        Assert.Equal(PullOutcome.Updated, await Sync.PullForwardAsync(other));
+        Assert.Equal("my work", ReadFile(other, "mine.txt"));
+        Assert.Equal("Theirs", (await History.GetCommitsAsync(other, 0, 1))[0].Subject);
+
+        // Commits that are not pushed yet are no reason to stop.
+        await CommitFileAsync(other, "own.txt", "x", "Own");
+        Assert.Equal(PullOutcome.UpToDate, await Sync.PullForwardAsync(other));
+    }
+
+    [Theory]
+    [InlineData("shared.txt")]
+    [InlineData("theirs.txt")]
+    public async Task Pull_forward_never_touches_changes_in_the_way(string file)
+    {
+        var (_, local, other) = await Temp.CreateWithRemoteAsync();
+        await CommitFileAsync(other, "theirs.txt", "x", "Theirs");
+        await CommitFileAsync(other, "shared.txt", "their version", "Shared");
+        await GitAsync(other, "push");
+        await GitAsync(local, "config", "merge.autostash", "true");
+        await GitAsync(local, "config", "rebase.autostash", "true");
+        Write(local, file, "my work");
+        await FailsAsync(GitErrorKind.WouldOverwriteChanges, () => Sync.PullForwardAsync(local));
+        Assert.Equal("my work", ReadFile(local, file));
+        var status = await Repositories.GetStatusAsync(local);
+        Assert.Equal((0, 2, 0), (status.Ahead, status.Behind, status.Conflicted.Count));
+        Assert.Empty(await Stashes.GetStashesAsync(local));
+    }
+
+    [Fact]
+    public async Task Pull_forward_leaves_everything_else_alone()
+    {
+        var local = await DivergeAsync("mine.txt", "theirs.txt");
+        await GitAsync(local, "config", "pull.rebase", "true");
+        Write(local, "shared.txt", "my work");
+        Assert.Equal(PullOutcome.Diverged, await Sync.PullForwardAsync(local));
+        Assert.Equal((1, 1), await CountsAsync(local));
+        Assert.Equal("my work", ReadFile(local, "shared.txt"));
+
+        // Not published, no branch, no remote, and no commits.
+        await GitAsync(local, "switch", "--create", "topic", "--no-track");
+        Assert.Equal(PullOutcome.NothingToPullFrom, await Sync.PullForwardAsync(local));
+        await GitAsync(local, "switch", "--detach");
+        Assert.Equal(PullOutcome.NothingToPullFrom, await Sync.PullForwardAsync(local));
+        Assert.Equal(PullOutcome.NothingToPullFrom, await Sync.PullForwardAsync(await Temp.CreateAsync("empty")));
+        await FailsAsync(GitErrorKind.NotARepository, () => Sync.PullForwardAsync(Directory.CreateDirectory(Path.Combine(local, "inside")).FullName));
+    }
+
+    [Fact]
     public async Task Publish_sets_the_upstream()
     {
         var (remote, local, _) = await Temp.CreateWithRemoteAsync();

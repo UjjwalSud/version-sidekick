@@ -20,6 +20,9 @@ public partial class TreeNodeViewModel(string title, string icon) : ObservableOb
 
     [ObservableProperty] public partial bool IsExpanded { get; set; } = true;
 
+    /// <summary>Incoming and outgoing commits, or empty.</summary>
+    [ObservableProperty] public partial string Track { get; set; } = "";
+
     /// <summary>Called when the user expands or collapses the node.</summary>
     public Action<bool>? ExpandedChanged { get; init; }
 
@@ -37,6 +40,12 @@ public partial class TreeNodeViewModel(string title, string icon) : ObservableOb
 
     /// <summary>Set for repositories.</summary>
     public RepositoryViewModel? Repository { get; init; }
+
+    /// <summary>Set for the user's folders.</summary>
+    public FolderViewModel? Folder { get; init; }
+
+    /// <summary>Whether the user can drag it to another place.</summary>
+    public bool CanMove => Repository is not null || Folder is not null;
 
     partial void OnIsExpandedChanged(bool value) => ExpandedChanged?.Invoke(value);
 }

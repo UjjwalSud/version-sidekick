@@ -5,7 +5,7 @@
         <Border Style="{StaticResource Bar}" Padding="9,6">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="5,0,0,0">
-                    <TextBox Width="140" Tag="Group (optional)" Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Width="140" Tag="Folder (optional)" Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}" />
                     <Button Style="{StaticResource PrimaryButton}" Content="Add selected" Command="{Binding AddCommand}" Margin="5,0" />
                     <Button Style="{StaticResource OutlineButton}" Content="Cancel" Command="{Binding CloseCommand}" />
                 </StackPanel>
