@@ -5,7 +5,7 @@
 - **Owner:** Engineering Owner
 - **Status:** Completed
 - **Last Verified:** 2026-12-30 (current code read; Git's behaviour tried in temporary repositories)
-- **Last Checkpoint:** 2026-12-30, signed off
+- **Last Checkpoint:** 2026-12-30, signed off, with v7
 
 ## Objective
 
@@ -25,6 +25,7 @@ Have two branches open at the same time, each in its own folder and window. Git 
 | R8 | **Remove…** keeps the branch and its commits, and never deletes uncommitted changes. |
 | R9 | **Create branch…** is in the right-click menu of every branch, as in Visual Studio, with that branch as the base. The **+** button in the explorer header is removed. (v2) |
 | R10 | A branch that is open in a worktree has the worktree icon, not only the repository. Choosing a branch that is open in another folder opens that folder, instead of showing Git's error. (v3) |
+| R11 | **Remove from list…** asks first, and the repository leaves the explorer at once, also when it is the open one. (v7) |
 
 ## Current Implementation
 
@@ -128,6 +129,7 @@ The app starts itself with the new folder, and that window adds the folder to th
 | CHG-009 | v4: the right-click menu has the same words for every branch, also for one that is open in another folder | Tests; menu seen in both themes | Done |
 | CHG-010 | v5: **Open in Windows Explorer** in the right-click menu of a branch that has a worktree, and a more visible worktree icon: filled, in orange | ViewModel test; menu and icon seen in both themes | Done |
 | CHG-011 | v6: deleting a branch that is open in another folder is refused before the question, in red, and says what to do first | ViewModel test on a temporary repository, up to the delete that then works | Done |
+| CHG-012 | v7: **Remove from list…** asks first. If the repository is the open one, the most recent other one is opened, so that it leaves the explorer at once. Before, it stayed until the user opened another one (`MG-0020`) | ViewModel tests, also without agreement, with a moved folder and with the last repository | Done |
 
 ## Acceptance Criteria
 
@@ -157,6 +159,7 @@ Run on 2026-12-30, with Git 2.53 on Windows 11:
 Differences from the plan:
 
 - At the start, the status of every repository in the list is now read in the background, after the open one. Before, only those in folders were (`MG-0021`). Otherwise a worktree without a folder would have the normal icon until it is opened. The start was not measured again.
+- The last repository in the list stays on screen when it is removed, until another one is opened. The app has no view without a repository once one was open. The message says so.
 - For a bare original, Git reports its main branch as open in the bare folder, although it can be switched to. The app leaves that folder out.
 - `--quiet` is added, so that an error starts with its reason.
 - `core.longpaths` is set while removing. Otherwise Git would stop halfway at long paths, such as in `node_modules`.
@@ -172,6 +175,7 @@ Differences from the plan:
 | v4 | 2026-12-30 | CHG-009, the same right-click menu for every branch | Approved |
 | v5 | 2026-12-30 | CHG-010, asked for by the owner | Approved |
 | v6 | 2026-12-30 | CHG-011, reported by the owner while trying v5 | Approved |
+| v7 | 2026-12-30 | CHG-012, asked for by the owner in this ticket, after the sign-off of v6 | Approved |
 
 ## Completion Status
 

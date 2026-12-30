@@ -20,7 +20,9 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [NotifyPropertyChangedFor(nameof(IsFavourite), nameof(IsPinned), nameof(FavouriteText), nameof(PinText))]
     public partial RegisteredRepository Entry { get; set; } = new(path);
 
-    [ObservableProperty] public partial bool IsOpen { get; set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveCommand))]
+    public partial bool IsOpen { get; set; }
 
     [ObservableProperty] public partial string Branch { get; private set; } = NotLoaded;
 
@@ -74,7 +76,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     public IReadOnlyList<GroupChoiceViewModel> GroupChoices => owner.GetGroupChoices(this);
 
     /// <summary>Commands that must wait for the operation in progress.</summary>
-    public IEnumerable<IRelayCommand> SessionCommands => [OpenCommand, FetchCommand, LocateCommand];
+    public IEnumerable<IRelayCommand> SessionCommands => [OpenCommand, FetchCommand, LocateCommand, RemoveCommand];
 
     private bool IsIdle => !session.IsBusy;
 
@@ -83,6 +85,9 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     private bool CanMoveDown => owner.List.CanMoveBy(FullPath, 1);
 
     private bool CanLocate => IsIdle && Problem.Length > 0;
+
+    /// <summary>Removing the open repository opens another one, which has to wait for the operation in progress.</summary>
+    private bool CanRemove => IsIdle || !IsOpen;
 
     /// <summary>True if the name, folder or path contains the text.</summary>
     public bool Matches(string text)
@@ -158,6 +163,6 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [RelayCommand(CanExecute = nameof(CanMoveDown))]
     private void MoveDown() => owner.List.MoveBy(FullPath, 1);
 
-    [RelayCommand]
-    private void Remove() => owner.Remove(this);
+    [RelayCommand(CanExecute = nameof(CanRemove))]
+    private Task RemoveAsync() => owner.RemoveAsync(this);
 }

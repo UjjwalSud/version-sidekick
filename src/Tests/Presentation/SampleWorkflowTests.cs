@@ -333,9 +333,10 @@ public class SampleWorkflowTests
         Assert.Contains("Nothing on disk is deleted", _desktop.Message);
         Assert.Equal(["Mine: shop-api notes", "Contoso: clean failing-remote", "moved-away", "brand-new", "merge-conflict", "large-history"], Rows().Order(Comparer<string>.Create((_, _) => 0)));
 
-        // Removed from the list, the open repository is in no folder any more.
-        Node("shop-api").Repository!.RemoveCommand.Execute(null);
-        Assert.Equal("shop-api", main.Explorer.Nodes[^1].Title);
+        // Removed from the list, the open repository leaves its folder.
+        await Node("shop-api").Repository!.RemoveCommand.ExecuteAsync(null);
+        Assert.Contains("Mine: notes", Rows());
+        Assert.DoesNotContain(main.Explorer.Nodes, n => n.Title == "shop-api");
 
         IEnumerable<string> Rows() => main.Explorer.Nodes.Select(n => n.Folder is null ? n.Title : $"{n.Title}: {string.Join(' ', n.Children.Select(c => c.Title))}");
         TreeNodeViewModel Node(string name) => main.Explorer.Nodes.SelectMany(n => n.Folder is null ? [n] : n.Children.Prepend(n)).Single(n => n.Title == name);
@@ -375,15 +376,26 @@ public class SampleWorkflowTests
         await main.Repositories.BrowseCommand.ExecuteAsync(null);
         Assert.Equal(["notes", "shop-web"], Titles().TakeLast(2));
 
-        // An open repository stays visible when it is removed from the list, until another one is opened.
-        Node("shop-api").Repository!.MoveDownCommand.Execute(null);
-        await OpenNodeAsync("clean");
-        Node("clean").Repository!.RemoveCommand.Execute(null);
-        Assert.Equal(["shop-web", "clean"], Titles().TakeLast(2));
-        Assert.Equal("clean", Open().Title);
-        Assert.False(Open().Repository!.MoveUpCommand.CanExecute(null) || Open().Repository!.MoveDownCommand.CanExecute(null));
+        // Removing the open repository opens the most recent other one, but only if the user agrees.
         await OpenNodeAsync("notes");
+        await OpenNodeAsync("clean");
+        _desktop.Accept = false;
+        await Node("clean").Repository!.RemoveCommand.ExecuteAsync(null);
+        Assert.Equal(("Remove from list", "clean"), (_desktop.Asked[^1], Open().Title));
+        _desktop.Accept = true;
+        await Node("clean").Repository!.RemoveCommand.ExecuteAsync(null);
+        Assert.Equal(("notes", SampleRepositories.Folder + "notes"), (Open().Title, main.Session.Repository));
+        Assert.Equal("Removed clean from the list and opened notes. No files were changed.", main.Session.Notification);
         Assert.DoesNotContain("clean", Titles());
+
+        // Those that cannot be opened are skipped. The last one stays on screen, because there is nothing else to show.
+        while (main.Repositories.GetAll().FirstOrDefault(r => !r.IsOpen && r.FullPath != SampleRepositories.MissingPath) is { } other)
+            await other.RemoveCommand.ExecuteAsync(null);
+        await Node("notes").Repository!.RemoveCommand.ExecuteAsync(null);
+        Assert.Equal("Removed notes from the list. It stays on screen until you open another repository.", main.Session.Notification);
+        Assert.Equal(["moved-away", "notes"], Titles());
+        Assert.Equal("notes", Open().Title);
+        Assert.False(Open().Repository!.MoveUpCommand.CanExecute(null) || Open().Repository!.MoveDownCommand.CanExecute(null));
 
         main.Explorer.Search = "main";
         Assert.Equal(["notes"], Titles());

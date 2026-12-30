@@ -130,10 +130,36 @@ public partial class RepositoriesViewModel : DocumentViewModel
         });
     }
 
-    public void Remove(RepositoryViewModel row)
+    /// <summary>Takes a repository off the list, after a question. If it is the open one, another one is opened instead.</summary>
+    public async Task RemoveAsync(RepositoryViewModel row)
     {
-        List.Remove(row.FullPath);
-        Session.Notify($"Removed {row.Name} from the list. Its files were not changed.");
+        if (!Session.Dialogs.Confirm("Remove from list", $"Remove {row.Name} from the list? Its folder stays on this computer and nothing in it changes. You can open it again later.", "Remove")) return;
+        if (!row.IsOpen)
+        {
+            List.Remove(row.FullPath);
+            Session.Notify($"Removed {row.Name} from the list. Its files were not changed.");
+            return;
+        }
+
+        var result = $"Removed {row.Name} from the list. It stays on screen until you open another repository.";
+        await Session.RunAsync($"Remove {row.Name} from the list", () => result, async _ =>
+        {
+            // The most recent one first. One that cannot be opened, such as a moved folder, is skipped.
+            var others = Recent.Where(r => List.Contains(r.FullPath)).Concat(GetInOrder()).Distinct().Where(r => r != row).ToList();
+            foreach (var other in others)
+            {
+                try
+                {
+                    await OpenCoreAsync(other.FullPath);
+                    result = $"Removed {row.Name} from the list and opened {other.Name}. No files were changed.";
+                    break;
+                }
+                catch (GitException)
+                {
+                }
+            }
+            List.Remove(row.FullPath);
+        });
     }
 
     public IReadOnlyList<GroupChoiceViewModel> GetGroupChoices(RepositoryViewModel row) =>
