@@ -6,18 +6,18 @@
     <SolidColorBrush x:Key="Line" Color="#414950" />
     <SolidColorBrush x:Key="LineSoft" Color="#303840" />
     <SolidColorBrush x:Key="Text" Color="#E0E5E9" />
-    <SolidColorBrush x:Key="Muted" Color="#9DAAB6" />
+    <SolidColorBrush x:Key="Muted" Color="#AFBBC6" />
     <SolidColorBrush x:Key="Accent" Color="#187B87" />
-    <SolidColorBrush x:Key="AccentText" Color="#8CD1D7" />
+    <SolidColorBrush x:Key="AccentText" Color="#A4E2E7" />
     <SolidColorBrush x:Key="AccentSoft" Color="#28494D" />
     <SolidColorBrush x:Key="AccentHover" Color="#0B5964" />
-    <SolidColorBrush x:Key="Selected" Color="#2C4348" />
+    <SolidColorBrush x:Key="Selected" Color="#2F5058" />
     <SolidColorBrush x:Key="Hover" Color="#303A42" />
     <SolidColorBrush x:Key="Toolbar" Color="#292F35" />
     <SolidColorBrush x:Key="Added" Color="#26432D" />
     <SolidColorBrush x:Key="Removed" Color="#472C34" />
-    <SolidColorBrush x:Key="Good" Color="#A8DCB1" />
-    <SolidColorBrush x:Key="Bad" Color="#EF99A8" />
+    <SolidColorBrush x:Key="Good" Color="#BFE9C6" />
+    <SolidColorBrush x:Key="Bad" Color="#F5B4BF" />
     <SolidColorBrush x:Key="Info" Color="#7DB9F2" />
     <!-- Code -->
     <SolidColorBrush x:Key="Code.Keyword" Color="#569CD6" />

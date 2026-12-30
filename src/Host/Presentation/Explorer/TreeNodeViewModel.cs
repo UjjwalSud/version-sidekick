@@ -36,7 +36,7 @@ public partial class TreeNodeViewModel(string title, string icon) : ObservableOb
     public BranchViewModel? Branch { get; init; }
 
     /// <summary>Set for repositories.</summary>
-    public PathViewModel? Location { get; init; }
+    public RepositoryViewModel? Repository { get; init; }
 
     partial void OnIsExpandedChanged(bool value) => ExpandedChanged?.Invoke(value);
 }

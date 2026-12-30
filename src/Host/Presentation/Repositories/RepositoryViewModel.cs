@@ -65,6 +65,10 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
 
     private bool IsIdle => !session.IsBusy;
 
+    private bool CanMoveUp => owner.List.CanMoveBy(FullPath, -1);
+
+    private bool CanMoveDown => owner.List.CanMoveBy(FullPath, 1);
+
     private bool CanLocate => IsIdle && Problem.Length > 0;
 
     /// <summary>True if the name, group or path contains the text.</summary>
@@ -106,9 +110,11 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
         OnPropertyChanged(nameof(Summary));
     }
 
-    /// <summary>The groups to choose from depend on the whole list.</summary>
+    /// <summary>The groups to choose from, and whether it can move, depend on the whole list.</summary>
     public void ListChanged()
     {
+        MoveUpCommand.NotifyCanExecuteChanged();
+        MoveDownCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(GroupChoices));
         OnPropertyChanged(nameof(Summary));
     }
@@ -130,6 +136,12 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
 
     [RelayCommand]
     private void TogglePin() => owner.List.SetPinned(FullPath, !IsPinned);
+
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp() => owner.List.MoveBy(FullPath, -1);
+
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown() => owner.List.MoveBy(FullPath, 1);
 
     [RelayCommand]
     private void Remove() => owner.Remove(this);

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.Presentation.Explorer;
 using VersionSidekick.Presentation.Output;
 using VersionSidekick.Presentation.Repositories;
 using VersionSidekick.Presentation.Shell;
@@ -124,6 +125,27 @@ public sealed class LiveWorkspaceTests : IDisposable
         await main.Repositories.RefreshShownAsync();
         Assert.Equal(["shop-moved"], main.Repositories.GetAll().Select(r => r.Name));
         Assert.DoesNotContain("change", File.ReadAllText(SettingsFile), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_order_in_the_explorer_is_kept_and_shared_with_other_windows()
+    {
+        var paths = new List<string>();
+        foreach (var name in new[] { "one", "two", "three" }) paths.Add(await _temp.CreateAsync(name));
+        var first = Create();
+        first.Repositories.List.Add(paths);
+        await first.Repositories.OpenAsync(paths[0]);
+        var second = Create();
+        await second.Repositories.OpenAsync(paths[1]);
+        Assert.Equal(["one", "two", "three"], Titles(second));
+
+        first.Explorer.MoveCommand.Execute(new NodeMove(first.Explorer.Nodes[2], first.Explorer.Nodes[0]));
+        Assert.Equal(["three", "one", "two"], Titles(first));
+        await second.ActivatedCommand.ExecuteAsync(null);
+        Assert.Equal(["three", "one", "two"], Titles(second));
+        Assert.Equal(["three", "one", "two"], Titles(Create()));
+
+        static IEnumerable<string> Titles(MainViewModel main) => main.Explorer.Nodes.Select(n => n.Title);
     }
 
     [Fact]

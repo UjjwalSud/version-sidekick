@@ -58,6 +58,35 @@ public class WorkspaceListTests
     }
 
     [Fact]
+    public void The_order_is_the_users_own()
+    {
+        _settings.Current = new AppSettings { Repositories = [new("one"), new("two", "Contoso", IsPinned: true), new("three")] };
+        _list.MoveBefore("THREE", "one");
+        Assert.Equal(["three", "one", "two"], Paths());
+        _list.MoveBefore("three", null);
+        Assert.Equal(["one", "two", "three"], Paths());
+        Assert.Equal(new RegisteredRepository("two", "Contoso", false, true), _list.GetAll()[1]);
+
+        // Removed meanwhile, or dropped in its own place.
+        _list.MoveBefore("gone", "one");
+        _list.MoveBefore("one", "gone");
+        _list.MoveBefore("one", "ONE");
+        _list.MoveBefore("one", "two");
+        Assert.Equal(["one", "two", "three"], Paths());
+
+        _list.MoveBy("one", 1);
+        Assert.Equal(["two", "one", "three"], Paths());
+        _list.MoveBy("three", -1);
+        Assert.Equal(["two", "three", "one"], Paths());
+        Assert.False(_list.CanMoveBy("two", -1) || _list.CanMoveBy("one", 1) || _list.CanMoveBy("gone", 1) || _list.CanMoveBy("gone", -1));
+        _list.MoveBy("one", 1);
+        _list.Add(["new", "two"]);
+        Assert.Equal(["two", "three", "one", "new"], Paths());
+
+        IEnumerable<string> Paths() => _list.GetAll().Select(r => r.Path);
+    }
+
+    [Fact]
     public void A_change_that_cannot_be_saved_is_reported_and_kept()
     {
         bool? saved = null;

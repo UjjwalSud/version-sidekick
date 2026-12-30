@@ -110,7 +110,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- For any item with a Location: files, folders and repositories. -->
+    <!-- For any item with a Location: files and folders. -->
     <ContextMenu x:Key="LocationMenu">
         <MenuItem Header="Open in editor" Command="{Binding Location.OpenInEditorCommand}" Visibility="{Binding Location.IsFile, Converter={StaticResource VisibleWhen}}" />
         <MenuItem Header="Open in Windows Explorer" Command="{Binding Location.OpenInExplorerCommand}" />

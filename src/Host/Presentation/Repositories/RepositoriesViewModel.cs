@@ -68,6 +68,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
 
     public override Task LoadAsync(RepositoryStatus status)
     {
+        List.Reload();
         Build();
         if (_rows.TryGetValue(Repository, out var row))
         {
@@ -80,6 +81,14 @@ public partial class RepositoriesViewModel : DocumentViewModel
     /// <summary>The whole list, sorted by name.</summary>
     public IReadOnlyList<RepositoryViewModel> GetAll() =>
         [.. List.GetAll().Select(r => GetRow(r.Path)).OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>The whole list in the user's order. The open repository is at the end if it was removed from the list.</summary>
+    public IReadOnlyList<RepositoryViewModel> GetInOrder()
+    {
+        var paths = List.GetAll().Select(r => r.Path).ToList();
+        if (Session.Repository is { } open && !List.Contains(open)) paths.Add(open);
+        return [.. paths.Select(GetRow)];
+    }
 
     public async Task OpenAsync(string path)
     {
@@ -209,6 +218,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
         if (!recent.SequenceEqual(Recent)) Recent = recent;
 
         var kept = entries.Select(e => e.Path).Concat(recent.Select(r => r.FullPath)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (Session.Repository is { } open) kept.Add(open);
         foreach (var path in _rows.Keys.Where(p => !kept.Contains(p)).ToList()) _rows.Remove(path);
         foreach (var row in _rows.Values)
         {

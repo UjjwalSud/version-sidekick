@@ -2,12 +2,15 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.App.Behaviors;
 using VersionSidekick.App.Controls;
 using VersionSidekick.App.Services;
 using VersionSidekick.App.Views.Dialogs;
@@ -76,6 +79,7 @@ public class MainWindowTests
         CheckCopy(window, main, desktop);
         CheckOutput(window, main);
         CheckRepositories(main);
+        CheckReordering(window, main);
 
         // The largest sample has 1500 changed files. Only the visible ones may be created.
         Wait(main.Repositories.OpenAsync(SampleRepositories.Folder + "large-history"));
@@ -200,6 +204,65 @@ public class MainWindowTests
         main.Repositories.Picker.NextCommand.Execute(null);
         main.ClosePickersCommand.Execute(null);
         Pump(TimeSpan.FromMilliseconds(100));
+    }
+
+    private static void CheckReordering(Window window, MainViewModel main)
+    {
+        Wait(main.Repositories.OpenAsync(SampleRepositories.Folder + "clean"));
+        Pump(TimeSpan.FromMilliseconds(100));
+        var tree = Find<TreeView>(window)!;
+        var reorder = ReorderBehavior.Of(tree)!;
+        var titles = Titles();
+
+        // In front of the first one, whose upper half is under the mouse.
+        Drag("notes", Top("shop-api") + 2);
+        Assert.Equal(["notes", .. titles.Where(t => t != "notes")], Titles());
+
+        // The open repository counts with everything below it.
+        Drag("notes", Top("clean") + Row("clean").ActualHeight - 2);
+        Assert.Equal("notes", Titles()[Titles().IndexOf("clean") + 1]);
+        Find<ScrollViewer>(tree)!.ScrollToEnd();
+        Pump(TimeSpan.FromMilliseconds(30));
+        Drag("notes", Math.Min(Top(Titles()[^1]) + 20, tree.ActualHeight - 1));
+        Assert.Equal("notes", Titles()[^1]);
+
+        // Outside the tree, cancelled, and rows that cannot be dragged: a branch, and the arrow of a repository.
+        titles = Titles();
+        Drag("notes", -20);
+        Assert.Equal(titles, Titles());
+        reorder.Press(Row("notes"), new Point());
+        reorder.DragTo(new Point(20, 0));
+        Assert.True(Preview()!.HasLine);
+        Assert.Same(Cursors.Arrow, tree.Cursor);
+        reorder.DragTo(new Point(tree.ActualWidth + 20, 20));
+        Assert.False(Preview()!.HasLine);
+        Assert.Same(Cursors.No, tree.Cursor);
+        reorder.DragTo(new Point(20, 0));
+        reorder.Cancel();
+        reorder.Drop();
+        Assert.Null(Preview());
+        Assert.Null(tree.Cursor);
+        foreach (var source in new DependencyObject[] { Find<TreeViewItem>(Row("clean"))!, Find<ToggleButton>(Row("clean"))! })
+        {
+            reorder.Press(source, new Point());
+            reorder.DragTo(new Point(20, 0));
+            Assert.False(reorder.IsDragging);
+        }
+        Assert.Equal(titles, Titles());
+
+        void Drag(string name, double place)
+        {
+            reorder.Press(Find<TextBlock>(Row(name), t => t.Text == name), new Point());
+            reorder.DragTo(new Point(20, place));
+            Pump(TimeSpan.FromMilliseconds(30));
+            reorder.Drop();
+            Pump(TimeSpan.FromMilliseconds(30));
+        }
+
+        List<string> Titles() => [.. main.Explorer.Nodes.Select(n => n.Title)];
+        TreeViewItem Row(string name) => (TreeViewItem)tree.ItemContainerGenerator.ContainerFromItem(main.Explorer.Nodes.Single(n => n.Title == name));
+        double Top(string name) => Row(name).TranslatePoint(new Point(), tree).Y;
+        DragPreview? Preview() => AdornerLayer.GetAdornerLayer(tree)!.GetAdorners(tree)?.OfType<DragPreview>().SingleOrDefault();
     }
 
     private static void CheckDiffSidesScrollTogether(Window window, MainViewModel main)

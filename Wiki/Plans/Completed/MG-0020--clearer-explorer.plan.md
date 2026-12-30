@@ -1,11 +1,11 @@
 # MG-0020 — Clearer Explorer and Highlights
 
 - **Ticket Number:** MG-0020
-- **Branch:** `main`
+- **Branch:** `feat/MG-0020-clearer-explorer`, at the owner's request
 - **Owner:** Engineering Owner
-- **Status:** Awaiting-Approval
-- **Last Verified:** 2026-12-30 (read against the current code)
-- **Last Checkpoint:** None
+- **Status:** Completed
+- **Last Verified:** 2026-12-30, see the results below
+- **Last Checkpoint:** 2026-12-30, signed off
 
 ## Objective
 
@@ -90,24 +90,24 @@ Show all repositories in one list, in the user's own order, and make it easy to 
 
 ## Atomic Change Register
 
-Starts after `MG-0019`, which changes the same files.
+Planned after `MG-0019`. The owner chose to do it first, 2026-12-30.
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | `WorkspaceList.Move`; the explorer shows the whole list in its order | ViewModel tests: order, new ones last, opening does not move, restart, two windows | Pending |
-| CHG-002 | Right-click items for repositories | ViewModel tests, first and last row included | Pending |
-| CHG-003 | Drag and drop with `ReorderBehavior` | Window test of the drop; a real drag checked by the owner | Pending |
-| CHG-004 | Bold names, stronger `Selected` and the bar | Contrast measured; seen in both themes | Pending |
-| CHG-005 | Wiki: Design, End-to-End Checklist | Link check | Pending |
+| CHG-001 | `WorkspaceList.Move`; the explorer shows the whole list in its order | ViewModel tests: order, new ones last, opening does not move, restart, two windows | Done |
+| CHG-002 | Right-click items for repositories | ViewModel tests, first and last row included | Done |
+| CHG-003 | Drag and drop with `ReorderBehavior` | Window test of the drop; a real drag checked by the owner | Done |
+| CHG-004 | Bold names, stronger `Selected` and the bar | Contrast measured; seen in both themes | Done |
+| CHG-005 | Wiki: Design, End-to-End Checklist | Link check | Done |
 
 ## Acceptance Criteria
 
-- [ ] All repositories are at one level, without **Other repositories**.
-- [ ] A repository can be moved by dragging and from the menu, and the order is kept after a restart.
-- [ ] New repositories appear last, and opening one does not move it.
-- [ ] The current branch, the open repository and the highlighted row stand out in both themes.
-- [ ] Text on a highlighted row is at least as readable as before.
-- [ ] All tests pass, with no build warnings.
+- [x] All repositories are at one level, without **Other repositories**.
+- [x] A repository can be moved by dragging and from the menu, and the order is kept after a restart.
+- [x] New repositories appear last, and opening one does not move it.
+- [x] The current branch, the open repository and the highlighted row stand out in both themes.
+- [x] Text on a highlighted row is at least as readable as before. Grey text is; other text has a little less contrast, but at least 5:1. Accepted by the owner.
+- [x] All tests pass, with no build warnings.
 
 ## Rollback
 
@@ -115,14 +115,32 @@ Revert the commit. The saved list stays valid, because its format does not chang
 
 ## Verification Results
 
-Not started.
+Run 2026-12-30.
+
+| Check | Result |
+|---|---|
+| Build | 0 warnings, 0 errors |
+| All tests | 213 of 213 passed, 3 of them new |
+| Order | Move, menu, new ones last, opening, restart and two windows (automated) |
+| Drag and drop | Dropped at the start, after the open repository and at the end; cancelled; branches and arrows cannot be dragged (automated, in the real window without a real mouse) |
+| Both themes | Rows, bar, bold names and drop line seen |
+| Contrast of the highlighted row with the panel | Light 1.29 (was 1.15), dark 1.69 (was 1.40) |
+| Contrast of grey text on it | Light 4.28 (was 4.08), dark 4.46 (was 4.42) |
+| Dragging with a real mouse | Tried by the owner, who asked for the pointer and the copy of the row. Signed off after that change |
+
+**Differences from the plan**
+
+- After the owner's first try, 2026-12-30: while dragging, the pointer stays an arrow and a faint copy of the row follows it. Outside the list the pointer shows that it cannot be dropped there.
+- Instead of using the normal text colour on highlighted rows, the grey, accent, green and red text colours are slightly stronger everywhere. This needs no special case for each list.
+- The bar uses `AccentText`, because `Accent` was too faint in the dark theme.
+- The current branch uses the normal text colour instead of the accent colour, which makes the bold name stronger.
 
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
-| v1 | | CHG-001 to CHG-005 | Pending |
+| v1 | 2026-12-30 | CHG-001 to CHG-005, before `MG-0019`, on a branch | Approved |
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
+- **Owner Completion Sign-Off:** Signed off 2026-12-30
