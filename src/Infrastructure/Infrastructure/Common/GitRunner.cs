@@ -16,6 +16,22 @@ public class GitRunner
         IProgress<string>? progress = null,
         CancellationToken ct = default)
     {
+        var (exitCode, output, error) = await RunAsync(workingDirectory, arguments, reader => reader.ReadToEndAsync(ct), input, progress, ct);
+        return new GitResult(exitCode, output, error);
+    }
+
+    /// <summary>For output that is not text, such as an image.</summary>
+    public Task<(int ExitCode, byte[] Output, string Error)> RunForBytesAsync(string workingDirectory, IReadOnlyCollection<string> arguments, CancellationToken ct = default) =>
+        RunAsync(workingDirectory, arguments, async reader =>
+        {
+            using var bytes = new MemoryStream();
+            await reader.BaseStream.CopyToAsync(bytes, ct);
+            return bytes.ToArray();
+        }, null, null, ct);
+
+    private static async Task<(int ExitCode, T Output, string Error)> RunAsync<T>(string workingDirectory, IReadOnlyCollection<string> arguments,
+        Func<StreamReader, Task<T>> read, string? input, IProgress<string>? progress, CancellationToken ct)
+    {
         ct.ThrowIfCancellationRequested();
 
         // Windows reports a missing working directory with the same error as a missing git.exe.
@@ -67,11 +83,11 @@ public class GitRunner
 
         try
         {
-            var output = process.StandardOutput.ReadToEndAsync(ct);
+            var output = read(process.StandardOutput);
             var error = ReadErrorAsync(process.StandardError, progress, ct);
             await WriteInputAsync(process.StandardInput, input, ct);
             await Task.WhenAll(output, error, process.WaitForExitAsync(ct)).WaitAsync(ct);
-            return new GitResult(process.ExitCode, await output, await error);
+            return (process.ExitCode, await output, await error);
         }
         catch (OperationCanceledException)
         {

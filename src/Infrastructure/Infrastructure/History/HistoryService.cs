@@ -19,4 +19,8 @@ public class HistoryService(GitRunner runner) : GitServiceBase(runner), IHistory
 
     public Task<string> GetCommitFileDiffAsync(string repository, string commit, FileChange file, CancellationToken ct = default) =>
         RunAsync(repository, [.. ShowCommand, commit, "--", .. Paths(file)], ct: ct);
+
+    public async Task<ImageVersions> GetCommitImagesAsync(string repository, string commit, FileChange file, CancellationToken ct = default) => new(
+        file.Kind == ChangeKind.Added ? null : await ReadFileAsync(repository, $"{commit}^:{file.OldPath ?? file.Path}", ct),
+        file.Kind == ChangeKind.Deleted ? null : await ReadFileAsync(repository, $"{commit}:{file.Path}", ct));
 }

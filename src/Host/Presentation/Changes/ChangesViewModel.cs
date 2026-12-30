@@ -301,6 +301,7 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
     {
         _shown = file;
         _ = Diff.ShowFileAsync(file.Change, file.IsStaged ? "HEAD" : "Index", file.IsStaged ? "Index" : "Working tree",
-            ct => changes.GetFileDiffAsync(Repository, file.Change, file.IsStaged, ct));
+            ct => changes.GetFileDiffAsync(Repository, file.Change, file.IsStaged, ct),
+            ct => changes.GetImagesAsync(Repository, file.Change, file.IsStaged, ct));
     }
 }

@@ -37,6 +37,16 @@ Any part of the code can be selected and copied, as in Notepad:
 - **Code:** `CodeSelection` in `Presentation/Diffs` has the logic. `Controls/CodeList.cs` handles the mouse and keys, and `Controls/CodeLine.cs` draws.
 - **Limit:** of a line with more than about 9,600 characters only the start is shown, followed by "…". Selecting past it takes the rest of the line.
 
+### Images
+
+An image is shown as two pictures next to each other, at the owner's request (`MG-0022`). They are only shown, not compared.
+
+- **File types:** PNG, JPEG, GIF, BMP, ICO, TIFF and WebP, by file name. The list is in `DiffImage`. SVG files are text, so they are shown as code.
+- **Sides:** **Before** and **After**, or **Ours** and **Theirs** in a conflict. A side without the file says **Empty**: before for an added image, after for a deleted one.
+- **Size:** a large image shrinks to fit, and a small one keeps its size. The size in pixels and in KB is above each picture.
+- **Where:** Git Changes, History and Incoming / outgoing. A stash shows all its files as one text, so an image there is only named.
+- **Limits:** of an animation only the first picture is shown. A damaged image, one with more than 40 million pixels, or a type that Windows cannot read says "This image cannot be shown."
+
 ## Additions to the reference
 
 The reference does not show these version 1 features. They use the same styles.

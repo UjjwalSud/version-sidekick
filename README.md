@@ -9,64 +9,109 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10-178290)
 [![License: MIT](https://img.shields.io/badge/license-MIT-178290)](LICENSE)
 
-VersionSidekick is a Windows desktop app for everyday work with Git®. See what changed, commit, switch branches, and review incoming and outgoing commits before you pull or push. It uses the Git you already have, with your settings and saved credentials.
+VersionSidekick is a Git® app for Windows. I wanted the things I do with Git every day in one simple window: see what changed, commit it, switch branches, and check what is coming in before I pull.
 
-![The main window in the light theme, showing incoming commits and a side-by-side comparison](Wiki/Design/Screenshots/main-light.png)
+If you know the Git windows in Visual Studio, you will find your way around quickly. It uses the Git you already have, with your settings and your saved sign-in.
 
-![The same window in the dark theme](Wiki/Design/Screenshots/main-dark.png)
+![The main window: repositories and branches on the left, incoming commits and a side-by-side comparison in the middle, and your changes on the right](Wiki/Design/Screenshots/main-light.png)
 
-*Both screenshots show the built-in sample data.*
+*All screenshots show the sample data that comes with the app.*
 
-## Features
+## What you can do with it
 
-- **Changes:** stage files, commit, amend and discard, with a side-by-side or unified comparison and syntax colours.
-- **History:** browse commits, their files and their changes.
-- **Branches:** search local and remote branches; create, switch, merge and delete them.
-- **Sync:** fetch, pull, push and publish. See the incoming and outgoing commits first.
-- **Stashes:** save, view, apply, pop and drop.
-- **Conflicts:** keep one side or edit the file, then finish or abort a paused merge or rebase.
-- **Repositories:** open, clone or create one. The last one reopens next time.
-- **Many repositories:** find those in a folder, group them, see which need attention, refresh or fetch several, and switch quickly.
-- **Light and dark themes.**
+### See what changed, then commit
 
-## Get started
+Compare files side by side or in one column, with the colours you know from your code editor. Stage the files you want, write a message and commit. Forgot something? Amend the last commit. You can also select code with the mouse and copy it. Images are shown as pictures, the old one next to the new one.
 
-There is no download yet, so build it from source. You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Git for Windows](https://git-scm.com/downloads/win) 2.32 or newer.
+### Look before you pull or push
+
+**Incoming / outgoing** shows the commits you are about to get and the ones you are about to send, with every changed file. So you know what a pull will bring before you do it.
+
+### Work on two branches at once
+
+You are in the middle of something and need to fix a bug on another branch? Tick **Separate folder** when you create a branch. It opens in its own folder and its own window, and your current work stays exactly as it is. Git calls this a *worktree*. You don't have to remember any commands for it.
+
+<img src="Wiki/Design/Screenshots/create-branch.png" alt="The Create branch window, with Separate folder ticked and a folder suggested" width="480">
+
+The orange icon shows which branches have their own folder. When you are done, **Remove…** deletes the folder and keeps the branch and its commits.
+
+![A branch open in its own folder, with an orange icon and a strip at the top](Wiki/Design/Screenshots/worktree.png)
+
+### Keep all your repositories in one place
+
+Put them in folders, like solution folders in Visual Studio, and drag them into the order you like. If your frontend and backend are two repositories, put them in one folder and pull both with one click.
+
+**Pull all** is careful: it only pulls where your branch can simply move forward. The others stay as they are, and it tells you which ones need a look.
+
+![The list of repositories in folders, after pulling a whole folder](Wiki/Design/Screenshots/repositories.png)
+
+### And the rest
+
+- **Branches:** search, create, switch, merge and delete, local and remote
+- **History:** browse commits and their changes. The ones you have not pushed yet are bold
+- **Stashes:** put changes aside, look at them and bring them back
+- **Conflicts:** keep your side or theirs, or edit the file, then finish or abort the merge
+- **Windows Explorer:** turn on **Open in VersionSidekick** in the settings, then right-click any folder
+- **Dark theme:** one click in the toolbar
+
+![The main window in the dark theme](Wiki/Design/Screenshots/main-dark.png)
+
+## Try it
+
+There is no download yet, so you build it yourself. It takes three commands. You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Git for Windows](https://git-scm.com/downloads/win) 2.32 or newer.
 
 ```
 git clone https://github.com/UjjwalSud/version-sidekick.git
 cd version-sidekick
-dotnet build
-```
-
-Try it on sample data, without touching any real repository:
-
-```
 dotnet run --project src/Host/App -- --dummy
 ```
 
-Run it on your own repositories:
+This starts the app with sample data, so you can click on everything without touching your own repositories.
+
+When you are ready to use it for real:
 
 ```
 dotnet run --project src/Host/App
 ```
 
-In this mode every action is real, including discard, delete and push.
+From here on everything is real, also discard, delete and push.
 
-## Planned
+### Handy shortcuts
 
-- **First downloadable preview.** See the [roadmap](Wiki/Roadmap.md).
+| Keys | What it does |
+|---|---|
+| `Ctrl+R` | Switch to another repository |
+| `Ctrl+B` | Switch to another branch |
+| `Ctrl+N` | Create a branch |
+| `Ctrl+Shift+F` | Fetch |
+| `Ctrl+Shift+L` | Pull |
+| `Ctrl+Shift+P` | Push |
+| `F5` | Refresh |
 
-## Known limits
+## For developers
 
-- Signing in to private remotes and using SSH keys are not fully tested.
-- High display scaling, keyboard-only use and screen readers have not been checked.
+It is a WPF app in C# on .NET 10, with MVVM and a few clear layers:
 
-## More
+| Folder | What is inside |
+|---|---|
+| `src/Core` | The models, and the interfaces for everything the app does with Git |
+| `src/Infrastructure` | The code that runs `git.exe`, and a second version with the sample data |
+| `src/Host` | The windows and their view models |
+| `src/Tests` | The tests. They use temporary repositories, never yours |
 
-- [Roadmap](Wiki/Roadmap.md)
-- [Engineering Wiki](Wiki/00-START.md)
-- [Contributing](CONTRIBUTING.md)
+Run the tests with `dotnet test`.
+
+Want to change something? Start with [Contributing](CONTRIBUTING.md). The [Wiki](Wiki/00-START.md) explains how it is built and why, and the [roadmap](Wiki/Roadmap.md) shows what is in and what is not.
+
+## Good to know
+
+This is an early preview, so please keep this in mind:
+
+- SSH keys and signing in for the first time are not fully tested. A sign-in that Git has already saved works with GitHub.
+- I have not checked it yet with high display scaling, only the keyboard, or a screen reader.
+- You can stage whole files, not single lines.
+
+Found a problem or have an idea? [Open an issue](https://github.com/UjjwalSud/version-sidekick/issues).
 
 ## License
 

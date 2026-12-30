@@ -21,6 +21,12 @@ public class DummyHistoryService(SampleStore store) : DummyServiceBase(store), I
         return Diff(FindCommit(repository, commit).Files, file);
     }
 
+    public async Task<ImageVersions> GetCommitImagesAsync(string repository, string commit, FileChange file, CancellationToken ct = default)
+    {
+        await LocalAsync(ct);
+        return Images(FindCommit(repository, commit).Files, file);
+    }
+
     private SampleCommit FindCommit(string repository, string hash)
     {
         var repo = Find(repository);

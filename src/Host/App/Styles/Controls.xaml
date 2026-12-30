@@ -7,6 +7,7 @@
     <v:PixelsConverter x:Key="Pixels" />
     <v:IsNarrowConverter x:Key="IsNarrow" />
     <v:BoldWhenConverter x:Key="BoldWhen" />
+    <v:PictureConverter x:Key="Picture" />
     <FontFamily x:Key="CodeFont">Cascadia Mono, Consolas</FontFamily>
 
     <Style TargetType="c:Icon">

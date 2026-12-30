@@ -58,7 +58,8 @@ public partial class CommitReviewViewModel(RepositorySession session, IHistorySe
     {
         if (value is null || SelectedCommit is not { } commit || session.Repository is not { } repository) return;
         _ = Diff.ShowFileAsync(value.Change, "Parent commit", commit.ShortHash,
-            ct => history.GetCommitFileDiffAsync(repository, commit.Hash, value.Change, ct));
+            ct => history.GetCommitFileDiffAsync(repository, commit.Hash, value.Change, ct),
+            ct => history.GetCommitImagesAsync(repository, commit.Hash, value.Change, ct));
     }
 
     private async Task LoadFilesAsync(CommitViewModel? commit)

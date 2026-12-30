@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Presentation.Output;
 using VersionSidekick.Presentation.Shell;
 using static VersionSidekick.Tests.Common.TempRepositories;
@@ -150,6 +151,36 @@ public sealed class LiveWorkflowTests : IDisposable
         var main = services.GetRequiredService<MainViewModel>();
         await main.Repositories.OpenAsync(repo);
         await WaitUntil(() => main.Changes.Diff.Content.Unified is [{ Text: "This comparison is too large to show." }]);
+    }
+
+    [Fact]
+    public async Task Image_is_shown_as_two_pictures_and_other_files_as_code()
+    {
+        var repo = await _temp.CreateAsync("images");
+        Write(repo, "a.PNG", "not really an image");
+        Write(repo, "b.txt", "text\n");
+        using var services = Create();
+        var main = services.GetRequiredService<MainViewModel>();
+        await main.Repositories.OpenAsync(repo);
+        var diff = main.Changes.Diff;
+        main.Changes.SelectedRow = main.Changes.Unstaged[0];
+        await WaitUntil(() => diff.IsImage);
+        Assert.Equal(new DiffImage("Before · Index", null), diff.BeforeImage);
+        Assert.Equal(("After · Working tree", 19), (diff.AfterImage!.Title, diff.AfterImage.Data!.Length));
+        Assert.Empty(diff.Content.Unified);
+
+        // Coming back to the window keeps the same picture, and shows a new one.
+        var shown = diff.AfterImage;
+        await main.ActivatedCommand.ExecuteAsync(null);
+        await WaitUntil(() => !diff.IsLoading);
+        Assert.Same(shown, diff.AfterImage);
+        Write(repo, "a.PNG", "changed");
+        await main.ActivatedCommand.ExecuteAsync(null);
+        await WaitUntil(() => diff.AfterImage?.Data?.Length == 7);
+
+        main.Changes.SelectedRow = main.Changes.Unstaged[1];
+        await WaitUntil(() => diff.Content.Added == 1);
+        Assert.Equal((false, null, null), (diff.IsImage, diff.BeforeImage, diff.AfterImage));
     }
 
     [Fact]
