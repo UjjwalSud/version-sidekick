@@ -31,6 +31,39 @@ public sealed class BranchTests : LiveServices
     }
 
     [Fact]
+    public async Task A_branch_can_start_anywhere_and_wait_to_be_checked_out()
+    {
+        var (_, local, other) = await Temp.CreateWithRemoteAsync();
+        await CommitFileAsync(other, "theirs.txt", "x", "Theirs");
+        await GitAsync(other, "push");
+        await Sync.FetchAsync(local);
+        await GitAsync(local, "config", "branch.autoSetupMerge", "always");
+        await GitAsync(local, "tag", "origin/main", "main");
+        var remote = await FindAsync(local, "origin/main");
+        Write(local, "mine.txt", "x");
+
+        await Branches.CreateBranchAsync(local, "waiting", remote, checkout: false);
+        await Branches.CreateBranchAsync(local, "here", checkout: false);
+        Assert.Equal("main", (await Repositories.GetStatusAsync(local)).Branch);
+        await Branches.CreateBranchAsync(local, "open", remote);
+        Assert.Equal("open", (await Repositories.GetStatusAsync(local)).Branch);
+        foreach (var (name, tip) in new[] { ("waiting", remote), ("here", await FindAsync(local, "main")), ("open", remote) })
+            Assert.Equal((null, tip.TipHash), ((await FindAsync(local, name)).Upstream, (await FindAsync(local, name)).TipHash));
+        Assert.Equal("x", ReadFile(local, "mine.txt"));
+
+        // A start that would overwrite changes leaves everything as it was.
+        Write(local, "theirs.txt", "my work");
+        await FailsAsync(GitErrorKind.WouldOverwriteChanges, async () => await Branches.CreateBranchAsync(local, "failed", await FindAsync(local, "main")));
+        Assert.Equal(("open", "my work"), ((await Repositories.GetStatusAsync(local)).Branch, ReadFile(local, "theirs.txt")));
+        Assert.DoesNotContain(await Branches.GetBranchesAsync(local), b => b.Name == "failed");
+
+        // Before the first commit.
+        var empty = await Temp.CreateAsync("empty");
+        await Branches.CreateBranchAsync(empty, "first");
+        Assert.Equal("first", (await Repositories.GetStatusAsync(empty)).Branch);
+    }
+
+    [Fact]
     public async Task Remote_branch_gets_a_tracking_branch_or_reuses_the_local_one()
     {
         var (_, local, other) = await Temp.CreateWithRemoteAsync();

@@ -4,8 +4,10 @@ namespace VersionSidekick.Application.Branches;
 public interface IBranchService
 {
     Task<IReadOnlyList<Branch>> GetBranchesAsync(string repository, CancellationToken ct = default);
-    /// <summary>Creates a branch from the current commit and switches to it.</summary>
-    Task CreateBranchAsync(string repository, string name, CancellationToken ct = default);
+
+    /// <summary>Creates a branch that tracks nothing, and switches to it unless <paramref name="checkout"/> is false.</summary>
+    /// <param name="start">Where the branch starts, or null for the current commit.</param>
+    Task CreateBranchAsync(string repository, string name, Branch? start = null, bool checkout = true, CancellationToken ct = default);
 
     /// <summary>Switches branch. For a remote branch, uses the matching local branch or creates one that tracks it.</summary>
     Task SwitchBranchAsync(string repository, Branch branch, CancellationToken ct = default);

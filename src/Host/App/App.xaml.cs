@@ -21,10 +21,12 @@ public partial class App : System.Windows.Application
 
         // The only place that knows which provider is active.
         var options = StartOptions.Parse(e.Args);
+        // Windows does not let a folder be removed while a program works in it.
+        Environment.CurrentDirectory = AppContext.BaseDirectory;
         var services = new ServiceCollection()
             .AddPresentation()
             .AddSingleton<IDialogService, DialogService>()
-            .AddSingleton<IShellService, ShellService>()
+            .AddSingleton<IShellService>(_ => new ShellService(canOpenWindows: !options.IsDummy))
             .AddSingleton<IThemeService, ThemeService>()
             .AddSingleton<IExplorerMenu>(_ => new ExplorerMenu(ExplorerMenu.UserFolders, Environment.ProcessPath!))
             .AddSingleton(new ProviderInfo(options.IsDummy ? "Dummy data" : "Live Git"))

@@ -144,13 +144,8 @@ public class WorkspaceTests
         var main = Create();
         await main.StartAsync();
         Assert.Equal(["Contoso", "Fabrikam", "brand-new", "notes"], main.Explorer.Nodes.Select(n => n.Title));
-        await WaitUntil(() => main.Repositories.GetAll().Where(r => r.Entry.Group is not null).All(r => r.IsLoaded));
+        await WaitUntil(() => main.Repositories.GetAll().All(r => r.IsLoaded));
         Assert.Equal(["↓3", ""], main.Explorer.Nodes.Take(2).Select(n => n.Track));
-        Assert.False(Row(main, "notes").IsLoaded);
-
-        // Moved to a folder, its status is needed too.
-        Row(main, "notes").GroupChoices[0].ChooseCommand.Execute(null);
-        await WaitUntil(() => Row(main, "notes").IsLoaded);
     }
 
     [Fact]

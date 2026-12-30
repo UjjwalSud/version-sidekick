@@ -6,7 +6,7 @@
              xmlns:s="clr-namespace:VersionSidekick.Presentation.Common;assembly=VersionSidekick.Presentation">
     <UserControl.Resources>
         <DataTemplate x:Key="BranchItem">
-            <Button Style="{StaticResource PickerItem}" c:Icon.Before="branch" Content="{Binding Name}" Command="{Binding SwitchCommand}" ToolTip="{Binding Name}" />
+            <Button Style="{StaticResource PickerItem}" c:Icon.Before="{Binding Icon}" Content="{Binding Name}" Command="{Binding SwitchCommand}" ToolTip="{Binding Name}" />
         </DataTemplate>
         <Style x:Key="GroupTitle" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
             <Setter Property="Margin" Value="5,6,5,3" />
@@ -24,7 +24,7 @@
 
             <TextBlock Text="Repository:" Style="{StaticResource MutedText}" Margin="3,0,4,0" />
             <Grid VerticalAlignment="Center">
-                <ToggleButton x:Name="RepositoryPicker" Style="{StaticResource Picker}" Width="180" Height="25" c:Icon.Before="repo"
+                <ToggleButton x:Name="RepositoryPicker" Style="{StaticResource Picker}" Width="180" Height="25" c:Icon.Before="{Binding Worktrees.Icon}"
                               Content="{Binding Session.RepositoryName}" IsChecked="{Binding IsRepositoryPickerOpen}" ToolTip="Switch repository (Ctrl+R)" AutomationProperties.Name="Choose repository" />
                 <Popup IsOpen="{Binding IsRepositoryPickerOpen}" StaysOpen="False" PlacementTarget="{Binding ElementName=RepositoryPicker}" AllowsTransparency="True">
                     <Border Style="{StaticResource PopupPanel}" Width="340">
@@ -51,7 +51,7 @@
                                     <DataTemplate>
                                         <DockPanel Height="25" Background="Transparent" ToolTip="{Binding Repository.FullPath}">
                                             <DockPanel.InputBindings><MouseBinding MouseAction="LeftClick" Command="{Binding Repository.OpenCommand}" /></DockPanel.InputBindings>
-                                            <c:Icon Kind="repo" Margin="6,0,5,0" />
+                                            <c:Icon Kind="{Binding Repository.Icon}" Margin="6,0,5,0" />
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Style="{StaticResource MutedText}" Margin="8,0,6,0" />
                                             <c:Icon DockPanel.Dock="Right" Kind="check" Visibility="{Binding Repository.IsOpen, Converter={StaticResource VisibleWhen}}" />
                                             <TextBlock Text="{Binding Repository.Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />

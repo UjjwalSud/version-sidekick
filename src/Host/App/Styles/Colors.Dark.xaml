@@ -19,6 +19,7 @@
     <SolidColorBrush x:Key="Good" Color="#BFE9C6" />
     <SolidColorBrush x:Key="Bad" Color="#F5B4BF" />
     <SolidColorBrush x:Key="Info" Color="#7DB9F2" />
+    <SolidColorBrush x:Key="Worktree" Color="#FFB454" />
     <!-- Code -->
     <SolidColorBrush x:Key="Code.Keyword" Color="#569CD6" />
     <SolidColorBrush x:Key="Code.Text" Color="#CE9178" />

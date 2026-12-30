@@ -6,7 +6,7 @@ namespace VersionSidekick.Infrastructure.Branches;
 public static class BranchParser
 {
     public const string Format =
-        "--format=%(refname)%00%(HEAD)%00%(upstream:short)%00%(upstream:track,nobracket)%00%(objectname)%00%(symref)";
+        "--format=%(refname)%00%(HEAD)%00%(upstream:short)%00%(upstream:track,nobracket)%00%(objectname)%00%(symref)%00%(worktreepath)";
 
     public static IReadOnlyList<Branch> Parse(string output)
     {
@@ -25,7 +25,8 @@ public static class BranchParser
                 fields[2].Length > 0 ? fields[2] : null,
                 Count(fields[3], "ahead "),
                 Count(fields[3], "behind "),
-                fields[4]));
+                fields[4],
+                fields[6].Length > 0 ? Path.GetFullPath(fields[6]) : null));
         }
         return branches;
 

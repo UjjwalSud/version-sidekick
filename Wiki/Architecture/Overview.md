@@ -41,6 +41,7 @@ Each module has its own folder, with the same name, in every project where it ha
 | `Changes` | `IChangeService` | Diff, stage, unstage, discard, commit |
 | `History` | `IHistoryService` | Commits, their files and diffs |
 | `Branches` | `IBranchService` | List, create, switch, delete, merge |
+| `Worktrees` | `IWorktreeService` | Open a new or existing branch in a folder of its own, check that folder, and remove it |
 | `Sync` | `ISyncService` | Fetch, pull, pull forward for several repositories, push, publish, incoming and outgoing previews |
 | `Stashes` | `IStashService` | Save, list, apply, drop |
 | `Conflicts` | `IConflictService` | Resolve, continue and abort |
@@ -70,7 +71,9 @@ View (XAML)  →  ViewModel  →  service interface  →  live or dummy service
 
 Both implement the same interfaces. `App.xaml.cs` registers one of them: `AddDummyInfrastructure()` with `--dummy`, otherwise `AddInfrastructure()`. No View or ViewModel knows which is active.
 
-A folder on the command line is opened instead of the last repository. `StartOptions` reads the arguments.
+A folder on the command line is opened instead of the last repository. `StartOptions` reads the arguments. The app opens another window by starting itself with a folder (`IShellService.OpenWindow`). Sample data exists in one window only, so with `--dummy` the folder opens in the same window.
+
+The app works in its own folder, never in a repository, because Windows does not let a folder be removed while a program works in it.
 
 ## Conventions
 

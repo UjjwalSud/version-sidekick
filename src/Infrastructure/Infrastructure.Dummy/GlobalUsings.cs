@@ -20,3 +20,6 @@ global using VersionSidekick.Infrastructure.Dummy.Common;
 global using VersionSidekick.Infrastructure.Dummy.SampleData;
 global using VersionSidekick.Domain.Settings;
 global using VersionSidekick.Application.Settings;
+global using VersionSidekick.Application.Worktrees;
+global using VersionSidekick.Domain.Enums.Worktrees;
+global using VersionSidekick.Domain.Worktrees;

@@ -46,7 +46,11 @@ The reference does not show these version 1 features. They use the same styles.
 | Conflicts; continue or abort a merge or rebase | A bar and a Conflicts group in Git Changes; right-click a file to use ours or theirs |
 | Open in editor | Right-click a file; the editor is chosen in Settings |
 | Merge, delete and switch branch | Right-click or double-click a branch in the explorer |
-| New branch | Button in the explorer header |
+| Create branch | Right-click any branch, local or remote, and choose **Create branch…**, as in Visual Studio. That branch is then the base. The **Git** menu and `Ctrl+N` start from the current branch. A window opens with **Name**, **Base branch**, **Checkout branch** and **Separate folder (git worktree)**. **Create** stays off while something is missing, and the window says what |
+| Separate folder | Suggested next to the original, such as `shop-api-feature-login`, and follows the name until the user changes it. It must be empty or new, and outside every repository. The branch opens there in a new window. For an existing branch, right-click it and choose **Open in separate folder…** |
+| Worktree | A filled orange icon with two sheets, on the repository and on its branch, and a strip below the toolbar: "Worktree of shop-api · **feature/login**", with **Open original** and **Remove…** |
+| Branch open in another folder | Its tooltip names the folder. The right-click menu has the same words as for other branches. **Switch to this branch**, or a double click, opens that folder in the same window. **Open in separate folder…** is greyed out. **Delete…** is refused, in red, with what to do first |
+| Folder of a worktree | **Open in Windows Explorer** in the right-click menu of its branch. Other branches do not have this item |
 | Discard changes | The arrow button on a file or folder in Git Changes, or right-click it |
 | Many changed files | Git Changes shows them in their folders or in one list, with a filter. While filtering, the buttons affect only the files shown |
 | Create repository; stash, view and drop | Repositories and Stashes documents |

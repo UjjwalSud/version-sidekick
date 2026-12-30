@@ -11,6 +11,12 @@
 | Stage, unstage, discard, commit, amend | Pass (automated) |
 | History, with merge, first, renamed and binary changes | Pass (automated) |
 | Create, switch, merge and delete branches, local and remote | Pass (automated) |
+| Create a branch from any base, with and without checkout | Pass (automated) |
+| Separate folder: new, local and remote branch; folder not empty, inside a repository or not usable; failed create; bare original | Pass (automated) |
+| Remove a separate folder: with changes, new files, no branch, an open file, a running program, and very long paths | Pass (automated) |
+| Choosing a branch that is open in another folder opens that folder, from the original and from the worktree | Pass (automated) |
+| Two windows on two branches of one repository: created, shown side by side and removed in the real program | Pass (window) |
+| Create branch window, worktree strip and icon, in both themes | Pass (window) |
 | Fetch, pull (fast-forward, merge, rebase), push, publish, previews | Pass (automated) |
 | Save, view, apply, pop and drop stashes | Pass (automated) |
 | Resolve, continue and abort merges, rebases, cherry-picks and reverts | Pass (automated); rebase banner also seen in the window |

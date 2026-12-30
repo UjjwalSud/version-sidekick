@@ -9,11 +9,11 @@ public partial class MainViewModel : ScreenViewModel
 
     public MainViewModel(RepositorySession session, IRepositoryService repositoryService, ExplorerViewModel explorer, ChangesViewModel changes,
         BranchesViewModel branches, SyncViewModel sync, HistoryViewModel history, WorkingTreeViewModel working, StashesViewModel stashes,
-        RepositoriesViewModel repositories, SettingsViewModel settings, OutputViewModel output) : base(session)
+        RepositoriesViewModel repositories, WorktreesViewModel worktrees, SettingsViewModel settings, OutputViewModel output) : base(session)
     {
         _repositoryService = repositoryService;
         (Explorer, Changes, Branches, Output) = (explorer, changes, branches, output);
-        (Sync, History, Working, Stashes, Repositories, Settings) = (sync, history, working, stashes, repositories, settings);
+        (Sync, History, Working, Stashes, Repositories, Worktrees, Settings) = (sync, history, working, stashes, repositories, worktrees, settings);
         Documents = [sync, history, working];
         ActiveDocument = sync;
         (ExplorerWidth, ChangesWidth) = (session.Settings.Current.ExplorerWidth, session.Settings.Current.ChangesWidth);
@@ -43,6 +43,8 @@ public partial class MainViewModel : ScreenViewModel
 
     public RepositoriesViewModel Repositories { get; }
 
+    public WorktreesViewModel Worktrees { get; }
+
     public SettingsViewModel Settings { get; }
 
     public ObservableCollection<DocumentViewModel> Documents { get; }
@@ -64,7 +66,7 @@ public partial class MainViewModel : ScreenViewModel
     {
         if ((folder ?? Repositories.Recent.FirstOrDefault()?.FullPath) is { } path) await Repositories.OpenAsync(path);
         if (Session.Repository is null) Show(DocumentKind.Repositories);
-        _ = Repositories.RefreshFoldersAsync();
+        _ = Repositories.RefreshUnreadAsync();
         if (Session.Settings.LoadProblem is { } problem)
         {
             Session.Write(problem, OutputKind.Warning);
@@ -78,7 +80,7 @@ public partial class MainViewModel : ScreenViewModel
     public override async Task LoadAsync(RepositoryStatus status)
     {
         await Task.WhenAll(Changes.LoadAsync(status), Branches.LoadAsync(status), Sync.LoadAsync(status), History.LoadAsync(status),
-            Stashes.LoadAsync(status), Repositories.LoadAsync(status), Settings.LoadAsync(status));
+            Stashes.LoadAsync(status), Repositories.LoadAsync(status), Worktrees.LoadAsync(status), Settings.LoadAsync(status));
         History.Review.SetUnpushed(Sync.Outgoing);
         await Explorer.LoadAsync(status);
     }

@@ -10,7 +10,8 @@ using VersionSidekick.Presentation.Common.Interfaces;
 namespace VersionSidekick.App.Services;
 
 /// <summary>Other programs and the clipboard.</summary>
-public class ShellService : IShellService
+/// <param name="canOpenWindows">False on sample data, which another window would not have.</param>
+public class ShellService(bool canOpenWindows) : IShellService
 {
     private const string AppPaths = @"Software\Microsoft\Windows\CurrentVersion\App Paths\";
     private const string VisualStudioCode = "Code.exe";
@@ -45,6 +46,8 @@ public class ShellService : IShellService
         var target = tool == FolderTool.VisualStudio ? FindSolution(path) ?? path : path;
         return Run(new ProcessStartInfo(editor) { ArgumentList = { target } });
     }
+
+    public bool OpenWindow(string repository) => canOpenWindows && Run(new ProcessStartInfo(Environment.ProcessPath!) { ArgumentList = { repository } });
 
     public void CopyText(string text)
     {

@@ -46,18 +46,21 @@
             <Button Grid.Column="1" Style="{StaticResource MarkButton}" ToolTip="{Binding PinText}" AutomationProperties.Name="{Binding PinText}" Command="{Binding TogglePinCommand}">
                 <c:Icon Style="{StaticResource Mark}" Kind="pin" IsFilled="{Binding IsPinned}" />
             </Button>
-            <TextBlock Grid.Column="2" Text="{Binding Name}" Margin="5,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsOpen}" Value="True">
-                                <Setter Property="FontWeight" Value="Bold" />
-                                <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
+            <DockPanel Grid.Column="2" Margin="5,0,0,0">
+                <c:Icon Kind="worktree" Margin="0,0,5,0" Visibility="{Binding IsWorktree, Converter={StaticResource VisibleWhen}}" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DockPanel>
 
             <TextBlock Grid.Column="3" Text="{Binding Branch}" ToolTip="{Binding Branch}" Style="{StaticResource MutedText}" Margin="8,0,0,0" />
             <TextBlock Grid.Column="4" Text="{Binding SyncText}" FontWeight="{Binding HasCounts, Converter={StaticResource BoldWhen}}" Style="{StaticResource StatusText}" />

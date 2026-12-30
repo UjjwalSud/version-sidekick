@@ -8,6 +8,9 @@ public interface IDialogService
     /// <summary>Returns the entered text, or null if the user cancelled.</summary>
     string? Prompt(string title, string label, string action);
 
+    /// <summary>Asks for a new branch, or the folder for an existing one. Returns false if the user cancelled.</summary>
+    bool ShowNewBranch(NewBranchViewModel branch);
+
     /// <summary>Returns the chosen folder, or null if the user cancelled.</summary>
     string? PickFolder(string title);
 

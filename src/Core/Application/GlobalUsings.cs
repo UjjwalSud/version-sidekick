@@ -8,3 +8,4 @@ global using VersionSidekick.Domain.History;
 global using VersionSidekick.Domain.Repositories;
 global using VersionSidekick.Domain.Stashes;
 global using VersionSidekick.Domain.Settings;
+global using VersionSidekick.Domain.Worktrees;

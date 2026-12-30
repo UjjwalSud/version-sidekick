@@ -15,4 +15,12 @@ public class SampleStore(bool simulateDelays = true)
         : throw new GitException(GitErrorKind.FolderNotFound, $"'{path}' is not one of the sample repositories.");
 
     public bool TryAdd(string path, SampleRepository repository) => _repositories.TryAdd(path, repository);
+
+    public void Remove(string path) => _repositories.Remove(path);
+
+    public IEnumerable<string> GetFolders() => _repositories.Keys;
+
+    /// <summary>The folder that has the branch checked out, or null.</summary>
+    public string? FindFolder(SampleRepository repository, SampleBranch branch) =>
+        _repositories.FirstOrDefault(r => r.Value.Locals == repository.Locals && r.Value.Current == branch).Key;
 }

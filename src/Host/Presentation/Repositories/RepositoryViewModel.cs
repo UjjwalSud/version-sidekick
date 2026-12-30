@@ -27,6 +27,13 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [ObservableProperty] public partial string SyncText { get; private set; } = "";
     [ObservableProperty] public partial bool HasCounts { get; private set; }
 
+    /// <summary>Whether it is a second folder of another repository, once the status is known.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Icon))]
+    public partial bool IsWorktree { get; private set; }
+
+    public string Icon => IsWorktree ? "worktree" : "repo";
+
     /// <summary>The number of incoming commits, as of the last fetch.</summary>
     public int Incoming { get; private set; }
 
@@ -60,7 +67,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     /// <summary>Read out by screen readers.</summary>
     public string Summary => string.Join(", ", new[]
     {
-        Name, IsOpen ? "open" : "", IsPinned ? "pinned" : "", IsFavourite ? "favourite" : "", Problem.Length > 0 ? Problem : Branch,
+        Name, IsWorktree ? "worktree" : "", IsOpen ? "open" : "", IsPinned ? "pinned" : "", IsFavourite ? "favourite" : "", Problem.Length > 0 ? Problem : Branch,
         SyncText.Replace("↓", "incoming").Replace("↑", "outgoing"), ChangesText, FetchText, FetchError,
     }.Where(t => !string.IsNullOrEmpty(t)));
 
@@ -100,6 +107,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
         ChangesText = changes switch { 0 => "Clean", 1 => "1 change", _ => $"{changes} changes" };
         HasCounts = status.Behind + status.Ahead > 0;
         Incoming = status.Behind;
+        IsWorktree = status.IsWorktree;
         NeedsAttention = changes > 0 || HasCounts;
         OnPropertyChanged(nameof(Summary));
     }

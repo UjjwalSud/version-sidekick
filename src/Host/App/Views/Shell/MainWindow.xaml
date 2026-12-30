@@ -12,6 +12,7 @@
         xmlns:repositories="clr-namespace:VersionSidekick.App.Views.Repositories"
         xmlns:stashes="clr-namespace:VersionSidekick.App.Views.Stashes"
         xmlns:settings="clr-namespace:VersionSidekick.App.Views.Settings"
+        xmlns:worktrees="clr-namespace:VersionSidekick.App.Views.Worktrees"
         xmlns:s="clr-namespace:VersionSidekick.Presentation.Common;assembly=VersionSidekick.Presentation"
         xmlns:changesVm="clr-namespace:VersionSidekick.Presentation.Changes;assembly=VersionSidekick.Presentation"
         xmlns:syncVm="clr-namespace:VersionSidekick.Presentation.Sync;assembly=VersionSidekick.Presentation"
@@ -97,6 +98,7 @@
                 </Border>
                 <shell:MenuBarView DockPanel.Dock="Top" />
                 <shell:ToolBarView DockPanel.Dock="Top" />
+                <worktrees:WorktreeBar DockPanel.Dock="Top" DataContext="{Binding Worktrees}" />
                 <shell:StatusBarView DockPanel.Dock="Bottom" />
 
                 <!-- Docked panels -->

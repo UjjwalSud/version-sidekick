@@ -3,11 +3,23 @@ namespace VersionSidekick.Infrastructure.Branches;
 /// <summary>Branch operations using the installed Git.</summary>
 public class BranchService(GitRunner runner) : GitServiceBase(runner), IBranchService
 {
-    public async Task<IReadOnlyList<Branch>> GetBranchesAsync(string repository, CancellationToken ct = default) =>
-        BranchParser.Parse(await RunAsync(repository, ["for-each-ref", BranchParser.Format, "refs/heads", "refs/remotes"], ct: ct));
+    public async Task<IReadOnlyList<Branch>> GetBranchesAsync(string repository, CancellationToken ct = default)
+    {
+        var branches = BranchParser.Parse(await RunAsync(repository, ["for-each-ref", BranchParser.Format, "refs/heads", "refs/remotes"], ct: ct));
+        return [.. branches.Select(b => IsBare(b.Folder) ? b with { Folder = null } : b)];
 
-    public Task CreateBranchAsync(string repository, string name, CancellationToken ct = default) =>
-        RunAsync(repository, ["switch", "--create", name], ct: ct);
+        // Git also names the folder of a bare repository, although no branch is checked out there.
+        static bool IsBare(string? folder) => Directory.Exists(folder) && !Path.Exists(Path.Combine(folder, ".git"));
+    }
+
+    public Task CreateBranchAsync(string repository, string name, Branch? start = null, bool checkout = true, CancellationToken ct = default) =>
+        RunAsync(repository, (checkout, start) switch
+        {
+            // Without a start, this also works before the first commit.
+            (true, null) => ["switch", "--create", name],
+            (true, _) => ["switch", "--create", name, "--no-track", FullName(start)],
+            _ => ["branch", "--no-track", "--", name, start is null ? "HEAD" : FullName(start)],
+        }, ct: ct);
 
     public async Task SwitchBranchAsync(string repository, Branch branch, CancellationToken ct = default)
     {
@@ -18,8 +30,7 @@ public class BranchService(GitRunner runner) : GitServiceBase(runner), IBranchSe
         }
 
         var (_, name) = await SplitRemoteAsync(repository, branch, ct);
-        var local = await Runner.RunAsync(repository, ["show-ref", "--verify", "--quiet", $"refs/heads/{name}"], ct: ct);
-        await RunAsync(repository, local.ExitCode == 0
+        await RunAsync(repository, await HasBranchAsync(repository, name, ct)
             ? ["switch", "--no-guess", name]
             : ["switch", "--create", name, "--track", FullName(branch)], ct: ct);
     }
@@ -37,16 +48,4 @@ public class BranchService(GitRunner runner) : GitServiceBase(runner), IBranchSe
 
     public Task MergeAsync(string repository, Branch branch, CancellationToken ct = default) =>
         RunAsync(repository, ["merge", "--no-edit", FullName(branch)], ct: ct);
-
-    /// <summary>The full name cannot be confused with a tag or another branch.</summary>
-    private static string FullName(Branch branch) => $"refs/{(branch.IsRemote ? "remotes" : "heads")}/{branch.Name}";
-
-    /// <summary>Splits "origin/feature/a" into the remote and the branch. A remote's name may contain slashes too.</summary>
-    private async Task<(string Remote, string Name)> SplitRemoteAsync(string repository, Branch branch, CancellationToken ct)
-    {
-        var remote = (await GetRemoteNamesAsync(repository, ct))
-            .Where(r => branch.Name.StartsWith(r + "/", StringComparison.Ordinal)).MaxBy(r => r.Length)
-            ?? throw new GitException(GitErrorKind.RemoteNotFound, $"The remote of '{branch.Name}' is no longer set up.");
-        return (remote, branch.Name[(remote.Length + 1)..]);
-    }
 }

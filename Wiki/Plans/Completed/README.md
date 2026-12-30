@@ -21,5 +21,6 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0016` | [Show Unpushed Commits in History](MG-0016--show-unpushed-commits.plan.md) |
 | `MG-0017` | [Try Again When Settings Cannot Be Saved](MG-0017--retry-settings-save.plan.md) |
 | `MG-0018` | [Daily Use Improvements](MG-0018--daily-use-improvements.plan.md) |
+| `MG-0019` | [Work on Two Branches at Once (Git Worktrees)](MG-0019--git-worktrees.plan.md) |
 | `MG-0020` | [Clearer Explorer and Highlights](MG-0020--clearer-explorer.plan.md) |
 | `MG-0021` | [Repository Folders with Fetch All and Pull All](MG-0021--repository-folders.plan.md) |

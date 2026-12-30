@@ -19,3 +19,6 @@ global using VersionSidekick.Tests.Common;
 global using VersionSidekick.Presentation.Common.Interfaces;
 global using VersionSidekick.Domain.Settings;
 global using VersionSidekick.Application.Settings;
+global using VersionSidekick.Application.Worktrees;
+global using VersionSidekick.Domain.Enums.Worktrees;
+global using VersionSidekick.Domain.Worktrees;

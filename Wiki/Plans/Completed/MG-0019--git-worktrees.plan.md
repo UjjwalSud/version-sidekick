@@ -1,11 +1,11 @@
 # MG-0019 — Work on Two Branches at Once (Git Worktrees)
 
 - **Ticket Number:** MG-0019
-- **Branch:** `main`
+- **Branch:** `feat/MG-0019-git-worktrees`, at the owner's request
 - **Owner:** Engineering Owner
-- **Status:** Awaiting-Approval
+- **Status:** Completed
 - **Last Verified:** 2026-12-30 (current code read; Git's behaviour tried in temporary repositories)
-- **Last Checkpoint:** None
+- **Last Checkpoint:** 2026-12-30, signed off
 
 ## Objective
 
@@ -23,6 +23,8 @@ Have two branches open at the same time, each in its own folder and window. Git 
 | R6 | The new folder opens in a new window. |
 | R7 | A worktree has its own icon, and a strip at the top: `Worktree of abd-api · feature/login`, with **Open original** and **Remove…**. |
 | R8 | **Remove…** keeps the branch and its commits, and never deletes uncommitted changes. |
+| R9 | **Create branch…** is in the right-click menu of every branch, as in Visual Studio, with that branch as the base. The **+** button in the explorer header is removed. (v2) |
+| R10 | A branch that is open in a worktree has the worktree icon, not only the repository. Choosing a branch that is open in another folder opens that folder, instead of showing Git's error. (v3) |
 
 ## Current Implementation
 
@@ -83,10 +85,10 @@ The app starts itself with the new folder, and that window adds the folder to th
 | Operation | Command |
 |---|---|
 | New branch | `switch --create <name> --no-track <base>` |
-| New branch without checkout | `branch --no-track <name> <base>` |
-| New branch in a folder | `worktree add --no-track -b <name> <folder> <base>` |
-| Existing branch in a folder | `worktree add <folder> <name>`; remote: `worktree add --track -b <name> <folder> <remote>/<name>` |
-| Remove | `worktree remove <folder>`, run in the original |
+| New branch without checkout | `branch --no-track -- <name> <base>` |
+| New branch in a folder | `worktree add --quiet --no-track -b <name> <folder> <base>` |
+| Existing branch in a folder | `worktree add --quiet <folder> <name>`; remote: `worktree add --quiet --track -b <name> <folder> <remote>/<name>` |
+| Remove | `-c core.longpaths=true worktree remove <folder>`, run in the original |
 
 ## Out of Scope
 
@@ -99,7 +101,7 @@ The app starts itself with the new folder, and that window adds the folder to th
 
 - **Rules:** `RULE-001`, `RULE-002`, `RULE-008` to `RULE-011`, `RULE-014`, `RULE-016`, `RULE-017`.
 - **Decisions:** `D-002`, `D-011`, `D-012`.
-- **Followups:** none.
+- **Followups:** none before the work. `FU-014` was found during it.
 
 ## Risks and Compatibility
 
@@ -115,23 +117,28 @@ The app starts itself with the new folder, and that window adds the folder to th
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | `Worktrees` module, `CreateBranchAsync`, and the new facts in `Branch` and `RepositoryStatus`, in both providers | Tests on temporary repositories for each case in the table above, and dummy tests | Pending |
-| CHG-002 | **Create branch** window with folder suggestion and checks | ViewModel tests; seen in both themes | Pending |
-| CHG-003 | **Open in separate folder…** for existing branches. Off for the current branch and for one already open in another folder | ViewModel and Git tests, local and remote | Pending |
-| CHG-004 | Open in a new window, or in the current one if that fails | ViewModel test; two real windows seen side by side | Pending |
-| CHG-005 | Icon, strip, **Open original** and **Remove…** | ViewModel and Git tests, folder in use included; seen in both themes | Pending |
-| CHG-006 | Wiki: Architecture Overview, Git Operations, Design, End-to-End Checklist | Link check | Pending |
+| CHG-001 | `Worktrees` module, `CreateBranchAsync`, and the new facts in `Branch` and `RepositoryStatus`, in both providers | Tests on temporary repositories for each case in the table above, and dummy tests | Done |
+| CHG-002 | **Create branch** window with folder suggestion and checks | ViewModel tests; seen in both themes | Done |
+| CHG-003 | **Open in separate folder…** for existing branches. Off for the current branch and for one already open in another folder | ViewModel and Git tests, local and remote | Done |
+| CHG-004 | Open in a new window, or in the current one if that fails | ViewModel test; two real windows seen side by side | Done |
+| CHG-005 | Icon, strip, **Open original** and **Remove…** | ViewModel and Git tests, folder in use included; seen in both themes | Done |
+| CHG-006 | Wiki: Architecture Overview, Git Operations, Design, End-to-End Checklist | Link check | Done |
+| CHG-007 | v2: **Create branch…** in the right-click menu of every branch, without the **+** button. The **Git** menu and `Ctrl+N` stay, also for a repository without branches | ViewModel test for every branch; menu and header seen in both themes | Done |
+| CHG-008 | v3: the worktree icon on branches, the toolbar and the status bar, and after a restart also on worktrees that were not opened. **Switch** opens the folder of a branch that is open elsewhere; Git's error has a clear message | ViewModel and Git tests on temporary repositories; seen in both themes | Done |
+| CHG-009 | v4: the right-click menu has the same words for every branch, also for one that is open in another folder | Tests; menu seen in both themes | Done |
+| CHG-010 | v5: **Open in Windows Explorer** in the right-click menu of a branch that has a worktree, and a more visible worktree icon: filled, in orange | ViewModel test; menu and icon seen in both themes | Done |
+| CHG-011 | v6: deleting a branch that is open in another folder is refused before the question, in red, and says what to do first | ViewModel test on a temporary repository, up to the delete that then works | Done |
 
 ## Acceptance Criteria
 
-- [ ] A branch can be created from any base, with or without checkout.
-- [ ] With the separate folder ticked, the branch opens in its own folder and window, and the original stays on its branch.
-- [ ] An existing local or remote branch can be opened the same way.
-- [ ] A folder that is not empty, or is inside a repository, cannot be chosen.
-- [ ] A failed create leaves no new branch behind.
-- [ ] A worktree is easy to recognise by its icon and strip.
-- [ ] Remove keeps the branch, and deletes nothing when there are uncommitted changes or the folder is in use.
-- [ ] All tests pass, with no build warnings.
+- [x] A branch can be created from any base, with or without checkout.
+- [x] With the separate folder ticked, the branch opens in its own folder and window, and the original stays on its branch.
+- [x] An existing local or remote branch can be opened the same way.
+- [x] A folder that is not empty, or is inside a repository, cannot be chosen.
+- [x] A failed create leaves no new branch behind.
+- [x] A worktree is easy to recognise by its icon and strip.
+- [x] Remove keeps the branch, and deletes nothing when there are uncommitted changes or the folder is in use.
+- [x] All tests pass, with no build warnings.
 
 ## Rollback
 
@@ -139,14 +146,33 @@ Revert the commit. Worktrees already created stay valid, and can be removed with
 
 ## Verification Results
 
-Not started.
+Run on 2026-12-30, with Git 2.53 on Windows 11:
+
+- **Build:** no warnings. **Tests:** 235 of 235 passed. In an earlier run, one test group crashed in the Windows spell checker (`FU-012`).
+- **Git:** every case in the table above is tested in temporary repositories, also an open file, a running program and a path of more than 260 characters in the folder to remove.
+- **Real program:** started on a temporary repository, created `feature/login` in a separate folder, showed both windows side by side, and removed the folder again.
+- **Both themes:** the window, its messages, the list of base branches, the strip and the icon were seen in pictures.
+- **Not checked:** a large real repository, and a folder that Visual Studio or VS Code has open. Git 2.32, the oldest supported version, was not run either.
+
+Differences from the plan:
+
+- At the start, the status of every repository in the list is now read in the background, after the open one. Before, only those in folders were (`MG-0021`). Otherwise a worktree without a folder would have the normal icon until it is opened. The start was not measured again.
+- For a bare original, Git reports its main branch as open in the bare folder, although it can be switched to. The app leaves that folder out.
+- `--quiet` is added, so that an error starts with its reason.
+- `core.longpaths` is set while removing. Otherwise Git would stop halfway at long paths, such as in `node_modules`.
+- If a hook of the user fails after the folder was created, Git reports an error although everything is there. The folder and branch then stay, and can be opened with **Open…**.
 
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
-| v1 | | CHG-001 to CHG-006 | Pending |
+| v1 | 2026-12-30 | CHG-001 to CHG-006 | Approved |
+| v2 | 2026-12-30 | CHG-007, asked for by the owner | Approved |
+| v3 | 2026-12-30 | CHG-008, two faults that the owner found while trying v2 | Approved |
+| v4 | 2026-12-30 | CHG-009, the same right-click menu for every branch | Approved |
+| v5 | 2026-12-30 | CHG-010, asked for by the owner | Approved |
+| v6 | 2026-12-30 | CHG-011, reported by the owner while trying v5 | Approved |
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
+- **Owner Completion Sign-Off:** Signed off 2026-12-30

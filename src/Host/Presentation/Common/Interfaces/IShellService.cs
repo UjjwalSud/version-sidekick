@@ -12,5 +12,8 @@ public interface IShellService
     /// <summary>Opens a folder in another program. Returns false if the program is missing.</summary>
     bool OpenFolder(string path, FolderTool tool);
 
+    /// <summary>Opens a repository in another window of this app. Returns false if that is not possible.</summary>
+    bool OpenWindow(string repository);
+
     void CopyText(string text);
 }

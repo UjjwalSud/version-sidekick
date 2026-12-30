@@ -1,5 +1,7 @@
 using Microsoft.Win32;
+using VersionSidekick.App.Views.Branches;
 using VersionSidekick.App.Views.Dialogs;
+using VersionSidekick.Presentation.Branches;
 using VersionSidekick.Presentation.Common.Interfaces;
 using VersionSidekick.Presentation.Dialogs;
 
@@ -16,6 +18,9 @@ public class DialogService : IDialogService
         var dialog = new DialogViewModel(title, label, action, hasInput: true);
         return Show(dialog) ? dialog.Input.Trim() : null;
     }
+
+    public bool ShowNewBranch(NewBranchViewModel branch) =>
+        new NewBranchWindow { DataContext = branch, Owner = System.Windows.Application.Current.MainWindow }.ShowDialog() == true;
 
     public string? PickFolder(string title)
     {

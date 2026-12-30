@@ -23,6 +23,7 @@ public partial class ExplorerViewModel : ScreenViewModel
         repositories.StatusChanged += () =>
         {
             foreach (var node in Nodes.Where(n => n.Folder is not null)) node.Track = node.Folder!.Track;
+            foreach (var node in Nodes.SelectMany(n => n.Children.Prepend(n)).Where(n => n.Repository is not null)) node.Icon = node.Repository!.Icon;
         };
         Refresh();
     }
@@ -79,7 +80,7 @@ public partial class ExplorerViewModel : ScreenViewModel
     {
         string[] content =
         [
-            _loaded ?? "", .. Branches.Find("", false).Concat(Branches.Find("", true)).Select(b => $"{b.Name} {b.IsCurrent} {b.Track}"),
+            _loaded ?? "", .. Branches.Find("", false).Concat(Branches.Find("", true)).Select(b => $"{b.Name} {b.IsCurrent} {b.Track} {b.CanOpenSeparately} {b.Icon} {b.OtherFolder}"),
             $"{_stashes.Stashes.Count}", .. _repositories.List.GetFolders(), .. _repositories.GetInOrder().Select(r => $"{r.Entry.Group}|{r.FullPath}"),
         ];
         if (content.SequenceEqual(_content)) return;
@@ -108,7 +109,7 @@ public partial class ExplorerViewModel : ScreenViewModel
             return Folder(name, false, [.. inside.Select(RepositoryNode)], key: $"folder {name}", folder, isSelected: selected?.Folder?.Name == name);
         }
 
-        TreeNodeViewModel RepositoryNode(RepositoryViewModel repository) => new(repository.Name, "repo")
+        TreeNodeViewModel RepositoryNode(RepositoryViewModel repository) => new(repository.Name, repository.Icon)
         {
             Repository = repository,
             IsBold = repository.IsOpen,
@@ -146,7 +147,7 @@ public partial class ExplorerViewModel : ScreenViewModel
         OpenCommand = new RelayCommand(() => Session.Show(document)),
     };
 
-    private static TreeNodeViewModel BranchNode(BranchViewModel branch) => new(branch.Name, "branch")
+    private static TreeNodeViewModel BranchNode(BranchViewModel branch) => new(branch.Name, branch.Icon)
     {
         Branch = branch,
         Track = branch.Track,

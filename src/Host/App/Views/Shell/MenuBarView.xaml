@@ -26,7 +26,7 @@
                 <MenuItem Header="Pu_ll" InputGestureText="Ctrl+Shift+L" Command="{Binding Sync.PullCommand}" />
                 <MenuItem Header="_Push" InputGestureText="Ctrl+Shift+P" Command="{Binding Sync.PushCommand}" />
                 <Separator />
-                <MenuItem Header="_New branch…" InputGestureText="Ctrl+N" Command="{Binding Branches.CreateCommand}" />
+                <MenuItem Header="Create bra_nch…" InputGestureText="Ctrl+N" Command="{Binding Branches.CreateCommand}" />
                 <MenuItem Header="_Switch branch…" InputGestureText="Ctrl+B" Command="{Binding OpenBranchPickerCommand}" />
                 <Separator />
                 <MenuItem Header="Stash _changes…" Command="{Binding Stashes.SaveCommand}" />

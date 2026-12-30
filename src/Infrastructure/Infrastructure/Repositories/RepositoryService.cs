@@ -46,8 +46,15 @@ public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepo
     {
         CheckRepository(repository);
         var output = await RunAsync(repository, ["status", "--porcelain=v2", "--branch", "--untracked-files=all", "-z"], ct: ct);
-        var gitFolder = (await RunAsync(repository, ["rev-parse", "--absolute-git-dir"], ct: ct)).TrimEnd('\n');
-        var status = StatusParser.Parse(output, FindPausedOperation(gitFolder));
+        // A worktree has a Git folder of its own, inside the common one of its repository.
+        var folders = (await RunAsync(repository, ["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"], ct: ct)).Split('\n');
+        var (gitFolder, commonFolder) = (Path.GetFullPath(folders[0]), Path.GetFullPath(folders[1]));
+        var isWorktree = !gitFolder.Equals(commonFolder, StringComparison.OrdinalIgnoreCase);
+        var status = StatusParser.Parse(output, FindPausedOperation(gitFolder)) with
+        {
+            IsWorktree = isWorktree,
+            Original = isWorktree && Path.GetFileName(commonFolder) == ".git" ? Path.GetDirectoryName(commonFolder) : null,
+        };
         return status is { Upstream: null, Branch: not null, HeadCommit: not null }
             ? status with { Ahead = await CountUnpublishedAsync(repository, ct) }
             : status;
