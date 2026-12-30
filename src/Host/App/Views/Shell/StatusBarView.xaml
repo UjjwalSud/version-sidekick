@@ -17,7 +17,7 @@
             <TextBlock Text="{Binding Session.Message}" VerticalAlignment="Center" MaxWidth="380" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="StatusMessage" />
             <Button Style="{StaticResource IconButton}" Content="Cancel" Command="{Binding Sync.CancelCommand}" Foreground="{DynamicResource AccentText}"
                     Visibility="{Binding Session.CanCancel, Converter={StaticResource VisibleWhen}}" Margin="5,0,0,0" />
-            <c:Icon Kind="repo" Width="13" Height="13" Margin="12,0,4,0" />
+            <c:Icon Kind="{Binding Worktrees.Icon}" Width="13" Height="13" Margin="12,0,4,0" />
             <TextBlock Text="{Binding Session.RepositoryName}" VerticalAlignment="Center" />
             <c:Icon Kind="branch" Width="13" Height="13" Margin="12,0,4,0" />
             <TextBlock Text="{Binding Session.BranchName}" VerticalAlignment="Center" />

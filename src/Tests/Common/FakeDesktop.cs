@@ -1,3 +1,4 @@
+using VersionSidekick.Presentation.Branches;
 using VersionSidekick.Presentation.Common;
 
 namespace VersionSidekick.Tests.Common;
@@ -35,6 +36,28 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService, 
     {
         if (CanChangeMenu) IsOn = isOn;
         return CanChangeMenu;
+    }
+
+    /// <summary>Fills in the window for a new branch. Without it, only the name is entered, from <see cref="Input"/>.</summary>
+    public Action<NewBranchViewModel>? FillIn { get; set; }
+
+    /// <summary>The repositories opened in another window.</summary>
+    public List<string> Windows { get; } = [];
+
+    public bool CanOpenWindows { get; set; } = true;
+
+    public bool ShowNewBranch(NewBranchViewModel branch)
+    {
+        if (FillIn is not null) FillIn(branch);
+        else branch.Name = Input ?? "";
+        // The folder is checked in the background.
+        return Accept && SpinWait.SpinUntil(() => branch.CanAccept, TimeSpan.FromSeconds(5));
+    }
+
+    public bool OpenWindow(string repository)
+    {
+        if (CanOpenWindows) Windows.Add(repository);
+        return CanOpenWindows;
     }
 
     public void ShowAbout() => Asked.Add("About");

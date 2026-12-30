@@ -21,6 +21,32 @@ public abstract class DummyServiceBase(SampleStore store)
 
     protected SampleRepository Find(string path) => Store.Find(path);
 
+    protected static SampleBranch FindBranch(SampleRepository repo, Branch branch) =>
+        (branch.IsRemote ? repo.Remotes : repo.Locals).Find(b => b.Name == branch.Name)
+        ?? throw new GitException(GitErrorKind.Other, $"error: branch '{branch.Name}' not found");
+
+    /// <summary>Starts from the current commit if <paramref name="start"/> is null.</summary>
+    protected static SampleBranch AddBranch(SampleRepository repo, string name, Branch? start)
+    {
+        if (name.Length == 0 || name.Contains(' ')) throw new GitException(GitErrorKind.Other, $"fatal: '{name}' is not a valid branch name");
+        if (repo.Locals.Exists(b => b.Name == name)) throw new GitException(GitErrorKind.Other, $"fatal: a branch named '{name}' already exists");
+        var branch = new SampleBranch(name, (start is null ? repo.Current : FindBranch(repo, start)).Commits);
+        repo.Locals.Add(branch);
+        return branch;
+    }
+
+    /// <summary>The local branch of that name. For a remote branch, one that tracks it is added if there is none. Fails if another folder has it open.</summary>
+    protected SampleBranch GetLocalBranch(SampleRepository repo, Branch branch)
+    {
+        var source = FindBranch(repo, branch);
+        var name = branch.IsRemote ? BranchNameHelper.WithoutRemote(branch.Name) : branch.Name;
+        var local = repo.Locals.Find(b => b.Name == name);
+        if (local is null) repo.Locals.Add(local = new SampleBranch(name, source.Commits, branch.Name));
+        if (local != repo.Current && Store.FindFolder(repo, local) is { } folder)
+            throw new GitException(GitErrorKind.BranchInUse, $"fatal: '{name}' is already used by worktree at '{folder}'");
+        return local;
+    }
+
     /// <summary>Fast-forwards when possible, otherwise adds a merge commit.</summary>
     protected static void Merge(SampleRepository repo, SampleBranch source)
     {

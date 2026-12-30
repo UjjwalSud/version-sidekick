@@ -48,7 +48,9 @@ public class DummyRepositoryService(SampleStore store) : DummyServiceBase(store)
             repo.MergeInProgress ? PausedOperation.Merge : PausedOperation.None,
             Changes(repo.Files.Where(f => f.Staged)),
             Changes(repo.Files.Where(f => !f.Staged && f.Change.Kind != ChangeKind.Conflicted)),
-            Changes(repo.Files.Where(f => f.Change.Kind == ChangeKind.Conflicted)));
+            Changes(repo.Files.Where(f => f.Change.Kind == ChangeKind.Conflicted)),
+            repo.Original is not null,
+            repo.Original);
     }
 
     private void AddRepository(string directory, SampleRepository repo)

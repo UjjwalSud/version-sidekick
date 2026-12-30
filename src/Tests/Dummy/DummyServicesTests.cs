@@ -140,6 +140,8 @@ public class DummyServicesTests
         await _branches.MergeAsync(Store, await BranchAsync("feature/qa-environment"));
         await _branches.DeleteBranchAsync(Store, await BranchAsync("feature/qa-environment"));
 
+        await _branches.CreateBranchAsync(Store, "waiting", await BranchAsync("origin/dev"), checkout: false);
+        Assert.False((await BranchAsync("waiting")).IsCurrent);
         await _branches.CreateBranchAsync(Store, "new");
         await AssertFailsAsync(GitErrorKind.Other, () => _branches.CreateBranchAsync(Store, "new"));
         await AssertFailsAsync(GitErrorKind.NoUpstream, () => _sync.PushAsync(Store));

@@ -6,7 +6,8 @@ public static class ErrorText
     /// <summary>Failures that only need the user to do something first are warnings.</summary>
     public static OutputKind KindOf(GitException error) => error.Kind is GitErrorKind.MissingIdentity or GitErrorKind.NothingToCommit
         or GitErrorKind.NoUpstream or GitErrorKind.WouldOverwriteChanges or GitErrorKind.Conflict or GitErrorKind.BranchNotMerged
-        or GitErrorKind.PushRejected or GitErrorKind.Diverged ? OutputKind.Warning : OutputKind.Error;
+        or GitErrorKind.PushRejected or GitErrorKind.Diverged
+        or GitErrorKind.UncommittedChanges or GitErrorKind.NoBranch or GitErrorKind.FolderInUse ? OutputKind.Warning : OutputKind.Error;
 
     public static string For(GitException error) => error.Kind switch
     {
@@ -28,6 +29,10 @@ public static class ErrorText
         GitErrorKind.PushRejected => "The remote has newer commits. Pull first, then push again.",
         GitErrorKind.PushDeclined => "The remote refused the push. Git Output shows the reason.",
         GitErrorKind.Diverged => "Both sides have new commits, and your Git settings only allow a fast-forward.",
+        GitErrorKind.UncommittedChanges => "This folder has uncommitted changes or new files. Commit or discard them first.",
+        GitErrorKind.NoBranch => "No branch is checked out here, so commits could be lost. Create or switch to a branch first.",
+        GitErrorKind.FolderInUse => "Another program is using this folder. Close it, then try again.",
+        GitErrorKind.BranchInUse => "This branch is open in another folder, so it cannot be opened here or deleted.",
         _ => error.Message.Split('\n')[0],
     };
 }

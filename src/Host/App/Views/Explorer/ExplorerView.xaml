@@ -7,6 +7,10 @@
     <UserControl.Resources>
         <ContextMenu x:Key="BranchMenu">
             <MenuItem Header="Switch to this branch" Command="{Binding Branch.SwitchCommand}" IsEnabled="{Binding Branch.IsOther}" />
+            <MenuItem Header="Create branch…" Command="{Binding Branch.CreateCommand}" />
+            <MenuItem Header="Open in separate folder…" Command="{Binding Branch.OpenSeparatelyCommand}" />
+            <MenuItem Header="Open in Windows Explorer" Command="{Binding Branch.Worktree.OpenInExplorerCommand}"
+                      Visibility="{Binding Branch.IsWorktree, Converter={StaticResource VisibleWhen}}" />
             <MenuItem Header="Merge into current branch…" Command="{Binding Branch.MergeCommand}" IsEnabled="{Binding Branch.IsOther}" />
             <Separator />
             <MenuItem Header="Delete…" Command="{Binding Branch.DeleteCommand}" IsEnabled="{Binding Branch.IsOther}" />
@@ -21,7 +25,7 @@
             <MenuItem Header="Move up" Command="{Binding Repository.MoveUpCommand}" />
             <MenuItem Header="Move down" Command="{Binding Repository.MoveDownCommand}" />
             <Separator />
-            <MenuItem Header="Remove from list" Command="{Binding Repository.RemoveCommand}" />
+            <MenuItem Header="Remove from list…" Command="{Binding Repository.RemoveCommand}" />
         </ContextMenu>
         <ContextMenu x:Key="FolderMenu">
             <MenuItem Header="Fetch all" Command="{Binding Folder.FetchCommand}" />
@@ -42,8 +46,6 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="fetch" ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh"
                             Command="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="plus" ToolTip="New branch (Ctrl+N)" AutomationProperties.Name="New branch"
-                            Command="{Binding Branches.CreateCommand}" />
                     <c:Icon Kind="repo" Margin="0,0,5,0" />
                     <TextBlock Text="Repository Explorer" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
@@ -98,7 +100,7 @@
                 </TreeView.ItemContainerStyle>
                 <TreeView.Resources>
                     <HierarchicalDataTemplate DataType="{x:Type p:TreeNodeViewModel}" ItemsSource="{Binding Children}">
-                        <StackPanel x:Name="Row" Orientation="Horizontal" Background="Transparent">
+                        <StackPanel x:Name="Row" Orientation="Horizontal" Background="Transparent" ToolTip="{Binding Branch.FolderText}">
                             <StackPanel.InputBindings>
                                 <MouseBinding MouseAction="LeftClick" Command="{Binding OpenCommand}" />
                                 <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ActivateCommand}" />

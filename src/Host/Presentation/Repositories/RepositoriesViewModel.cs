@@ -25,10 +25,10 @@ public partial class RepositoriesViewModel : DocumentViewModel
         Picker = new RepositoryPickerViewModel(this);
         list.Changed += saved =>
         {
-            var folders = _rows.Values.ToDictionary(r => r, r => r.Entry.Group);
+            var known = _rows.Values.ToHashSet();
             Build();
-            // New ones, and those just moved to a folder. The others are read by RefreshFoldersAsync, after the open repository.
-            _ = RefreshAsync([.. _rows.Values.Where(r => !folders.TryGetValue(r, out var folder) || (folder is null && r.Entry.Group is not null && !r.IsLoaded))]);
+            // Only new ones. The others are read by RefreshUnreadAsync, after the open repository.
+            _ = RefreshAsync([.. _rows.Values.Where(r => !known.Contains(r))]);
             if (!saved) session.Notify("Your repository list could not be saved. VersionSidekick will try again with the next change.");
         };
         Build();
@@ -104,6 +104,13 @@ public partial class RepositoriesViewModel : DocumentViewModel
             await RefreshAsync([row]);
     }
 
+    /// <summary>Opens a repository instead of a folder that no longer exists, which is also removed from the list. Call during an operation.</summary>
+    public async Task ReplaceAsync(string folder, string path)
+    {
+        await OpenCoreAsync(path);
+        List.Remove(folder);
+    }
+
     /// <summary>Points a moved repository to its new folder.</summary>
     public async Task LocateAsync(RepositoryViewModel row)
     {
@@ -123,10 +130,36 @@ public partial class RepositoriesViewModel : DocumentViewModel
         });
     }
 
-    public void Remove(RepositoryViewModel row)
+    /// <summary>Takes a repository off the list, after a question. If it is the open one, another one is opened instead.</summary>
+    public async Task RemoveAsync(RepositoryViewModel row)
     {
-        List.Remove(row.FullPath);
-        Session.Notify($"Removed {row.Name} from the list. Its files were not changed.");
+        if (!Session.Dialogs.Confirm("Remove from list", $"Remove {row.Name} from the list? Its folder stays on this computer and nothing in it changes. You can open it again later.", "Remove")) return;
+        if (!row.IsOpen)
+        {
+            List.Remove(row.FullPath);
+            Session.Notify($"Removed {row.Name} from the list. Its files were not changed.");
+            return;
+        }
+
+        var result = $"Removed {row.Name} from the list. It stays on screen until you open another repository.";
+        await Session.RunAsync($"Remove {row.Name} from the list", () => result, async _ =>
+        {
+            // The most recent one first. One that cannot be opened, such as a moved folder, is skipped.
+            var others = Recent.Where(r => List.Contains(r.FullPath)).Concat(GetInOrder()).Distinct().Where(r => r != row).ToList();
+            foreach (var other in others)
+            {
+                try
+                {
+                    await OpenCoreAsync(other.FullPath);
+                    result = $"Removed {row.Name} from the list and opened {other.Name}. No files were changed.";
+                    break;
+                }
+                catch (GitException)
+                {
+                }
+            }
+            List.Remove(row.FullPath);
+        });
     }
 
     public IReadOnlyList<GroupChoiceViewModel> GetGroupChoices(RepositoryViewModel row) =>
@@ -157,8 +190,8 @@ public partial class RepositoriesViewModel : DocumentViewModel
             List.RemoveFolder(folder);
     }
 
-    /// <summary>Reads the status of the repositories in folders, which show their incoming commits.</summary>
-    public Task RefreshFoldersAsync() => RefreshAsync([.. _rows.Values.Where(r => r.Entry.Group is not null && !r.IsLoaded)]);
+    /// <summary>Reads the status of the repositories in the list that have none yet. Folders show their incoming commits, and worktrees have their own icon.</summary>
+    public Task RefreshUnreadAsync() => RefreshAsync([.. List.GetAll().Select(r => GetRow(r.Path)).Where(r => !r.IsLoaded)]);
 
     /// <summary>Reads the status of several repositories in the background, a few at a time.</summary>
     public Task RefreshAsync(IReadOnlyList<RepositoryViewModel> rows)

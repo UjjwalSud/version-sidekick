@@ -117,7 +117,7 @@ public sealed class LiveWorkspaceTests : IDisposable
         Assert.Equal(("Contoso", true, true), (entry.Group, entry.IsFavourite, entry.IsPinned));
         Assert.Equal("1 change", Row(restarted, "shop-moved").ChangesText);
 
-        restarted.Repositories.Remove(Row(restarted, "tools"));
+        await restarted.Repositories.RemoveAsync(Row(restarted, "tools"));
         Assert.True(Directory.Exists(Path.Combine(tools, ".git")));
 
         // The first window sees what the other one saved when it shows the list again.

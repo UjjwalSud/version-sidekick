@@ -7,6 +7,7 @@ using VersionSidekick.Infrastructure.Repositories;
 using VersionSidekick.Infrastructure.Settings;
 using VersionSidekick.Infrastructure.Stashes;
 using VersionSidekick.Infrastructure.Sync;
+using VersionSidekick.Infrastructure.Worktrees;
 
 namespace VersionSidekick.Infrastructure;
 
@@ -22,6 +23,7 @@ public static class Startup
         .AddSingleton<ISyncService, SyncService>()
         .AddSingleton<IStashService, StashService>()
         .AddSingleton<IConflictService, ConflictService>()
+        .AddSingleton<IWorktreeService, WorktreeService>()
         .AddSingleton<ISettingsStore>(_ => new SettingsStore(Path.Combine(DataFolder.Find(), "settings.json")))
         .AddSingleton<IRecentRepositories, RecentRepositories>();
 }

@@ -3,6 +3,7 @@
     <!-- Line icons on a 24 x 24 grid, drawn by Controls/Icon.cs. -->
     <Geometry x:Key="Icon.branch">M3,5 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0M15,5 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0M3,19 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0M6,8 v8 M18,8 a7,7 0 0 1 -7,7 H6</Geometry>
     <Geometry x:Key="Icon.repo">M4,3 h16 v18 h-16 zM8,3 v18 m3,-13 h6 m-6,4 h6</Geometry>
+    <Geometry x:Key="Icon.worktree">M9,8 h12 v13 h-12 z M4,16 V3 M4,3 h12</Geometry>
     <Geometry x:Key="Icon.folder">M3,7 h7 l2,3 h9 v10 H3 z M3,7 V4 h7 l2,3 h7 v3</Geometry>
     <Geometry x:Key="Icon.file">M6,3 h8 l5,5 v13 H6 z M14,3 v6 h5 m-9,4 h5 m-5,4 h5</Geometry>
     <Geometry x:Key="Icon.fetch">M20,8 a8,8 0 1 0 0,8 M20,3 v5 h-5</Geometry>

@@ -6,6 +6,7 @@ using VersionSidekick.Infrastructure.History;
 using VersionSidekick.Infrastructure.Repositories;
 using VersionSidekick.Infrastructure.Stashes;
 using VersionSidekick.Infrastructure.Sync;
+using VersionSidekick.Infrastructure.Worktrees;
 
 namespace VersionSidekick.Tests.Common;
 
@@ -29,6 +30,8 @@ public abstract class LiveServices : IDisposable
     protected StashService Stashes { get; } = new(Runner);
 
     protected ConflictService Conflicts { get; } = new(Runner);
+
+    protected WorktreeService Worktrees { get; } = new(Runner, new RepositoryService(Runner));
 
     public void Dispose()
     {

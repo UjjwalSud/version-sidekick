@@ -49,4 +49,20 @@ public abstract class GitServiceBase(GitRunner runner)
 
     protected async Task<IReadOnlyList<string>> GetRemoteNamesAsync(string repository, CancellationToken ct) =>
         (await RunAsync(repository, ["remote"], ct: ct)).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>The full name cannot be confused with a tag or another branch.</summary>
+    protected static string FullName(Branch branch) => $"refs/{(branch.IsRemote ? "remotes" : "heads")}/{branch.Name}";
+
+    /// <summary>Whether there is a local branch of that name.</summary>
+    protected async Task<bool> HasBranchAsync(string repository, string name, CancellationToken ct) =>
+        (await Runner.RunAsync(repository, ["show-ref", "--verify", "--quiet", $"refs/heads/{name}"], ct: ct)).ExitCode == 0;
+
+    /// <summary>Splits "origin/feature/a" into the remote and the branch. A remote's name may contain slashes too.</summary>
+    protected async Task<(string Remote, string Name)> SplitRemoteAsync(string repository, Branch branch, CancellationToken ct)
+    {
+        var remote = (await GetRemoteNamesAsync(repository, ct))
+            .Where(r => branch.Name.StartsWith(r + "/", StringComparison.Ordinal)).MaxBy(r => r.Length)
+            ?? throw new GitException(GitErrorKind.RemoteNotFound, $"The remote of '{branch.Name}' is no longer set up.");
+        return (remote, branch.Name[(remote.Length + 1)..]);
+    }
 }

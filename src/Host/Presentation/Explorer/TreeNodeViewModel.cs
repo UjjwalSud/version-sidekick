@@ -5,7 +5,7 @@ public partial class TreeNodeViewModel(string title, string icon) : ObservableOb
 {
     public string Title { get; } = title;
 
-    public string Icon { get; } = icon;
+    [ObservableProperty] public partial string Icon { get; set; } = icon;
 
     public IReadOnlyList<TreeNodeViewModel> Children { get; init; } = [];
 

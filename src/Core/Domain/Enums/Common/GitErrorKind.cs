@@ -21,4 +21,8 @@ public enum GitErrorKind
     PushRejected,
     PushDeclined,
     Diverged,
+    UncommittedChanges,
+    NoBranch,
+    FolderInUse,
+    BranchInUse,
 }

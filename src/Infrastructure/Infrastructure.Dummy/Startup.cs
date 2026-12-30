@@ -7,6 +7,7 @@ using VersionSidekick.Infrastructure.Dummy.Repositories;
 using VersionSidekick.Infrastructure.Dummy.Settings;
 using VersionSidekick.Infrastructure.Dummy.Stashes;
 using VersionSidekick.Infrastructure.Dummy.Sync;
+using VersionSidekick.Infrastructure.Dummy.Worktrees;
 
 namespace VersionSidekick.Infrastructure.Dummy;
 
@@ -22,6 +23,7 @@ public static class Startup
         .AddSingleton<ISyncService, DummySyncService>()
         .AddSingleton<IStashService, DummyStashService>()
         .AddSingleton<IConflictService, DummyConflictService>()
+        .AddSingleton<IWorktreeService, DummyWorktreeService>()
         .AddSingleton<ISettingsStore, DummySettingsStore>()
         .AddSingleton<IRecentRepositories, DummyRecentRepositories>();
 }

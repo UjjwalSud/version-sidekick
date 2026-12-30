@@ -28,7 +28,11 @@ public static partial class GitErrors
         ("cannot rebase: You have", GitErrorKind.WouldOverwriteChanges),
         ("Not possible to fast-forward", GitErrorKind.Diverged),
         ("unmerged files", GitErrorKind.Conflict),
+        ("contains modified or untracked files", GitErrorKind.UncommittedChanges),
         ("not fully merged", GitErrorKind.BranchNotMerged),
+        ("used by worktree at", GitErrorKind.BranchInUse),
+        // The same, in older versions of Git.
+        ("checked out at '", GitErrorKind.BranchInUse),
         ("Authentication failed", GitErrorKind.Authentication),
         ("could not read Username", GitErrorKind.Authentication),
         ("could not read Password", GitErrorKind.Authentication),

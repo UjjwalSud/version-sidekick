@@ -20,12 +20,21 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [NotifyPropertyChangedFor(nameof(IsFavourite), nameof(IsPinned), nameof(FavouriteText), nameof(PinText))]
     public partial RegisteredRepository Entry { get; set; } = new(path);
 
-    [ObservableProperty] public partial bool IsOpen { get; set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveCommand))]
+    public partial bool IsOpen { get; set; }
 
     [ObservableProperty] public partial string Branch { get; private set; } = NotLoaded;
 
     [ObservableProperty] public partial string SyncText { get; private set; } = "";
     [ObservableProperty] public partial bool HasCounts { get; private set; }
+
+    /// <summary>Whether it is a second folder of another repository, once the status is known.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Icon))]
+    public partial bool IsWorktree { get; private set; }
+
+    public string Icon => IsWorktree ? "worktree" : "repo";
 
     /// <summary>The number of incoming commits, as of the last fetch.</summary>
     public int Incoming { get; private set; }
@@ -60,14 +69,14 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     /// <summary>Read out by screen readers.</summary>
     public string Summary => string.Join(", ", new[]
     {
-        Name, IsOpen ? "open" : "", IsPinned ? "pinned" : "", IsFavourite ? "favourite" : "", Problem.Length > 0 ? Problem : Branch,
+        Name, IsWorktree ? "worktree" : "", IsOpen ? "open" : "", IsPinned ? "pinned" : "", IsFavourite ? "favourite" : "", Problem.Length > 0 ? Problem : Branch,
         SyncText.Replace("↓", "incoming").Replace("↑", "outgoing"), ChangesText, FetchText, FetchError,
     }.Where(t => !string.IsNullOrEmpty(t)));
 
     public IReadOnlyList<GroupChoiceViewModel> GroupChoices => owner.GetGroupChoices(this);
 
     /// <summary>Commands that must wait for the operation in progress.</summary>
-    public IEnumerable<IRelayCommand> SessionCommands => [OpenCommand, FetchCommand, LocateCommand];
+    public IEnumerable<IRelayCommand> SessionCommands => [OpenCommand, FetchCommand, LocateCommand, RemoveCommand];
 
     private bool IsIdle => !session.IsBusy;
 
@@ -76,6 +85,9 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     private bool CanMoveDown => owner.List.CanMoveBy(FullPath, 1);
 
     private bool CanLocate => IsIdle && Problem.Length > 0;
+
+    /// <summary>Removing the open repository opens another one, which has to wait for the operation in progress.</summary>
+    private bool CanRemove => IsIdle || !IsOpen;
 
     /// <summary>True if the name, folder or path contains the text.</summary>
     public bool Matches(string text)
@@ -100,6 +112,7 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
         ChangesText = changes switch { 0 => "Clean", 1 => "1 change", _ => $"{changes} changes" };
         HasCounts = status.Behind + status.Ahead > 0;
         Incoming = status.Behind;
+        IsWorktree = status.IsWorktree;
         NeedsAttention = changes > 0 || HasCounts;
         OnPropertyChanged(nameof(Summary));
     }
@@ -150,6 +163,6 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
     [RelayCommand(CanExecute = nameof(CanMoveDown))]
     private void MoveDown() => owner.List.MoveBy(FullPath, 1);
 
-    [RelayCommand]
-    private void Remove() => owner.Remove(this);
+    [RelayCommand(CanExecute = nameof(CanRemove))]
+    private Task RemoveAsync() => owner.RemoveAsync(this);
 }

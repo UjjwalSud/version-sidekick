@@ -13,8 +13,10 @@ using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.App.Behaviors;
 using VersionSidekick.App.Controls;
 using VersionSidekick.App.Services;
+using VersionSidekick.App.Views.Branches;
 using VersionSidekick.App.Views.Dialogs;
 using VersionSidekick.App.Views.Shell;
+using VersionSidekick.App.Views.Worktrees;
 using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Presentation.Output;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
@@ -101,6 +103,7 @@ public class MainWindowTests
         Pump(TimeSpan.FromMilliseconds(100));
         Assert.InRange(about.ActualHeight, 200, 400);
         about.Close();
+        CheckWorktree(window, main, desktop);
 
         new ThemeService().Apply(dark: true);
         Pump(TimeSpan.FromMilliseconds(100));
@@ -108,6 +111,40 @@ public class MainWindowTests
         Assert.Same(window.FindResource("Text"), Find<CodeLine>(window, c => c.Line!.IsCode)!.GetValue(CodeLine.ForegroundProperty));
         window.Close();
         application.Shutdown();
+    }
+
+    private static void CheckWorktree(Window window, MainViewModel main, FakeDesktop desktop)
+    {
+        Wait(main.Repositories.OpenAsync(SampleRepositories.DefaultPath));
+        Assert.False(Find<WorktreeBar>(window)!.IsVisible);
+        (desktop.CanOpenWindows, desktop.Accept) = (false, false);
+        desktop.FillIn = branch =>
+        {
+            var dialog = new NewBranchWindow { DataContext = branch, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, ShowActivated = false };
+            dialog.Show();
+            Pump(TimeSpan.FromMilliseconds(100));
+            Assert.InRange(dialog.ActualHeight, 200, 320);
+            Find<TextBox>(dialog)!.Text = "topic";
+            var bases = Find<ComboBox>(dialog)!;
+            bases.IsDropDownOpen = true;
+            Pump(TimeSpan.FromMilliseconds(100));
+            Assert.True(bases.ItemContainerGenerator.ContainerFromIndex(1) is ComboBoxItem { IsVisible: true });
+            bases.SelectedIndex = 1;
+            bases.IsDropDownOpen = false;
+            Find<CheckBox>(dialog, c => c.Content is string text && text.StartsWith("Separate"))!.IsChecked = true;
+            Pump(TimeSpan.FromMilliseconds(100));
+            Assert.Equal((@"C:\Samples\shop-api-topic", true), (Find<TextBox>(dialog, t => t.Text.Contains('\\'))!.Text, branch.CanAccept));
+            Assert.Equal(branch.Bases[1], branch.Base);
+            Assert.False(Find<CheckBox>(dialog, c => c.Content is "Checkout branch")!.IsEnabled);
+            dialog.Close();
+            desktop.Accept = true;
+        };
+        Wait(main.Branches.CreateCommand.ExecuteAsync(null));
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.True(Find<WorktreeBar>(window)!.IsVisible);
+        Wait(main.Worktrees.RemoveCommand.ExecuteAsync(null));
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.False(Find<WorktreeBar>(window)!.IsVisible);
     }
 
     private static void CheckCopy(Window window, MainViewModel main, FakeDesktop desktop)

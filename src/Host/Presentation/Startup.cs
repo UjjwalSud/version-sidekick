@@ -18,6 +18,7 @@ public static class Startup
         .AddSingleton<StashesViewModel>()
         .AddSingleton<WorkspaceList>()
         .AddSingleton<RepositoriesViewModel>()
+        .AddSingleton<WorktreesViewModel>()
         .AddSingleton<SettingsViewModel>()
         .AddSingleton<ExplorerViewModel>()
         .AddSingleton<MainViewModel>();

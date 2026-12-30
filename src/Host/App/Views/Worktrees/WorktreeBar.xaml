@@ -1,0 +1,18 @@
+<UserControl x:Class="VersionSidekick.App.Views.Worktrees.WorktreeBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:VersionSidekick.App.Controls"
+             Visibility="{Binding IsWorktree, Converter={StaticResource VisibleWhen}}">
+    <Border Style="{StaticResource Bar}" Background="{DynamicResource AccentSoft}" Padding="9,2">
+        <DockPanel ToolTip="{Binding Original}">
+            <c:Icon Kind="worktree" Margin="0,0,8,0" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource OutlineButton}" Content="Open original" Command="{Binding OpenOriginalCommand}" />
+                <Button Style="{StaticResource OutlineButton}" Content="Remove…" Command="{Binding RemoveCommand}" Margin="5,0,0,0" />
+            </StackPanel>
+            <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                <Run Text="{Binding Text, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Session.BranchName, Mode=OneWay}" FontWeight="Bold" />
+            </TextBlock>
+        </DockPanel>
+    </Border>
+</UserControl>
