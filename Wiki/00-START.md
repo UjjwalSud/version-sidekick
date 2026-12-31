@@ -24,7 +24,7 @@ State the mode at the start of every task. Default to `Discussion` or read-only 
 
 - Tickets live in [Tickets.csv](Tickets/Tickets.csv) with `MG-NNNN` IDs. See the [Ticket Tracker README](Tickets/README.md).
 - Every plan needs a ticket, documentation work included. Never invent one: propose the next free ID and add the row after the owner confirms.
-- All work happens on `main` (`D-014`). Do not create ticket branches. Put the ticket ID in commit messages.
+- Each ticket gets its own branch, `<type>/MG-NNNN-<slug>`, made from an up-to-date `main` when the approved work starts. The owner merges it into `main` (`D-023`). Put the ticket ID in commit messages.
 - Keep the ticket's `Status` and `Plan` up to date.
 
 ## 3. Where to Look

@@ -22,6 +22,7 @@ One style, `FileName` in `Styles/Lists.xaml`, draws the line when the flag of th
 | CHG-001 | `FileName` style, used in `ChangesView.xaml` and `CommitReviewView.xaml` | Test in the real window; viewed in all three themes | Done |
 | CHG-002 | A deleted file in the sample data: in the changes of `notes`, and in a commit | Tests | Done |
 | CHG-003 | Design page and End-to-End Checklist | Read again; links checked | Done |
+| CHG-004 | Branch rule: one branch for each ticket (`D-023`), in the Wiki, the templates and `CLAUDE.md`. Added by the owner on 2027-01-01 | Read again; links checked | Done |
 
 ## Acceptance Criteria
 

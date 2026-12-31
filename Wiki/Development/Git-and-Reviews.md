@@ -4,7 +4,7 @@ Agents never change Git state without explicit permission (`RULE-012`).
 
 ## Branches and commits
 
-- **Branch:** `main` for all work (`D-014`)
+- **Branch:** one for each ticket, named `<type>/MG-NNNN-<slug>`, such as `feat/MG-0023-themes-and-file-icons`. The owner merges it into `main` (`D-023`)
 - **Commit types:** `feat`, `fix`, `refactor`, `docs`, `chore`, `perf`, `test`, `hotfix`
 - Put the ticket ID in commit messages, such as `feat(MG-0002): add the branch picker`.
 - Keep each commit to one logical change.

@@ -16,7 +16,7 @@
 | `Applications` | Project names without the `VersionSidekick.` prefix (`Shared`, `Domain`, `Application`, `Infrastructure`, `Infrastructure.Dummy`, `Presentation`, `App`, `Tests`), `All` or `Wiki`; separate several with `; `. `MG-0001` uses the original project names |
 | `Priority` | `P1`–`P4`, or empty until the owner sets it |
 | `Status` | `Open` → `Planned` → `Approved` → `In-Progress` → `In-Review` → `Done`; or `Rejected` / `Parked` |
-| `Branch` | `main` (`D-014`). Older rows keep the name they were planned with |
+| `Branch` | The branch of the ticket, `<type>/MG-NNNN-<slug>` (`D-023`). Older rows keep what they were planned with, often `main` |
 | `Plan` | Path of the plan from the repository root. Update it when the plan moves |
 | `Created` / `Closed` | `YYYY-MM-DD` |
 | `Followups` | Related `FU-*` IDs, separated by `; ` |
