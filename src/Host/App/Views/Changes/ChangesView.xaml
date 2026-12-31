@@ -80,7 +80,7 @@
                     </StackPanel>
                     <Border Width="{Binding Indent}" />
                     <c:FileIcon Type="{Binding Type}" Margin="12,0,4,0" />
-                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding FolderText, Mode=OneWay}" Foreground="{DynamicResource Muted}" FontSize="11" /></TextBlock>
+                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" Style="{StaticResource FileName}" /><Run Text="  " /><Run Text="{Binding FolderText, Mode=OneWay}" Foreground="{DynamicResource Muted}" FontSize="11" /></TextBlock>
                 </DockPanel>
             </Border>
         </DataTemplate>

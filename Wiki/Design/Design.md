@@ -39,6 +39,8 @@ The user picks **Default**, **Blue** or **Dark** in Settings, under **View > The
 
 A changed file has a small icon for its type, such as **C#**, **TS**, **JS**, **{ }** or a picture for images, in the colour of that type. It is shown in Git Changes, in the changed files of a commit, and above the comparison. A type that is not in `FileType` has the plain file icon. The icons are drawn for this app and not copied from Visual Studio. Folders are yellow.
 
+The name of a deleted file has a line through it in Git Changes and in the changed files of a commit, as in Visual Studio (`MG-0024`). The style is `FileName` in `Styles/Lists.xaml`.
+
 ## Code comparison
 
 Shown as in Visual Studio, at the owner's request: syntax colours, indent guides every four columns, and 13 px code. Added and removed lines have a tinted background and keep their code colours. File types are listed in `SyntaxLanguage`; other files are shown plain. No package is used.

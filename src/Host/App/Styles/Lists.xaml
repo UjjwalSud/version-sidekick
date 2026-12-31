@@ -56,6 +56,13 @@
         </Setter>
     </Style>
 
+    <!-- A deleted file has a line through its name. -->
+    <Style x:Key="FileName" TargetType="Run">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Flag}" Value="D"><Setter Property="TextDecorations" Value="Strikethrough" /></DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Letter showing how a file changed: M, A, D, R or ! -->
     <Style x:Key="ChangeFlag" TargetType="TextBlock">
         <Setter Property="Width" Value="18" />

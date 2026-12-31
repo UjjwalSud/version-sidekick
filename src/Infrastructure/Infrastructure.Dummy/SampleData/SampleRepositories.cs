@@ -50,7 +50,7 @@ public static class SampleRepositories
     private static SampleRepository Notes()
     {
         var main = new SampleBranch("main", History());
-        return new SampleRepository { Current = main, Locals = { main }, HasRemote = false, Files = { File("ideas.md", ChangeKind.Modified) } };
+        return new SampleRepository { Current = main, Locals = { main }, HasRemote = false, Files = { File("ideas.md", ChangeKind.Modified), File("old-ideas.md", ChangeKind.Deleted) } };
     }
 
     /// <summary>Has a new commit on the server that the next fetch brings in.</summary>
@@ -204,7 +204,7 @@ public static class SampleRepositories
 
     private static List<SampleCommit> History() =>
     [
-        Commit("Return orders by id", "Rahul K.", Ago(3), [File("src/Services/OrderService.cs", ChangeKind.Modified)]),
+        Commit("Return orders by id", "Rahul K.", Ago(3), [File("src/Services/OrderService.cs", ChangeKind.Modified), File("src/Services/OrderCache.cs", ChangeKind.Deleted)]),
         Commit("Add order service", "Priya S.", Ago(6), [File("src/Services/OrderService.cs", ChangeKind.Added), File("src/Data/OrderRepository.cs", ChangeKind.Added),
             new SampleFile(new FileChange("assets/logo.png", ChangeKind.Modified), "", Images: new ImageVersions(SampleImages.OldLogo, SampleImages.NewLogo))]),
         Commit("Add order models", "Priya S.", Ago(9), [File("src/Models/OrderModel.cs", ChangeKind.Added), File("src/Models/OrderStatus.cs", ChangeKind.Added)]),

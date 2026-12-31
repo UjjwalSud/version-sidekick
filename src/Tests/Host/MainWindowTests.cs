@@ -84,6 +84,7 @@ public class MainWindowTests
         CheckCopy(window, main, desktop);
         CheckImages(window, main, desktop);
         CheckOutput(window, main);
+        CheckDeletedFiles(window, main);
         CheckRepositories(main);
         CheckReordering(window, main);
 
@@ -111,6 +112,29 @@ public class MainWindowTests
         CheckThemes(window, main);
         window.Close();
         application.Shutdown();
+    }
+
+    private static void CheckDeletedFiles(Window window, MainViewModel main)
+    {
+        TextBlock Row(string name) => Find<TextBlock>(window, t => t.IsVisible && t.Inlines.FirstInline is Run r && r.Text == name)!;
+        TextDecorationCollection Line(string name) => Row(name).Inlines.FirstInline.TextDecorations;
+
+        Wait(main.Repositories.OpenAsync(SampleRepositories.Folder + "notes"));
+        foreach (var isTree in new[] { false, true })
+        {
+            main.Changes.IsTree = isTree;
+            Pump(TimeSpan.FromMilliseconds(100));
+            Assert.Equal(TextDecorations.Strikethrough, Line("old-ideas.md"));
+            Assert.Empty(Line("ideas.md"));
+            Assert.Empty(Row("old-ideas.md").Inlines.LastInline.TextDecorations); // The folder
+        }
+
+        main.ShowCommand.Execute(DocumentKind.History);
+        var review = main.History.Review;
+        review.SelectedCommit = review.Commits.First(c => c.Subject == "Return orders by id");
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.Equal(TextDecorations.Strikethrough, Line("OrderCache.cs"));
+        Assert.Empty(Line("OrderService.cs"));
     }
 
     private static void CheckThemes(Window window, MainViewModel main)

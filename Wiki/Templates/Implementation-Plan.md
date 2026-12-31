@@ -6,7 +6,7 @@ Save as `Wiki/Plans/Active/<MG-NNNN>--<kebab-slug>.plan.md` and stop for owner a
 # <MG-NNNN> — <Title>
 
 - **Ticket Number:** <MG-NNNN>
-- **Branch:** `main`
+- **Branch:** `<type>/<MG-NNNN>-<slug>`
 - **Owner:** <Name, or Engineering Owner>
 - **Status:** Draft | Awaiting-Approval | Approved | Implementing | In-Review | Completed | Blocked | Archived
 - **Last Verified:** <YYYY-MM-DD and what was verified, or Unverified>

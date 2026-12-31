@@ -19,7 +19,7 @@ Use the [Decision Record](../Templates/Decision-Record.md) template when a decis
 | `D-011` | Clean architecture: separate class libraries, a folder per module, one interface per module, dependency injection | Approved 2026-12-27 | Owner's request; same structure across projects |
 | `D-012` | Strict MVVM: Views bind only to ViewModels, which live in a library without WPF | Approved 2026-12-27 | Owner's request |
 | `D-013` | Projects grouped in `Core`, `Infrastructure`, `Host` and `Tests`, with short names and `MyGit.*` namespaces set in each project file | Approved 2026-12-27; namespaces are now `VersionSidekick.*` (`D-017`) | Owner's request; same structure across projects |
-| `D-014` | All work happens on `main`; no ticket branches | Approved 2026-12-27 | Owner's request |
+| `D-014` | All work happens on `main`; no ticket branches | Approved 2026-12-27; replaced by `D-023` | Owner's request |
 | `D-015` | The multi-repository workspace (`MG-0005`) is Phase 4 and starts only after `MG-0003` is completed and approved | Approved 2026-12-27 | Keeps version 1 unchanged; both change the same files |
 | `D-016` | The repository list is saved in the existing `settings.json`, with no Git data or credentials | Approved 2026-12-27 | One store is enough |
 | `D-017` | The application is named VersionSidekick and the repository `version-sidekick`. Before, they were MyGit and `my-git` | Approved 2026-12-27 | The Git trademark policy does not allow "Git" inside another product's name (`MG-0007`) |
@@ -28,3 +28,4 @@ Use the [Decision Record](../Templates/Decision-Record.md) template when a decis
 | `D-020` | The app saves everything in a `Data` folder next to the program. Without permission to write there, it uses `%LocalAppData%\VersionSidekick` | Approved 2026-12-27 | A copy is complete in itself, and later files have a clear place (`MG-0013`) |
 | `D-021` | The app writes to the Windows registry only for the Explorer menu, only for the current user, and only when the user turns it on | Approved 2026-12-27 | Windows offers no other way to add the menu item; no administrator rights are needed (`MG-0014`) |
 | `D-022` | **Pull all** only moves a branch forward. It never merges, rebases or stashes, whatever the user's Git settings are. The normal **Pull** still follows them (`D-010`) | Approved 2026-12-30 | A merge or conflict in a repository that is not open would be easy to miss (`MG-0021`) |
+| `D-023` | Each ticket gets its own branch, which the owner merges into `main`. Replaces `D-014` | Approved 2027-01-01 | Owner's request; `MG-0019` to `MG-0023` were already done this way |
