@@ -82,7 +82,7 @@ Revert the commit. Older versions of the app still read the settings, and show *
 
 - **Build:** no warnings. **Tests:** 264 of 264 passed.
 - **Viewed:** the main window in all three themes; Settings, stashes, a worktree and a panel in use in **Blue**; the icons of 28 file types in **Blue** and **Dark**.
-- **Not done:** the social preview for GitHub still shows the icons from before this change.
+- The social preview for GitHub was made again after the merge, with the new icons. The owner still has to upload it in the repository settings.
 
 ## Approval History
 
