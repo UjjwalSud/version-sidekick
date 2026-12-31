@@ -55,7 +55,8 @@ public class Icon : FrameworkElement
     {
         if (Kind is null || TryFindResource("Icon." + Kind) is not Geometry geometry) return;
         var pen = new Pen(Foreground, Stroke) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-        drawingContext.PushTransform(new ScaleTransform(ActualWidth / GridSize, ActualHeight / GridSize));
+        var scale = Math.Min(ActualWidth, ActualHeight) / GridSize;
+        drawingContext.PushTransform(new MatrixTransform(scale, 0, 0, scale, (ActualWidth - (scale * GridSize)) / 2, (ActualHeight - (scale * GridSize)) / 2));
         drawingContext.DrawGeometry(IsFilled ? Foreground : null, pen, geometry);
         drawingContext.Pop();
     }

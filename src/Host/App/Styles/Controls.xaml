@@ -16,6 +16,9 @@
                 <Setter Property="Foreground" Value="{DynamicResource Worktree}" />
                 <Setter Property="IsFilled" Value="True" />
             </Trigger>
+            <Trigger Property="Kind" Value="folder">
+                <Setter Property="Foreground" Value="{DynamicResource Folder}" />
+            </Trigger>
         </Style.Triggers>
     </Style>
 
@@ -65,7 +68,7 @@
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource Hover}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource HoverLine}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -76,6 +79,16 @@
         <Setter Property="MinHeight" Value="20" />
         <Setter Property="MinWidth" Value="24" />
         <Setter Property="Padding" Value="3,1" />
+    </Style>
+
+    <!-- On a panel heading or a tab, in the colour of its text. -->
+    <Style x:Key="HeaderButton" TargetType="ButtonBase" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Foreground" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="OutlineButton" TargetType="ButtonBase" BasedOn="{StaticResource BaseButton}">
@@ -143,7 +156,7 @@
     </Style>
 
     <Style x:Key="PopupPanel" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Panel}" />
+        <Setter Property="Background" Value="{DynamicResource Menu}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="5" />
@@ -189,7 +202,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Selected}" />
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource MenuHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -306,10 +319,21 @@
     </Style>
 
     <Style x:Key="DockHeader" TargetType="Border" BasedOn="{StaticResource Bar}">
-        <Setter Property="Background" Value="{DynamicResource Chrome}" />
+        <Setter Property="Background" Value="{DynamicResource Header}" />
         <Setter Property="Padding" Value="6,0,2,0" />
         <Setter Property="Height" Value="26" />
         <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource HeaderText}" />
+    </Style>
+
+    <!-- The heading of a docked panel. It stands out while the user works in the panel. -->
+    <Style x:Key="PanelHeader" TargetType="Border" BasedOn="{StaticResource DockHeader}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource HeaderActive}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource HeaderActiveText}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="DocumentHeader" TargetType="Border" BasedOn="{StaticResource Bar}">
@@ -352,6 +376,11 @@
                 <Setter Property="Background" Value="{DynamicResource Accent}" />
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- Between two docked panels -->
+    <Style x:Key="FrameSplitter" TargetType="GridSplitter" BasedOn="{StaticResource {x:Type GridSplitter}}">
+        <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <Style TargetType="ToolTip">

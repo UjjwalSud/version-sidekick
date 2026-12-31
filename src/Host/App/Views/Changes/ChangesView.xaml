@@ -63,7 +63,7 @@
                     </StackPanel>
                     <Border Width="{Binding Indent}" />
                     <ToggleButton Style="{StaticResource TreeExpander}" IsChecked="{Binding IsExpanded, Mode=OneWay}" Command="{Binding ToggleCommand}" AutomationProperties.Name="{Binding Name}" />
-                    <c:Icon Kind="folder" Foreground="{DynamicResource Muted}" Margin="2,0,4,0" />
+                    <c:Icon Kind="folder" Margin="2,0,4,0" />
                     <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
             </Border>
@@ -79,7 +79,7 @@
                         <Button Style="{StaticResource IconButton}" c:Icon.Before="{Binding StageIcon}" Command="{Binding StageCommand}" ToolTip="{Binding StageText}" AutomationProperties.Name="{Binding StageText}" />
                     </StackPanel>
                     <Border Width="{Binding Indent}" />
-                    <c:Icon Kind="file" Foreground="{DynamicResource Muted}" Margin="14,0,4,0" />
+                    <c:FileIcon Type="{Binding Type}" Margin="12,0,4,0" />
                     <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding FolderText, Mode=OneWay}" Foreground="{DynamicResource Muted}" FontSize="11" /></TextBlock>
                 </DockPanel>
             </Border>
@@ -92,9 +92,9 @@
 
     <Border Style="{StaticResource Dock}">
         <DockPanel>
-            <Border Style="{StaticResource DockHeader}">
+            <Border Style="{StaticResource PanelHeader}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="fetch" ToolTip="Refresh changes (F5)" AutomationProperties.Name="Refresh changes"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HeaderButton}" c:Icon.Before="fetch" ToolTip="Refresh changes (F5)" AutomationProperties.Name="Refresh changes"
                             Command="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                     <c:Icon Kind="file" Margin="0,0,5,0" />
                     <TextBlock Text="Git Changes" VerticalAlignment="Center" />

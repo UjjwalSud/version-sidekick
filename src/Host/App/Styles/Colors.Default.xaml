@@ -20,6 +20,35 @@
     <SolidColorBrush x:Key="Bad" Color="#982A3A" />
     <SolidColorBrush x:Key="Info" Color="#0B5CAD" />
     <SolidColorBrush x:Key="Worktree" Color="#C2500A" />
+    <!-- Parts of the window -->
+    <SolidColorBrush x:Key="Frame" Color="#E9ECF0" />
+    <SolidColorBrush x:Key="Header" Color="#E9ECF0" />
+    <SolidColorBrush x:Key="HeaderText" Color="#26313D" />
+    <SolidColorBrush x:Key="HeaderHover" Color="#EDF1F3" />
+    <SolidColorBrush x:Key="HeaderActive" Color="#E9ECF0" />
+    <SolidColorBrush x:Key="HeaderActiveText" Color="#26313D" />
+    <SolidColorBrush x:Key="TabActive" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TabActiveText" Color="#0F5F6A" />
+    <SolidColorBrush x:Key="TabMarker" Color="#126C78" />
+    <SolidColorBrush x:Key="MenuBar" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="CommandBar" Color="#F0F2F4" />
+    <SolidColorBrush x:Key="Menu" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="MenuHover" Color="#C9E1E5" />
+    <SolidColorBrush x:Key="HoverLine" Color="#CBD0D6" />
+    <SolidColorBrush x:Key="Status" Color="#E9ECF0" />
+    <SolidColorBrush x:Key="StatusText" Color="#5A6676" />
+    <SolidColorBrush x:Key="Status.Worktree" Color="#C2500A" />
+    <SolidColorBrush x:Key="Status.Ready" Color="#39A26B" />
+    <SolidColorBrush x:Key="Status.Busy" Color="#D9942B" />
+    <!-- Files -->
+    <SolidColorBrush x:Key="Folder" Color="#B07A10" />
+    <SolidColorBrush x:Key="File.Blue" Color="#1F6FC5" />
+    <SolidColorBrush x:Key="File.Green" Color="#2F7D32" />
+    <SolidColorBrush x:Key="File.Yellow" Color="#8A6500" />
+    <SolidColorBrush x:Key="File.Orange" Color="#B84A0E" />
+    <SolidColorBrush x:Key="File.Red" Color="#B3261E" />
+    <SolidColorBrush x:Key="File.Purple" Color="#7B3FA8" />
+    <SolidColorBrush x:Key="File.Grey" Color="#5A6676" />
     <!-- Code -->
     <SolidColorBrush x:Key="Code.Keyword" Color="#0000FF" />
     <SolidColorBrush x:Key="Code.Text" Color="#A31515" />

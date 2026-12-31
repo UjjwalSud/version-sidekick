@@ -33,7 +33,7 @@ namespace VersionSidekick.Tests.Host;
 public class MainWindowTests
 {
     [Fact]
-    public void Every_document_renders_in_both_themes_without_binding_errors()
+    public void Every_document_renders_in_every_theme_without_binding_errors()
     {
         var errors = new ErrorListener();
         Exception? failure = null;
@@ -62,7 +62,7 @@ public class MainWindowTests
         PresentationTraceSources.DataBindingSource.Listeners.Add(errors);
 
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        foreach (var name in new[] { "Colors.Light", "Icons", "Controls", "Lists", "Menus" })
+        foreach (var name in new[] { "Colors.Default", "Icons", "Controls", "Lists", "Menus" })
             application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/VersionSidekick.App;component/Styles/{name}.xaml", UriKind.Relative) });
 
         var desktop = new FakeDesktop { Folder = SampleRepositories.Folder };
@@ -82,7 +82,7 @@ public class MainWindowTests
 
         CheckDiffSidesScrollTogether(window, main);
         CheckCopy(window, main, desktop);
-        CheckImages(window, main);
+        CheckImages(window, main, desktop);
         CheckOutput(window, main);
         CheckRepositories(main);
         CheckReordering(window, main);
@@ -108,12 +108,37 @@ public class MainWindowTests
         about.Close();
         CheckWorktree(window, main, desktop);
 
-        new ThemeService().Apply(dark: true);
-        Pump(TimeSpan.FromMilliseconds(100));
-        Assert.Equal(Color.FromRgb(0x25, 0x2A, 0x30), ((SolidColorBrush)window.Background).Color);
-        Assert.Same(window.FindResource("Text"), Find<CodeLine>(window, c => c.Line!.IsCode)!.GetValue(CodeLine.ForegroundProperty));
+        CheckThemes(window, main);
         window.Close();
         application.Shutdown();
+    }
+
+    private static void CheckThemes(Window window, MainViewModel main)
+    {
+        // The fake desktop records the choice, so the colours are changed here.
+        main.ShowCommand.Execute(DocumentKind.Settings);
+        Pump(TimeSpan.FromMilliseconds(100));
+        Find<RadioButton>(window, r => r.Content is "Blue")!.IsChecked = true;
+        Assert.Equal(Theme.Blue, main.Settings.Theme);
+        main.ShowCommand.Execute(DocumentKind.Incoming);
+        foreach (var (theme, frame) in new[] { (Theme.Blue, Color.FromRgb(0x29, 0x39, 0x55)), (Theme.Dark, Color.FromRgb(0x25, 0x2A, 0x30)) })
+        {
+            new ThemeService().Apply(theme);
+            Pump(TimeSpan.FromMilliseconds(100));
+            Assert.Equal(frame, ((SolidColorBrush)window.Background).Color);
+            Assert.Same(window.FindResource("Text"), Find<CodeLine>(window, c => c.Line!.IsCode)!.GetValue(CodeLine.ForegroundProperty));
+            Assert.Same(window.FindResource("File.Green"), Find<FileIcon>(window, i => i.IsVisible && i.Type?.Letters == "C#")!.Foreground);
+        }
+
+        // The sun button has the same choices.
+        var button = Find<MenuItem>(window, m => m.ToolTip is "Theme")!;
+        button.IsSubmenuOpen = true;
+        Pump(TimeSpan.FromMilliseconds(100));
+        var choices = main.Settings.Themes.Select(t => (MenuItem)button.ItemContainerGenerator.ContainerFromItem(t)).ToList();
+        Assert.Equal([("Default", false), ("Blue", true), ("Dark", false)], choices.Select(c => ((string)c.Header, c.IsChecked)));
+        choices[0].Command.Execute(null);
+        Assert.Equal((Theme.Default, true), (main.Settings.Theme, choices[0].IsChecked));
+        button.IsSubmenuOpen = false;
     }
 
     private static void CheckWorktree(Window window, MainViewModel main, FakeDesktop desktop)
@@ -209,7 +234,7 @@ public class MainWindowTests
         CheckWideCharacters();
     }
 
-    private static void CheckImages(Window window, MainViewModel main)
+    private static void CheckImages(Window window, MainViewModel main, FakeDesktop desktop)
     {
         Wait(main.Repositories.OpenAsync(SampleRepositories.DefaultPath));
         main.ShowCommand.Execute(DocumentKind.History);
@@ -225,6 +250,11 @@ public class MainWindowTests
             Assert.InRange(image.ActualWidth, 50, 160);
         });
         Assert.Null(Find<CodeList>(window, c => c.IsVisible));
+        // The path of the file can be copied from the line above it.
+        var copy = Find<Button>(window, b => b.IsVisible && b.ToolTip is "Copy path")!;
+        copy.Command.Execute(null);
+        Assert.Equal(SampleRepositories.DefaultPath + @"\assets\logo.png", desktop.Copied);
+        Assert.NotNull(Find<Button>(window, b => b.IsVisible && b.ToolTip is "Open in Windows Explorer")!.Command);
         // The two sides share the whole width.
         var sides = new[] { review.Diff.BeforeImage, review.Diff.AfterImage }.Select(i => Find<ContentControl>(window, c => c.IsVisible && ReferenceEquals(c.Content, i))!.ActualWidth).ToList();
         Assert.Equal(sides[0], sides[1], tolerance: 1);

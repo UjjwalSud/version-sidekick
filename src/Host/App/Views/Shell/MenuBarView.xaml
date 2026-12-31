@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:VersionSidekick.Presentation.Common;assembly=VersionSidekick.Presentation">
-    <Border Style="{StaticResource Bar}" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource LineSoft}" Height="29">
+    <Border Style="{StaticResource Bar}" Background="{DynamicResource MenuBar}" BorderBrush="{DynamicResource LineSoft}" Height="29">
         <Menu VerticalAlignment="Center">
             <MenuItem Header="_File">
                 <MenuItem Header="_Open repository…" InputGestureText="Ctrl+O" Command="{Binding Repositories.BrowseCommand}" />
@@ -19,7 +19,7 @@
                 <Separator />
                 <MenuItem Header="_Refresh" InputGestureText="F5" Command="{Binding RefreshCommand}" />
                 <MenuItem Header="Toggle _output" InputGestureText="Ctrl+`" Command="{Binding Output.ToggleCommand}" />
-                <MenuItem Header="Toggle _theme" Command="{Binding Settings.ToggleThemeCommand}" />
+                <MenuItem Header="_Theme" ItemsSource="{Binding Settings.Themes}" ItemContainerStyle="{StaticResource ThemeChoice}" />
             </MenuItem>
             <MenuItem Header="_Git">
                 <MenuItem Header="_Fetch" InputGestureText="Ctrl+Shift+F" Command="{Binding Sync.FetchCommand}" />

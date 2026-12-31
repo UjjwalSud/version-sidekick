@@ -13,8 +13,9 @@
 
 | Part of the design | File |
 |---|---|
-| Light and dark colours | `Styles/Colors.Light.xaml`, `Styles/Colors.Dark.xaml` (same names in both) |
+| Colours of the themes | `Styles/Colors.Default.xaml`, `Styles/Colors.Blue.xaml`, `Styles/Colors.Dark.xaml` (same names in all) |
 | Icons | `Styles/Icons.xaml`, drawn by `Controls/Icon.cs` |
+| File type icons | `Controls/FileIcon.cs`; the types are listed in `FileType` in `Presentation/Common` |
 | Application icon | `Assets/`; see [Branding](Branding/Branding.md) |
 | Buttons, text boxes, panels, scroll bars | `Styles/Controls.xaml` |
 | Lists, tree and document tabs | `Styles/Lists.xaml` |
@@ -23,11 +24,26 @@
 | Code comparison | `Views/Diffs/DiffView.xaml` |
 | Syntax colours and indent guides | `Controls/CodeLine.cs`; code is split up by `SyntaxHighlighter` in `Presentation/Diffs` |
 
-Use the named colours through `DynamicResource`, so that a theme change applies at once. Never write a colour in a View, except the status light.
+Use the named colours through `DynamicResource`, so that a theme change applies at once. Never write a colour in a View.
+
+## Themes
+
+The user picks **Default**, **Blue** or **Dark** in Settings, under **View > Theme**, or with the sun button in the toolbar (`MG-0023`).
+
+- **Default** is the light look of the reference.
+- **Blue** follows the blue theme of Visual Studio 2017. Most of its colours come from the extension [Original Blue Theme](https://github.com/madskristensen/BlueColorTheme) by Mads Kristensen. The heading of a panel is yellow while the user works in that panel. The theme is not called "Visual Studio", because that is a name of Microsoft.
+- **To add a theme,** add its name to `Theme` in `Presentation/Common` and a file `Styles/Colors.<name>.xaml`. `ThemeTests` checks that no colour name is missing and that text is easy to read.
+- **Contrast:** at least 4.5 for text. The one exception is grey text on a selected row or menu item, which is 4.3 in **Default** and just under 4.5 in **Dark**.
+
+## File type icons
+
+A changed file has a small icon for its type, such as **C#**, **TS**, **JS**, **{ }** or a picture for images, in the colour of that type. It is shown in Git Changes, in the changed files of a commit, and above the comparison. A type that is not in `FileType` has the plain file icon. The icons are drawn for this app and not copied from Visual Studio. Folders are yellow.
 
 ## Code comparison
 
 Shown as in Visual Studio, at the owner's request: syntax colours, indent guides every four columns, and 13 px code. Added and removed lines have a tinted background and keep their code colours. File types are listed in `SyntaxLanguage`; other files are shown plain. No package is used.
+
+The line with the path has two buttons at its end: **Open in Windows Explorer** and **Copy path**, which copies the full path. They are hidden for a stash, which covers several files.
 
 Any part of the code can be selected and copied, as in Notepad:
 

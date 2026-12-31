@@ -417,8 +417,10 @@ public class SampleWorkflowTests
         Assert.Same(main.Sync, main.ActiveDocument);
         Assert.Equal(3, main.Documents.Count);
 
-        main.Settings.ToggleThemeCommand.Execute(null);
-        Assert.True(_desktop.IsDark);
+        Assert.Equal([("Default", true), ("Blue", false), ("Dark", false)], main.Settings.Themes.Select(t => (t.Title, t.IsChosen)));
+        main.Settings.Themes[1].ChooseCommand.Execute(null);
+        Assert.Equal(Theme.Blue, _desktop.Theme);
+        Assert.Equal([false, true, false], main.Settings.Themes.Select(t => t.IsChosen));
 
         var location = main.Changes.Staged[0].Location;
         location.OpenInExplorerCommand.Execute(null);

@@ -8,10 +8,12 @@
         <StackPanel>
             <Border Style="{StaticResource ListRow}">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Segment}" Content="Light" IsChecked="{Binding IsLight}" />
-                        <RadioButton Style="{StaticResource Segment}" Content="Dark" IsChecked="{Binding IsDark}" Margin="-1,0,0,0" />
-                    </StackPanel>
+                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Themes}" Focusable="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><RadioButton Style="{StaticResource Segment}" Content="{Binding Title}" IsChecked="{Binding IsChosen}" Margin="-1,0,0,0" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <TextBlock Text="Theme" VerticalAlignment="Center" />
                 </DockPanel>
             </Border>

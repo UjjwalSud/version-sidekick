@@ -73,15 +73,15 @@ public sealed class RepositoryTests : LiveServices
         for (var i = 0; i < 25; i++) recent.Add($@"C:\repo{i}");
         recent.Add(@"c:\REPO20");
         recent.Remove(@"C:\repo24");
-        new SettingsStore(file).Update(s => s with { IsDark = true });
+        new SettingsStore(file).Update(s => s with { Theme = "Blue" });
 
         var saved = new SettingsStore(file).Current;
-        Assert.True(saved.IsDark);
+        Assert.Equal("Blue", saved.Theme);
         Assert.Equal([@"c:\REPO20", @"C:\repo23"], saved.RecentRepositories.Take(2));
         Assert.Equal(19, saved.RecentRepositories.Count);
 
         File.WriteAllText(file, "{ broken");
-        Assert.False(new SettingsStore(file).Current.IsDark);
+        Assert.Null(new SettingsStore(file).Current.Theme);
     }
 
     private sealed class Callback(Action action) : IProgress<string>

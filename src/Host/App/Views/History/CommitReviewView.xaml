@@ -113,7 +113,7 @@
                         <DataTemplate>
                             <DockPanel Margin="6,0">
                                 <TextBlock Style="{StaticResource ChangeFlag}" />
-                                <c:Icon Kind="file" Margin="4,0" />
+                                <c:FileIcon Type="{Binding Type}" Margin="3,0,4,0" />
                                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </DockPanel>
                         </DataTemplate>
