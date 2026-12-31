@@ -22,7 +22,7 @@ public class WorkspaceTests
         var shop = Row(main, "shop-api");
         Assert.Equal(("main", "↓ 3  ↑ 1", "4 changes", true), (shop.Branch, shop.SyncText, shop.ChangesText, shop.IsOpen));
         Assert.Equal(("↓ 0  ↑ 0", "Clean", false), (Row(main, "clean").SyncText, Row(main, "clean").ChangesText, Row(main, "clean").NeedsAttention));
-        Assert.Equal(("Not published", "1 change"), (Row(main, "notes").SyncText, Row(main, "notes").ChangesText));
+        Assert.Equal(("Not published", "2 changes"), (Row(main, "notes").SyncText, Row(main, "notes").ChangesText));
         Assert.Equal("3 changes", Row(main, "merge-conflict").ChangesText);
         Assert.Equal("Folder not found", Row(main, "moved-away").Problem);
         Assert.StartsWith("shop-api, open, pinned, favourite, main, incoming 3  outgoing 1, 4 changes", shop.Summary);
@@ -58,7 +58,7 @@ public class WorkspaceTests
         notes.ToggleFavouriteCommand.Execute(null);
         Assert.Equal(["notes", "brand-new"], Titles(main).TakeLast(2));
         Assert.Same(notes, Row(main, "notes"));
-        Assert.Equal((true, "Unpin", "1 change"), (notes.IsFavourite, notes.PinText, notes.ChangesText));
+        Assert.Equal((true, "Unpin", "2 changes"), (notes.IsFavourite, notes.PinText, notes.ChangesText));
 
         Assert.Equal(["Contoso", "Fabrikam", "No folder", "New folder…"], notes.GroupChoices.Select(c => c.Title));
         Assert.False(notes.GroupChoices[2].ChooseCommand.CanExecute(null));

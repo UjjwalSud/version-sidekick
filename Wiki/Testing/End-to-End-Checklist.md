@@ -34,6 +34,7 @@
 | Select and copy any part of the comparison; unpushed commits marked in History; start with a folder; add and remove the Explorer menu item (on a temporary registry key) | Pass (automated) |
 | Themes: same colour names, contrast of text and icons, switching, restart, and settings from older and newer versions | Pass (automated) |
 | All three themes, and the icons for 28 file types | Pass (window) |
+| Deleted files struck out in Git Changes and in the changed files of a commit | Pass (automated and window) |
 | **Open in Windows Explorer** and **Copy path** above the comparison | Pass (automated); Windows Explorer itself was not opened |
 | Images: staged, not staged, added, deleted, renamed, in a commit, in a conflict, damaged or locked | Pass (automated) |
 | Images from Git LFS | **Not checked** in the app |
