@@ -39,12 +39,16 @@
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource Muted}" FontSize="11"
                                        Margin="20,0,0,0" VerticalAlignment="Center" />
+                            <c:Icon x:Name="Check" DockPanel.Dock="Right" Kind="check" Width="12" Height="12" Visibility="Collapsed" />
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Selected}" />
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource MenuHover}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Row" Property="Opacity" Value="0.45" />
@@ -76,7 +80,7 @@
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsHighlighted" Value="True">
-                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource Selected}" />
+                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource MenuHover}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -100,7 +104,7 @@
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsHighlighted" Value="True">
-                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource Selected}" />
+                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource MenuHover}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -114,6 +118,13 @@
     <Style x:Key="FolderChoice" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
         <Setter Property="Header" Value="{Binding Title}" />
         <Setter Property="Command" Value="{Binding ChooseCommand}" />
+    </Style>
+
+    <!-- An entry of the menu "Theme". -->
+    <Style x:Key="ThemeChoice" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+        <Setter Property="Header" Value="{Binding Title}" />
+        <Setter Property="Command" Value="{Binding ChooseCommand}" />
+        <Setter Property="IsChecked" Value="{Binding IsChosen, Mode=OneWay}" />
     </Style>
 
     <!-- For any item with a Location: files and folders. -->

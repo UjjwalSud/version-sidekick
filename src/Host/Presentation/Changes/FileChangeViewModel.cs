@@ -9,6 +9,8 @@ public class FileChangeViewModel(FileChange change, RepositorySession session) :
 
     public string Path => Change.Path;
 
+    public FileType Type { get; } = FileType.For(change.Path);
+
     /// <summary>One letter, as Git shows it.</summary>
     public string Flag => Change.Kind switch
     {

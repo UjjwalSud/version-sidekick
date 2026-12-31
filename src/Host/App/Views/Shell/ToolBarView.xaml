@@ -13,10 +13,13 @@
         </Style>
     </UserControl.Resources>
 
-    <Border Style="{StaticResource Bar}" Height="36">
+    <Border Style="{StaticResource Bar}" Background="{DynamicResource CommandBar}" Height="36">
         <DockPanel LastChildFill="False">
-            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="sun" ToolTip="Toggle theme" AutomationProperties.Name="Toggle theme"
-                    Command="{Binding Settings.ToggleThemeCommand}" VerticalAlignment="Center" />
+            <Menu DockPanel.Dock="Right" VerticalAlignment="Center">
+                <MenuItem ItemsSource="{Binding Settings.Themes}" ItemContainerStyle="{StaticResource ThemeChoice}" ToolTip="Theme" AutomationProperties.Name="Theme">
+                    <MenuItem.Header><c:Icon Kind="sun" /></MenuItem.Header>
+                </MenuItem>
+            </Menu>
             <Button Style="{StaticResource IconButton}" c:Icon.Before="folder" ToolTip="Open repository (Ctrl+O)" AutomationProperties.Name="Open repository"
                     Command="{Binding Repositories.BrowseCommand}" VerticalAlignment="Center" />
             <Button Content="Clone" ToolTip="Clone repository" Command="{Binding Repositories.CloneCommand}" VerticalAlignment="Center" />

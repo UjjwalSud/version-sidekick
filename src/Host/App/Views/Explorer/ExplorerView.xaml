@@ -42,9 +42,9 @@
 
     <Border Style="{StaticResource Dock}">
         <DockPanel>
-            <Border Style="{StaticResource DockHeader}">
+            <Border Style="{StaticResource PanelHeader}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="fetch" ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HeaderButton}" c:Icon.Before="fetch" ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh"
                             Command="{Binding DataContext.RefreshCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                     <c:Icon Kind="repo" Margin="0,0,5,0" />
                     <TextBlock Text="Repository Explorer" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />

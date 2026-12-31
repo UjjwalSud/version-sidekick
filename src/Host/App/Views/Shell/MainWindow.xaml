@@ -23,7 +23,7 @@
         Title="{Binding Session.RepositoryName, StringFormat=VersionSidekick — {0}}"
         Icon="/VersionSidekick.App;component/Assets/AppIcon.ico"
         Width="1280" Height="800" MinWidth="960" MinHeight="480" WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource Chrome}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="12"
+        Background="{DynamicResource Frame}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="12"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
         b:WindowBehavior.HasTitleBarCommands="True" b:ScrollBehavior.ScrollsSideways="True" b:WindowBehavior.ActivatedCommand="{Binding ActivatedCommand}">
     <WindowChrome.WindowChrome>
@@ -117,7 +117,7 @@
                     </Grid.ColumnDefinitions>
 
                     <explorer:ExplorerView DataContext="{Binding Explorer}" />
-                    <GridSplitter Grid.Column="1" AutomationProperties.Name="Resize explorer" />
+                    <GridSplitter Style="{StaticResource FrameSplitter}" Grid.Column="1" AutomationProperties.Name="Resize explorer" />
                     <Border Grid.Column="2" Style="{StaticResource Dock}">
                         <TabControl ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}">
                             <TabControl.ItemContainerStyle>
@@ -130,7 +130,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <c:Icon Kind="{Binding Icon}" Margin="0,0,5,0" />
                                         <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-                                        <Button Style="{StaticResource IconButton}" c:Icon.Before="close" MinWidth="18" MinHeight="18" Padding="0" Margin="6,0,-5,0"
+                                        <Button Style="{StaticResource HeaderButton}" c:Icon.Before="close" MinWidth="18" MinHeight="18" Padding="0" Margin="6,0,-5,0"
                                                 ToolTip="Close" AutomationProperties.Name="Close tab"
                                                 Visibility="{Binding CanClose, Converter={StaticResource VisibleWhen}}"
                                                 Command="{Binding DataContext.CloseCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
@@ -139,10 +139,10 @@
                             </TabControl.ItemTemplate>
                         </TabControl>
                     </Border>
-                    <GridSplitter Grid.Column="3" AutomationProperties.Name="Resize Git Changes" />
+                    <GridSplitter Style="{StaticResource FrameSplitter}" Grid.Column="3" AutomationProperties.Name="Resize Git Changes" />
                     <changes:ChangesView Grid.Column="4" DataContext="{Binding Changes}" />
 
-                    <GridSplitter Grid.Row="1" Grid.ColumnSpan="5" AutomationProperties.Name="Resize output" />
+                    <GridSplitter Style="{StaticResource FrameSplitter}" Grid.Row="1" Grid.ColumnSpan="5" AutomationProperties.Name="Resize output" />
                     <output:OutputView Grid.Row="2" Grid.ColumnSpan="5" DataContext="{Binding Output}" />
                 </Grid>
             </DockPanel>

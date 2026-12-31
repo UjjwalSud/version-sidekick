@@ -32,6 +32,9 @@
 | Pull all: behind, up to date, commits on both sides, changes or a new file in the way, `pull.rebase` and `merge.autostash` set, not published, no branch, no remote | Pass (automated) |
 | Settings damaged, unreadable, or saved by several windows at once | Pass (automated) |
 | Select and copy any part of the comparison; unpushed commits marked in History; start with a folder; add and remove the Explorer menu item (on a temporary registry key) | Pass (automated) |
+| Themes: same colour names, contrast of text and icons, switching, restart, and settings from older and newer versions | Pass (automated) |
+| All three themes, and the icons for 28 file types | Pass (window) |
+| **Open in Windows Explorer** and **Copy path** above the comparison | Pass (automated); Windows Explorer itself was not opened |
 | Images: staged, not staged, added, deleted, renamed, in a commit, in a conflict, damaged or locked | Pass (automated) |
 | Images from Git LFS | **Not checked** in the app |
 | Pull on an unpublished branch; colours, groups and copying in Git Output; sideways wheel | Pass (automated) |

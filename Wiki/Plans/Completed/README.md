@@ -25,3 +25,4 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0020` | [Clearer Explorer and Highlights](MG-0020--clearer-explorer.plan.md) |
 | `MG-0021` | [Repository Folders with Fetch All and Pull All](MG-0021--repository-folders.plan.md) |
 | `MG-0022` | [New README and Screenshots, and Images in the Comparison](MG-0022--new-readme.plan.md) |
+| `MG-0023` | [Blue Theme and File Type Icons](MG-0023--themes-and-file-icons.plan.md) |

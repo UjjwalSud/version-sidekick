@@ -5,11 +5,11 @@
              xmlns:b="clr-namespace:VersionSidekick.App.Behaviors">
     <Border Style="{StaticResource Dock}">
         <DockPanel>
-            <Border Style="{StaticResource DockHeader}" Height="25">
+            <Border Style="{StaticResource PanelHeader}" Height="25">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Icon.Before="chevron" ToolTip="Collapse or expand (Ctrl+`)"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HeaderButton}" c:Icon.Before="chevron" ToolTip="Collapse or expand (Ctrl+`)"
                             AutomationProperties.Name="Toggle output" Command="{Binding ToggleCommand}" />
-                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="Clear" ToolTip="Clear output" Command="{Binding ClearCommand}" FontWeight="Normal" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HeaderButton}" Content="Clear" ToolTip="Clear output" Command="{Binding ClearCommand}" FontWeight="Normal" />
                     <TextBlock Text="Git Output" VerticalAlignment="Center" />
                 </DockPanel>
             </Border>

@@ -25,7 +25,7 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService, 
 
     public string? Copied { get; private set; }
 
-    public bool IsDark { get; private set; }
+    public Theme Theme { get; private set; }
 
     public bool IsOn { get; private set; }
 
@@ -92,5 +92,5 @@ public sealed class FakeDesktop : IDialogService, IShellService, IThemeService, 
 
     public void CopyText(string text) => Copied = text;
 
-    public void Apply(bool dark) => IsDark = dark;
+    public void Apply(Theme theme) => Theme = theme;
 }

@@ -15,18 +15,13 @@ public partial class SettingsViewModel : DocumentViewModel
         _theme = theme;
         _explorerMenu = explorerMenu;
         Provider = provider.Name;
-        IsDark = session.Settings.Current.IsDark;
+        Themes = [.. Enum.GetValues<Theme>().Select(t => new ThemeChoiceViewModel(t, this))];
+        Theme = GetSaved(session.Settings.Current);
     }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLight))]
-    public partial bool IsDark { get; set; }
+    [ObservableProperty] public partial Theme Theme { get; set; }
 
-    public bool IsLight
-    {
-        get => !IsDark;
-        set => IsDark = !value;
-    }
+    public IReadOnlyList<ThemeChoiceViewModel> Themes { get; }
 
     /// <summary>Whether folders in Windows Explorer have an item that opens them in this app.</summary>
     public bool IsInExplorerMenu
@@ -64,9 +59,6 @@ public partial class SettingsViewModel : DocumentViewModel
     }
 
     [RelayCommand]
-    private void ToggleTheme() => IsDark = !IsDark;
-
-    [RelayCommand]
     private void ChooseEditor()
     {
         if (Session.Dialogs.PickProgram("Choose an editor") is { } program) SetEditor(program);
@@ -81,9 +73,15 @@ public partial class SettingsViewModel : DocumentViewModel
         OnPropertyChanged(nameof(Editor));
     }
 
-    partial void OnIsDarkChanged(bool value)
+    partial void OnThemeChanged(Theme value)
     {
         _theme.Apply(value);
-        Session.Settings.Update(s => s with { IsDark = value });
+        foreach (var choice in Themes) choice.Refresh();
+        Session.Settings.Update(s => s with { Theme = value.ToString(), IsDark = value == Theme.Dark });
     }
+
+    /// <summary>Settings from before there was a choice of themes only say whether the dark one is on.</summary>
+    private static Theme GetSaved(AppSettings settings) =>
+        settings.Theme is null ? settings.IsDark ? Theme.Dark : Theme.Default
+        : Enum.TryParse<Theme>(settings.Theme, out var theme) && Enum.IsDefined(theme) ? theme : Theme.Default;
 }

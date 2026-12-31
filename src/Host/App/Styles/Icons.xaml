@@ -6,6 +6,8 @@
     <Geometry x:Key="Icon.worktree">M9,8 h12 v13 h-12 z M4,16 V3 M4,3 h12</Geometry>
     <Geometry x:Key="Icon.folder">M3,7 h7 l2,3 h9 v10 H3 z M3,7 V4 h7 l2,3 h7 v3</Geometry>
     <Geometry x:Key="Icon.file">M6,3 h8 l5,5 v13 H6 z M14,3 v6 h5 m-9,4 h5 m-5,4 h5</Geometry>
+    <Geometry x:Key="Icon.image">M3,4 h18 v16 h-18 z M3,17 l6,-6 l4,4 l3,-3 l5,5 M14.5,8.5 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0</Geometry>
+    <Geometry x:Key="Icon.copy">M8,8 h12 v13 h-12 z M16,8 V3 H4 V16 h4</Geometry>
     <Geometry x:Key="Icon.fetch">M20,8 a8,8 0 1 0 0,8 M20,3 v5 h-5</Geometry>
     <Geometry x:Key="Icon.down">M12,3 v15 m-5,-5 l5,5 l5,-5 M5,21 h14</Geometry>
     <Geometry x:Key="Icon.up">M12,21 V6 m-5,5 l5,-5 l5,5 M5,3 h14</Geometry>

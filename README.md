@@ -52,7 +52,9 @@ Put them in folders, like solution folders in Visual Studio, and drag them into 
 - **Stashes:** put changes aside, look at them and bring them back
 - **Conflicts:** keep your side or theirs, or edit the file, then finish or abort the merge
 - **Windows Explorer:** turn on **Open in VersionSidekick** in the settings, then right-click any folder
-- **Dark theme:** one click in the toolbar
+- **Themes:** a light one, a dark one, and a blue one for everyone who misses Visual Studio 2017. Pick one with the sun button in the toolbar
+
+![The main window in the blue theme](Wiki/Design/Screenshots/main-blue.png)
 
 ![The main window in the dark theme](Wiki/Design/Screenshots/main-dark.png)
 

@@ -22,6 +22,7 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     [ObservableProperty] public partial bool IsLoading { get; private set; }
     [ObservableProperty] public partial string Name { get; private set; } = "";
     [ObservableProperty] public partial string Path { get; private set; } = "";
+    [ObservableProperty] public partial FileType? Type { get; private set; }
     [ObservableProperty] public partial string Description { get; private set; } = "";
     [ObservableProperty] public partial string Before { get; private set; } = "";
     [ObservableProperty] public partial string After { get; private set; } = "";
@@ -41,7 +42,7 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     public Task ShowFileAsync(FileChange file, string before, string after,
         Func<CancellationToken, Task<string>> load, Func<CancellationToken, Task<ImageVersions>> loadImages)
     {
-        Location = session.CreatePath(file.Path);
+        (Location, Type) = (session.CreatePath(file.Path), FileType.For(file.Path));
         return ShowAsync(file.Path.Split('/')[^1], file.OldPath is null ? file.Path : $"{file.OldPath} → {file.Path}",
             $"{file.Kind} file", before, after,
             DiffImage.IsImage(file.Path) ? ct => ShowImagesAsync(file, loadImages, ct) : ct => ShowCodeAsync(load, showFileNames: false, ct));
@@ -50,7 +51,7 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     /// <summary>Shows changes to several files as one diff.</summary>
     public Task ShowAllAsync(string name, string before, string after, Func<CancellationToken, Task<string>> load)
     {
-        Location = null;
+        (Location, Type) = (null, null);
         return ShowAsync(name, "All files", "Several files", before, after, ct => ShowCodeAsync(load, showFileNames: true, ct));
     }
 

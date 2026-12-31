@@ -3,6 +3,10 @@ namespace VersionSidekick.Domain.Settings;
 /// <summary>What VersionSidekick remembers between sessions. Holds no credentials.</summary>
 public record AppSettings
 {
+    /// <summary>The name of the theme. Null in settings from before there was a choice of themes.</summary>
+    public string? Theme { get; init; }
+
+    /// <summary>Kept for versions of the app that know only a light and a dark theme.</summary>
     public bool IsDark { get; init; }
 
     public bool IsSideBySide { get; init; } = true;

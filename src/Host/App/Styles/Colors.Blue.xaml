@@ -1,0 +1,67 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- After the blue theme of Visual Studio 2017, as in the extension "Original Blue Theme" by Mads Kristensen. -->
+    <SolidColorBrush x:Key="Chrome" Color="#D6DBE9" />
+    <SolidColorBrush x:Key="Panel" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Editor" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Line" Color="#BDC5D8" />
+    <SolidColorBrush x:Key="LineSoft" Color="#DCE0EC" />
+    <SolidColorBrush x:Key="Text" Color="#1B293E" />
+    <SolidColorBrush x:Key="Muted" Color="#49586F" />
+    <SolidColorBrush x:Key="Accent" Color="#007ACC" />
+    <SolidColorBrush x:Key="AccentText" Color="#005A9E" />
+    <SolidColorBrush x:Key="AccentSoft" Color="#DFE5F3" />
+    <SolidColorBrush x:Key="AccentHover" Color="#0E639C" />
+    <SolidColorBrush x:Key="Selected" Color="#C9DEF5" />
+    <SolidColorBrush x:Key="Hover" Color="#FDF4BF" />
+    <SolidColorBrush x:Key="Toolbar" Color="#EAF0FF" />
+    <SolidColorBrush x:Key="Added" Color="#E4F4E6" />
+    <SolidColorBrush x:Key="Removed" Color="#FBE4E6" />
+    <SolidColorBrush x:Key="Good" Color="#1C6633" />
+    <SolidColorBrush x:Key="Bad" Color="#982A3A" />
+    <SolidColorBrush x:Key="Info" Color="#0066CC" />
+    <SolidColorBrush x:Key="Worktree" Color="#C2500A" />
+    <!-- Parts of the window -->
+    <SolidColorBrush x:Key="Frame" Color="#293955" />
+    <SolidColorBrush x:Key="Header" Color="#4D6082" />
+    <SolidColorBrush x:Key="HeaderText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="HeaderHover" Color="#5B7199" />
+    <SolidColorBrush x:Key="HeaderActive" Color="#FFF29D" />
+    <SolidColorBrush x:Key="HeaderActiveText" Color="#000000" />
+    <SolidColorBrush x:Key="TabActive" Color="#FFF29D" />
+    <SolidColorBrush x:Key="TabActiveText" Color="#000000" />
+    <SolidColorBrush x:Key="TabMarker" Color="#FFF29D" />
+    <SolidColorBrush x:Key="MenuBar" Color="#D6DBE9" />
+    <SolidColorBrush x:Key="CommandBar" Color="#CFD6E5" />
+    <SolidColorBrush x:Key="Menu" Color="#EAF0FF" />
+    <SolidColorBrush x:Key="MenuHover" Color="#FDF4BF" />
+    <SolidColorBrush x:Key="HoverLine" Color="#E5C365" />
+    <SolidColorBrush x:Key="Status" Color="#007ACC" />
+    <SolidColorBrush x:Key="StatusText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Status.Worktree" Color="#FFE9A8" />
+    <SolidColorBrush x:Key="Status.Ready" Color="#8CE99A" />
+    <SolidColorBrush x:Key="Status.Busy" Color="#FFD166" />
+    <!-- Files -->
+    <SolidColorBrush x:Key="Folder" Color="#B07A10" />
+    <SolidColorBrush x:Key="File.Blue" Color="#1F6FC5" />
+    <SolidColorBrush x:Key="File.Green" Color="#2F7D32" />
+    <SolidColorBrush x:Key="File.Yellow" Color="#8A6500" />
+    <SolidColorBrush x:Key="File.Orange" Color="#B84A0E" />
+    <SolidColorBrush x:Key="File.Red" Color="#B3261E" />
+    <SolidColorBrush x:Key="File.Purple" Color="#7B3FA8" />
+    <SolidColorBrush x:Key="File.Grey" Color="#50607A" />
+    <!-- Code -->
+    <SolidColorBrush x:Key="Code.Keyword" Color="#0000FF" />
+    <SolidColorBrush x:Key="Code.Text" Color="#A31515" />
+    <SolidColorBrush x:Key="Code.Comment" Color="#008000" />
+    <SolidColorBrush x:Key="Code.Number" Color="#098658" />
+    <SolidColorBrush x:Key="Code.Tag" Color="#800000" />
+    <SolidColorBrush x:Key="Code.Bracket" Color="#0000FF" />
+    <SolidColorBrush x:Key="Code.Attribute" Color="#D00000" />
+    <SolidColorBrush x:Key="Code.Type" Color="#1F7188" />
+    <SolidColorBrush x:Key="Code.Method" Color="#74531F" />
+    <SolidColorBrush x:Key="Code.Name" Color="#1F377F" />
+    <SolidColorBrush x:Key="Code.Guide" Color="#D5D9DE" />
+    <!-- Used by Windows for the corner between two scroll bars. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#FFFFFF" />
+</ResourceDictionary>

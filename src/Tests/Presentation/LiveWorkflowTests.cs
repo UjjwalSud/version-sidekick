@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Presentation.Output;
 using VersionSidekick.Presentation.Shell;
@@ -153,6 +154,27 @@ public sealed class LiveWorkflowTests : IDisposable
         await WaitUntil(() => main.Changes.Diff.Content.Unified is [{ Text: "This comparison is too large to show." }]);
     }
 
+    [Theory]
+    [InlineData("""{ "IsDark": true }""", Theme.Dark)]
+    [InlineData("""{ "IsDark": false }""", Theme.Default)]
+    [InlineData("""{ "Theme": "Blue", "IsDark": false }""", Theme.Blue)]
+    [InlineData("""{ "Theme": "FromANewerVersion" }""", Theme.Default)]
+    [InlineData("""{ "Theme": "7" }""", Theme.Default)]
+    public void Theme_is_read_from_older_and_newer_settings(string saved, Theme expected)
+    {
+        var file = Path.Combine(_temp.Root, "settings.json");
+        File.WriteAllText(file, saved);
+        using var services = Create(file);
+        var settings = services.GetRequiredService<MainViewModel>().Settings;
+        Assert.Equal((expected, expected), (settings.Theme, _desktop.Theme));
+
+        // An older version of the app reads only IsDark.
+        settings.Themes.Single(t => t.Title == "Dark").ChooseCommand.Execute(null);
+        Assert.Contains("\"IsDark\": true", File.ReadAllText(file));
+        settings.Themes.Single(t => t.Title == "Default").ChooseCommand.Execute(null);
+        Assert.Contains("\"IsDark\": false", File.ReadAllText(file));
+    }
+
     [Fact]
     public async Task Image_is_shown_as_two_pictures_and_other_files_as_code()
     {
@@ -225,7 +247,7 @@ public sealed class LiveWorkflowTests : IDisposable
         {
             var main = first.GetRequiredService<MainViewModel>();
             await main.Repositories.OpenAsync(repo);
-            main.Settings.IsDark = true;
+            main.Settings.Themes.Single(t => t.Title == "Blue").IsChosen = true;
             main.Settings.ChooseEditorCommand.Execute(null);
             (main.ExplorerWidth, main.Output.Height) = (300, 50);
             main.SaveLayout();
@@ -235,7 +257,8 @@ public sealed class LiveWorkflowTests : IDisposable
         var restarted = second.GetRequiredService<MainViewModel>();
         await restarted.StartAsync();
         Assert.Equal(repo, restarted.Session.Repository);
-        Assert.Equal((true, 300, 50), (restarted.Settings.IsDark, restarted.ExplorerWidth, restarted.Output.Height));
+        Assert.Equal((Theme.Blue, 300, 50), (_desktop.Theme, restarted.ExplorerWidth, restarted.Output.Height));
+        Assert.Equal("Blue", Assert.Single(restarted.Settings.Themes, t => t.IsChosen).Title);
         restarted.Session.CreatePath("x.txt").OpenInEditorCommand.Execute(null);
         Assert.Equal(@"C:\Tools\editor.exe", _desktop.OpenedIn);
 
