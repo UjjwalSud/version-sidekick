@@ -13,3 +13,5 @@
 | `MG-0009` | [First Downloadable Preview](Active/MG-0009--first-preview.plan.md) |
 | `MG-0025` | [Reliability and Responsiveness](Active/MG-0025--reliability-and-responsiveness.plan.md) |
 | `MG-0026` | [Application Logs Screen](Active/MG-0026--application-logs-screen.plan.md) |
+| `MG-0027` | [Highlight Changed Words](Active/MG-0027--highlight-changed-words.plan.md) |
+| `MG-0028` | [Stage and Undo a Line](Active/MG-0028--stage-and-undo-a-line.plan.md) |
