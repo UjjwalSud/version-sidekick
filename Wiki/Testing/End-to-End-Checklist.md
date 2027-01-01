@@ -46,6 +46,10 @@
 | `Shift`+wheel, a real sideways wheel, and one click on the taskbar | Pass (owner) |
 | The real Explorer menu | Pass (owner) |
 | Selecting part of a line with a real mouse | Pass (owner) |
+| Application log: all fields, a new day, 30 days, several threads and windows, no permission to write, repeated errors, made-up secrets | Pass (automated); start, end and a missing repository also seen in the published program |
+| An unexpected error in an operation, in the background and in the window: recorded, explained, and the app stays usable | Pass (automated and window) |
+| Commits and stashes with time zones that do not exist | Pass (automated); the published program opens such a repository at every start |
+| Repositories on a computer that does not answer | Pass (window): longest UI pause at start about 0.1 s, and 0.5 s once on a busy computer. Before `MG-0025`, up to 42 s |
 | 50 repositories in the list | Pass (window): refreshes in 4 to 6 s; the UI never paused longer than 0.9 s |
 | Start with 50 small repositories, all in folders | Pass (measured without the window): the open one is ready in 0.35 to 0.5 s, about as fast as without folders, and all counts in 3 s |
 | Dragging into and out of folders with a real mouse | Signed off by the owner with `MG-0021`; no separate result recorded |

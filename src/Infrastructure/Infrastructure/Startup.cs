@@ -3,6 +3,7 @@ using VersionSidekick.Infrastructure.Branches;
 using VersionSidekick.Infrastructure.Changes;
 using VersionSidekick.Infrastructure.Conflicts;
 using VersionSidekick.Infrastructure.History;
+using VersionSidekick.Infrastructure.Logs;
 using VersionSidekick.Infrastructure.Repositories;
 using VersionSidekick.Infrastructure.Settings;
 using VersionSidekick.Infrastructure.Stashes;
@@ -24,6 +25,7 @@ public static class Startup
         .AddSingleton<IStashService, StashService>()
         .AddSingleton<IConflictService, ConflictService>()
         .AddSingleton<IWorktreeService, WorktreeService>()
-        .AddSingleton<ISettingsStore>(_ => new SettingsStore(Path.Combine(DataFolder.Find(), "settings.json")))
+        .AddSingleton<IAppLog>(_ => new AppLog(Path.Combine(DataFolder.Find(), "Logs")))
+        .AddSingleton<ISettingsStore>(p => new SettingsStore(Path.Combine(DataFolder.Find(), "settings.json"), p.GetRequiredService<IAppLog>()))
         .AddSingleton<IRecentRepositories, RecentRepositories>();
 }

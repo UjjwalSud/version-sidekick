@@ -21,6 +21,7 @@ using VersionSidekick.App.Views.Shell;
 using VersionSidekick.App.Views.Worktrees;
 using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Presentation.Output;
+using VersionSidekick.Infrastructure.Dummy.Logs;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Dialogs;
@@ -110,8 +111,29 @@ public class MainWindowTests
         CheckWorktree(window, main, desktop);
 
         CheckThemes(window, main);
-        window.Close();
+        CheckUnexpectedErrors(application, window, services);
         application.Shutdown();
+    }
+
+    /// <summary>Closes the window, because an error without a window must end the app.</summary>
+    private static void CheckUnexpectedErrors(System.Windows.Application application, Window window, IServiceProvider services)
+    {
+        var log = (DummyAppLog)services.GetRequiredService<IAppLog>();
+        var session = services.GetRequiredService<RepositorySession>();
+        new ErrorHandler(log, session).Attach(application);
+        var before = log.Entries.Count;
+        Fail("Seen");
+        Assert.Equal("Something went wrong. The details are in the application log.", session.Notification);
+        Assert.Equal((before + 1, "Seen"), (log.Entries.Count, log.Entries.Last().Message));
+        window.Close();
+        Assert.Throws<InvalidOperationException>(() => Fail("Without a window"));
+        Assert.Equal("Without a window", log.Entries.Last().Message);
+
+        void Fail(string message)
+        {
+            application.Dispatcher.BeginInvoke(() => throw new InvalidOperationException(message));
+            Pump(TimeSpan.FromMilliseconds(50));
+        }
     }
 
     private static void CheckDeletedFiles(Window window, MainViewModel main)

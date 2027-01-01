@@ -39,7 +39,7 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
             return exists ? await ReadFileAsync(repository, name, ct) : null;
         }
 
-        async Task<byte[]?> ReadWorkingFileAsync()
+        Task<byte[]?> ReadWorkingFileAsync() => Task.Run(async () =>
         {
             var path = Path.Combine(repository, file.Path);
             try
@@ -50,7 +50,7 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
             {
                 throw new GitException(GitErrorKind.Other, $"'{file.Path}' could not be read. {ex.Message}");
             }
-        }
+        }, ct);
     }
 
     public Task StageAsync(string repository, IReadOnlyList<FileChange> files, CancellationToken ct = default) =>

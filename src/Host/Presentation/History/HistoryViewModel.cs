@@ -37,7 +37,7 @@ public partial class HistoryViewModel : DocumentViewModel
         }
         catch (GitException ex)
         {
-            Session.ShowError(ex);
+            Session.ShowError("Show more commits", ex);
         }
     }
 

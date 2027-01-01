@@ -15,22 +15,29 @@ public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepo
 
     public async Task CloneAsync(string url, string directory, IProgress<string>? progress = null, CancellationToken ct = default)
     {
-        var isNew = !Directory.Exists(directory);
+        var isNew = !await Task.Run(() => Directory.Exists(directory), ct);
         try
         {
             await RunAsync(Path.GetDirectoryName(directory)!, ["clone", "--progress", "--", url, directory], progress: progress, ct: ct);
         }
         catch (OperationCanceledException) when (isNew)
         {
-            await DeletePartialCloneAsync(directory);
+            await Task.Run(() => DeletePartialCloneAsync(directory), CancellationToken.None);
             throw;
         }
     }
 
-    public Task InitAsync(string directory, CancellationToken ct = default)
+    public async Task InitAsync(string directory, CancellationToken ct = default)
     {
-        Directory.CreateDirectory(directory);
-        return RunAsync(directory, ["init"], ct: ct);
+        try
+        {
+            await Task.Run(() => Directory.CreateDirectory(directory), ct);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new GitException(GitErrorKind.Other, $"The folder '{directory}' could not be created. {ex.Message}");
+        }
+        await RunAsync(directory, ["init"], ct: ct);
     }
 
     public Task<IReadOnlyList<string>> FindRepositoriesAsync(string folder, IProgress<string>? progress = null, CancellationToken ct = default) =>
@@ -44,13 +51,13 @@ public class RepositoryService(GitRunner runner) : GitServiceBase(runner), IRepo
 
     public async Task<RepositoryStatus> GetStatusAsync(string repository, CancellationToken ct = default)
     {
-        CheckRepository(repository);
+        await CheckRepositoryAsync(repository, ct);
         var output = await RunAsync(repository, ["status", "--porcelain=v2", "--branch", "--untracked-files=all", "-z"], ct: ct);
         // A worktree has a Git folder of its own, inside the common one of its repository.
         var folders = (await RunAsync(repository, ["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"], ct: ct)).Split('\n');
         var (gitFolder, commonFolder) = (Path.GetFullPath(folders[0]), Path.GetFullPath(folders[1]));
         var isWorktree = !gitFolder.Equals(commonFolder, StringComparison.OrdinalIgnoreCase);
-        var status = StatusParser.Parse(output, FindPausedOperation(gitFolder)) with
+        var status = StatusParser.Parse(output, await Task.Run(() => FindPausedOperation(gitFolder), ct)) with
         {
             IsWorktree = isWorktree,
             Original = isWorktree && Path.GetFileName(commonFolder) == ".git" ? Path.GetDirectoryName(commonFolder) : null,

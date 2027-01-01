@@ -36,3 +36,5 @@ global using VersionSidekick.Domain.Enums.Worktrees;
 global using VersionSidekick.Domain.Worktrees;
 global using VersionSidekick.Presentation.Worktrees;
 global using VersionSidekick.Shared.Helpers;
+global using VersionSidekick.Domain.Enums.Logs;
+global using VersionSidekick.Application.Logs;

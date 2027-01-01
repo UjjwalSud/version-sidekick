@@ -64,8 +64,8 @@ public partial class MainViewModel : ScreenViewModel
     /// <summary>Opens the repository of the given folder, or the most recent one.</summary>
     public async Task StartAsync(string? folder = null)
     {
-        if ((folder ?? Repositories.Recent.FirstOrDefault()?.FullPath) is { } path) await Repositories.OpenAsync(path);
-        if (Session.Repository is null) Show(DocumentKind.Repositories);
+        var path = folder ?? Repositories.Recent.FirstOrDefault()?.FullPath;
+        if (path is null || !await Repositories.OpenAsync(path)) Show(DocumentKind.Repositories);
         _ = Repositories.RefreshUnreadAsync();
         if (Session.Settings.LoadProblem is { } problem)
         {

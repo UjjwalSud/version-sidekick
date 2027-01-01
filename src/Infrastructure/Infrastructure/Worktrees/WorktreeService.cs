@@ -28,7 +28,7 @@ public class WorktreeService(GitRunner runner, IRepositoryService repositories) 
             throw new GitException(GitErrorKind.UncommittedChanges, $"'{folder}' has uncommitted changes or new files. Nothing was removed.");
         if (status.Branch is null)
             throw new GitException(GitErrorKind.NoBranch, $"No branch is checked out in '{folder}', so its commits could be lost. Nothing was removed.");
-        await CheckNotInUseAsync(folder);
+        await Task.Run(() => CheckNotInUseAsync(folder), ct);
     }
 
     public async Task RemoveAsync(string original, string folder, CancellationToken ct = default)

@@ -98,10 +98,12 @@ public partial class RepositoriesViewModel : DocumentViewModel
         return [.. paths.Select(GetRow)];
     }
 
-    public async Task OpenAsync(string path)
+    /// <summary>Returns true if the repository was opened and could be shown.</summary>
+    public async Task<bool> OpenAsync(string path)
     {
-        if (!await Session.RunAsync($"Open {path}", "Repository opened", async _ => await OpenCoreAsync(path)) && _rows.TryGetValue(path, out var row))
-            await RefreshAsync([row]);
+        if (await Session.RunAsync($"Open {path}", "Repository opened", async _ => await OpenCoreAsync(path))) return true;
+        if (_rows.TryGetValue(path, out var row)) await RefreshAsync([row]);
+        return false;
     }
 
     /// <summary>Opens a repository instead of a folder that no longer exists, which is also removed from the list. Call during an operation.</summary>
@@ -154,8 +156,9 @@ public partial class RepositoriesViewModel : DocumentViewModel
                     result = $"Removed {row.Name} from the list and opened {other.Name}. No files were changed.";
                     break;
                 }
-                catch (GitException)
+                catch (GitException ex)
                 {
+                    Session.Record($"Open {other.FullPath}", ex);
                 }
             }
             List.Remove(row.FullPath);
@@ -301,6 +304,7 @@ public partial class RepositoriesViewModel : DocumentViewModel
                 catch (GitException ex)
                 {
                     failed.Add(row.Name);
+                    Session.Record($"{command} in {row.FullPath}", ex);
                     Session.Write($"{row.Name}: {ex.Message}", ErrorText.KindOf(ex));
                     row.ShowFetch("Failed", ErrorText.For(ex));
                 }
@@ -426,8 +430,9 @@ public partial class RepositoriesViewModel : DocumentViewModel
             var status = await _repositories.GetStatusAsync(row.FullPath);
             if (row.IsLatest(refresh)) row.ShowStatus(status);
         }
-        catch (GitException ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            Session.Record($"Read {row.FullPath}", ex);
             if (row.IsLatest(refresh)) row.ShowProblem(ex);
         }
         finally

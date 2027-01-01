@@ -9,3 +9,4 @@ global using VersionSidekick.Domain.Repositories;
 global using VersionSidekick.Domain.Stashes;
 global using VersionSidekick.Domain.Settings;
 global using VersionSidekick.Domain.Worktrees;
+global using VersionSidekick.Domain.Enums.Logs;

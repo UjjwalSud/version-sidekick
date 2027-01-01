@@ -38,11 +38,11 @@ public abstract class GitServiceBase(GitRunner runner)
     }
 
     /// <summary>Fails if the folder is no longer a repository. Git would use a repository further up instead.</summary>
-    protected static void CheckRepository(string folder)
+    protected static Task CheckRepositoryAsync(string folder, CancellationToken ct) => Task.Run(() =>
     {
         if (Directory.Exists(folder) && !RepositoryFinder.IsRepository(folder))
             throw new GitException(GitErrorKind.NotARepository, $"The folder '{folder}' is not a Git repository.");
-    }
+    }, ct);
 
     protected static string[] Paths(FileChange file) => file.OldPath is null ? [file.Path] : [file.OldPath, file.Path];
 

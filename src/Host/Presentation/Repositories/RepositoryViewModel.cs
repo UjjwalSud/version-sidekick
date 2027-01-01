@@ -117,10 +117,10 @@ public partial class RepositoryViewModel(string path, RepositorySession session,
         OnPropertyChanged(nameof(Summary));
     }
 
-    public void ShowProblem(GitException error)
+    public void ShowProblem(Exception error)
     {
         (Branch, SyncText, ChangesText, HasCounts, NeedsAttention, Incoming) = ("", "", "", false, false, 0);
-        Problem = error.Kind == GitErrorKind.FolderNotFound ? "Folder not found" : ErrorText.For(error);
+        Problem = error is GitException { Kind: GitErrorKind.FolderNotFound } ? "Folder not found" : ErrorText.For(error);
         OnPropertyChanged(nameof(Summary));
     }
 

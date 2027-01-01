@@ -2,6 +2,8 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.App.Services;
 using VersionSidekick.App.Views.Shell;
+using VersionSidekick.Application.Logs;
+using VersionSidekick.Domain.Enums.Logs;
 using VersionSidekick.Infrastructure;
 using VersionSidekick.Infrastructure.Dummy;
 using VersionSidekick.Presentation;
@@ -14,6 +16,7 @@ namespace VersionSidekick.App;
 public partial class App : System.Windows.Application
 {
     private MainViewModel? _main;
+    private IAppLog? _log;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -26,15 +29,19 @@ public partial class App : System.Windows.Application
         var services = new ServiceCollection()
             .AddPresentation()
             .AddSingleton<IDialogService, DialogService>()
-            .AddSingleton<IShellService>(_ => new ShellService(canOpenWindows: !options.IsDummy))
+            .AddSingleton<IShellService>(p => new ShellService(canOpenWindows: !options.IsDummy, p.GetRequiredService<IAppLog>()))
             .AddSingleton<IThemeService, ThemeService>()
-            .AddSingleton<IExplorerMenu>(_ => new ExplorerMenu(ExplorerMenu.UserFolders, Environment.ProcessPath!))
+            .AddSingleton<IExplorerMenu>(p => new ExplorerMenu(ExplorerMenu.UserFolders, Environment.ProcessPath!, p.GetRequiredService<IAppLog>()))
+            .AddSingleton<ErrorHandler>()
             .AddSingleton(new ProviderInfo(options.IsDummy ? "Dummy data" : "Live Git"))
             .AddSingleton<MainWindow>();
         if (options.IsDummy) services.AddDummyInfrastructure();
         else services.AddInfrastructure();
 
         var provider = services.BuildServiceProvider();
+        _log = provider.GetRequiredService<IAppLog>();
+        _log.Write(LogLevel.Information, "Start", $"VersionSidekick {typeof(App).Assembly.GetName().Version?.ToString(3)}, Windows {Environment.OSVersion.Version}, .NET {Environment.Version}");
+        provider.GetRequiredService<ErrorHandler>().Attach(this);
         provider.GetRequiredService<MainWindow>().Show();
         _main = provider.GetRequiredService<MainViewModel>();
         await _main.StartAsync(options.Folder);
@@ -43,6 +50,8 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _main?.SaveLayout();
+        _log?.Write(LogLevel.Information, "End", "VersionSidekick was closed.");
+        _log?.Close();
         base.OnExit(e);
     }
 }

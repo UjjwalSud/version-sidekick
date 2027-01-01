@@ -80,10 +80,10 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
         catch (OperationCanceledException)
         {
         }
-        catch (GitException ex)
+        catch (Exception ex)
         {
             SetContent(DiffContent.Empty);
-            session.ShowError(ex);
+            session.ShowError($"Compare {path}", ex);
         }
         finally
         {

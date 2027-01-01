@@ -19,7 +19,7 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
 
     public async Task<PullOutcome> PullForwardAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default)
     {
-        CheckRepository(repository);
+        await CheckRepositoryAsync(repository, ct);
         if (!await HasUpstreamAsync(repository, ct)) return PullOutcome.NothingToPullFrom;
         await FetchAsync(repository, progress, ct);
         // The fetch may have found that the branch was deleted on the remote.
@@ -47,7 +47,7 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
 
     public async Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default)
     {
-        CheckRepository(repository);
+        await CheckRepositoryAsync(repository, ct);
         return await GetRemoteNamesAsync(repository, ct);
     }
 

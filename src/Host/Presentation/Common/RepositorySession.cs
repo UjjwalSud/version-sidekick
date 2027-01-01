@@ -4,7 +4,7 @@ namespace VersionSidekick.Presentation.Common;
 /// The open repository and the operation in progress, shared by all screens.
 /// Runs one operation at a time and reloads the screens afterwards.
 /// </summary>
-public partial class RepositorySession(IDialogService dialogs, IShellService shell, ISettingsStore settings, OutputViewModel output) : ObservableObject
+public partial class RepositorySession(IDialogService dialogs, IShellService shell, ISettingsStore settings, OutputViewModel output, IAppLog log) : ObservableObject
 {
     private static readonly TimeSpan NotificationTime = TimeSpan.FromSeconds(3);
     private CancellationTokenSource? _operation;
@@ -56,7 +56,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
 
     /// <summary>
     /// Runs an operation, then reloads, because even a failed operation can change the repository.
-    /// Returns true if it succeeded. Does nothing while another operation is running.
+    /// Returns true if it succeeded. Does nothing while another operation is running. Whatever fails, the session is ready again afterwards.
     /// </summary>
     public Task<bool> RunAsync(string command, string doneMessage, Func<CancellationToken, Task> operation, bool canCancel = false) =>
         RunAsync(command, () => new OperationResult(doneMessage), operation, canCancel);
@@ -67,51 +67,60 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         if (IsBusy) return false;
 
         using var cancellation = new CancellationTokenSource();
-        _operation = cancellation;
-        IsBusy = true;
-        CanCancel = canCancel;
-        Message = $"{command}...";
-        output.Write(command);
-        var succeeded = false;
-        OperationResult result;
         try
         {
-            await _refresh;
-            await operation(cancellation.Token);
-            result = doneMessage();
-            succeeded = true;
+            _operation = cancellation;
+            IsBusy = true;
+            CanCancel = canCancel;
+            Message = $"{command}...";
+            output.Write(command);
+            var succeeded = false;
+            OperationResult result;
+            try
+            {
+                await _refresh;
+                await operation(cancellation.Token);
+                result = doneMessage();
+                succeeded = true;
+            }
+            catch (OperationCanceledException)
+            {
+                result = new("Cancelled", OutputKind.Warning);
+            }
+            catch (Exception ex)
+            {
+                result = Fail(ex);
+            }
+
+            CanCancel = false;
+            _operation = null;
+            try
+            {
+                if (Repository is not null) await ReloadAsync();
+            }
+            catch (Exception ex)
+            {
+                result = Fail(ex);
+                succeeded = false;
+            }
+            IsBusy = false;
+            Message = succeeded ? "Ready" : result.Text;
+            output.Write(result.Text, result.Kind);
+            output.EndGroup();
+            Notify(result.Text);
+            return succeeded;
         }
-        catch (OperationCanceledException)
+        finally
         {
-            result = new("Cancelled", OutputKind.Warning);
-        }
-        catch (GitException ex)
-        {
-            result = Fail(ex);
+            (_operation, CanCancel, IsBusy) = (null, false, false);
         }
 
-        CanCancel = false;
-        _operation = null;
-        try
+        OperationResult Fail(Exception ex)
         {
-            if (Repository is not null) await ReloadAsync();
-        }
-        catch (GitException ex)
-        {
-            result = Fail(ex);
-            succeeded = false;
-        }
-        IsBusy = false;
-        Message = succeeded ? "Ready" : result.Text;
-        output.Write(result.Text, result.Kind);
-        output.EndGroup();
-        Notify(result.Text);
-        return succeeded;
-
-        OperationResult Fail(GitException ex)
-        {
-            output.Write(ex.Message, ErrorText.KindOf(ex));
-            return new(ErrorText.For(ex), ErrorText.KindOf(ex));
+            Record(command, ex);
+            if (ex is not GitException git) return new(ErrorText.For(ex), OutputKind.Error);
+            output.Write(git.Message, ErrorText.KindOf(git));
+            return new(ErrorText.For(git), ErrorText.KindOf(git));
         }
     }
 
@@ -136,11 +145,18 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         if (!IsBusy) output.EndGroup();
     }
 
-    public void ShowError(GitException error)
+    /// <summary>Tells the user about a failure outside an operation, and records it.</summary>
+    /// <param name="operation">What the app was doing, for the application log.</param>
+    public void ShowError(string operation, Exception error)
     {
-        Write(error.Message, ErrorText.KindOf(error));
+        Record(operation, error);
+        if (error is GitException git) Write(git.Message, ErrorText.KindOf(git));
         Notify(ErrorText.For(error));
     }
+
+    /// <summary>Adds a failure to the application log, with the open repository. Git Output is for the user, and is written separately.</summary>
+    public void Record(string operation, Exception error) =>
+        log.Write(ErrorText.LevelOf(error), Repository is null ? operation : $"{operation} [{Repository}]", error);
 
     /// <summary>Tells the user what to do first, instead of running an operation that cannot work.</summary>
     public void Warn(string text)
@@ -165,7 +181,12 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         }
         catch (GitException ex)
         {
+            Record("Refresh", ex);
             Write(ex.Message, ErrorText.KindOf(ex));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            ShowError("Refresh", ex);
         }
     }
 

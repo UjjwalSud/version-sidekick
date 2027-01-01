@@ -4,7 +4,10 @@ using System.Text;
 
 namespace VersionSidekick.Infrastructure.Common;
 
-/// <summary>Runs git.exe without a console window or terminal prompts.</summary>
+/// <summary>
+/// Runs git.exe without a console window or terminal prompts. Everything happens on a background thread,
+/// because looking for a folder on a drive that is not connected can take many seconds.
+/// </summary>
 public class GitRunner
 {
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -29,11 +32,13 @@ public class GitRunner
             return bytes.ToArray();
         }, null, null, ct);
 
-    private static async Task<(int ExitCode, T Output, string Error)> RunAsync<T>(string workingDirectory, IReadOnlyCollection<string> arguments,
+    private static Task<(int ExitCode, T Output, string Error)> RunAsync<T>(string workingDirectory, IReadOnlyCollection<string> arguments,
+        Func<StreamReader, Task<T>> read, string? input, IProgress<string>? progress, CancellationToken ct) =>
+        Task.Run(() => RunCoreAsync(workingDirectory, arguments, read, input, progress, ct), ct);
+
+    private static async Task<(int ExitCode, T Output, string Error)> RunCoreAsync<T>(string workingDirectory, IReadOnlyCollection<string> arguments,
         Func<StreamReader, Task<T>> read, string? input, IProgress<string>? progress, CancellationToken ct)
     {
-        ct.ThrowIfCancellationRequested();
-
         // Windows reports a missing working directory with the same error as a missing git.exe.
         if (!Directory.Exists(workingDirectory))
             throw new GitException(GitErrorKind.FolderNotFound, $"The folder '{workingDirectory}' does not exist.");

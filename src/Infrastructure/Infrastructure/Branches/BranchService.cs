@@ -6,7 +6,7 @@ public class BranchService(GitRunner runner) : GitServiceBase(runner), IBranchSe
     public async Task<IReadOnlyList<Branch>> GetBranchesAsync(string repository, CancellationToken ct = default)
     {
         var branches = BranchParser.Parse(await RunAsync(repository, ["for-each-ref", BranchParser.Format, "refs/heads", "refs/remotes"], ct: ct));
-        return [.. branches.Select(b => IsBare(b.Folder) ? b with { Folder = null } : b)];
+        return await Task.Run<IReadOnlyList<Branch>>(() => [.. branches.Select(b => IsBare(b.Folder) ? b with { Folder = null } : b)], ct);
 
         // Git also names the folder of a bare repository, although no branch is checked out there.
         static bool IsBare(string? folder) => Directory.Exists(folder) && !Path.Exists(Path.Combine(folder, ".git"));
