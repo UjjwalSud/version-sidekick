@@ -84,9 +84,9 @@ public partial class CommitReviewViewModel(RepositorySession session, IHistorySe
         catch (OperationCanceledException)
         {
         }
-        catch (GitException ex)
+        catch (Exception ex)
         {
-            session.ShowError(ex);
+            session.ShowError($"Show commit {commit.ShortHash}", ex);
         }
     }
 }

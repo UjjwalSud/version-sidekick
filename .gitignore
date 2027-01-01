@@ -38,6 +38,8 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+# The source code of the application log. Log files are in the Data folder, which is ignored as a whole.
+!/src/**/Logs/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

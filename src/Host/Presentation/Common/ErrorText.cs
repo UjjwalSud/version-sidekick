@@ -9,6 +9,12 @@ public static class ErrorText
         or GitErrorKind.PushRejected or GitErrorKind.Diverged
         or GitErrorKind.UncommittedChanges or GitErrorKind.NoBranch or GitErrorKind.FolderInUse ? OutputKind.Warning : OutputKind.Error;
 
+    /// <summary>How serious a failure is for the application log.</summary>
+    public static LogLevel LevelOf(Exception error) => error is GitException git && KindOf(git) == OutputKind.Warning ? LogLevel.Warning : LogLevel.Error;
+
+    /// <summary>The technical details of an error that the app did not expect go to the application log.</summary>
+    public static string For(Exception error) => error is GitException git ? For(git) : "Something went wrong. The details are in the application log.";
+
     public static string For(GitException error) => error.Kind switch
     {
         GitErrorKind.GitNotFound => "Git was not found. Install Git for Windows and try again.",

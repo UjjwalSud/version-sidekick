@@ -39,6 +39,7 @@ State the mode at the start of every task. Default to `Discussion` or read-only 
 | Known gaps and deferred work | [Followups Index](Followups/INDEX.md) |
 | Plans | [Plans Index](Plans/INDEX.md) |
 | Building, running, publishing and testing | [Local Setup](Development/Local-Setup.md), [Publishing](Development/Publishing.md), [Verification Checklist](Testing/Verification-Checklist.md), [End-to-End Checklist](Testing/End-to-End-Checklist.md) |
+| Reliability, memory and speed, as last measured | [Audit, January 2027](Testing/Audit-2027-01.md) |
 | Branches, commits and reviews | [Git and Reviews](Development/Git-and-Reviews.md) |
 
 ## 4. Lifecycle for All Change Work

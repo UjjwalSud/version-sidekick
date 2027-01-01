@@ -61,6 +61,9 @@ Branch search filters the loaded list, opening Windows Explorer is a UI action, 
 - **File names are always exact.** `--literal-pathspecs` is added only when a command is given file names. Otherwise it breaks the user's hooks, and `stash push` leaves untracked files behind.
 - **During a rebase, Git swaps "ours" and "theirs".** The menu says which side is which.
 - **Only network operations can be cancelled.** Stopping a local write midway could leave a lock file behind.
+- **The app waits for Git, not for what Git's hooks start.** When Git has ended, `GitRunner` waits at most 2 seconds for the rest of the output. A program that a hook leaves running keeps the output open, possibly for hours.
+- **Very long output is not read to the end.** A comparison stops after 5 million characters and an image after 50 MB (`DiffLimits`). Git is then stopped, which is safe because these commands change nothing.
+- **Closing the app does not stop Git.** That would be worse than letting it finish, so the app asks first while an operation runs. It does not ask when Windows shuts down.
 - **Several repositories** are fetched and pulled one at a time, so that sign-in windows never pile up, and refreshed 4 at a time.
 - **Pull all only moves forward** (`D-022`). A repository with commits of its own, or with uncommitted changes in the way, is left as it is, apart from the fetch. `--no-autostash` is needed because the user's own `merge.autostash` could otherwise leave a conflict.
 - **A listed folder must have its own `.git`.** Otherwise Git would use a repository further up.

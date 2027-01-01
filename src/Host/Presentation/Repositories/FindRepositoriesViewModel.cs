@@ -63,6 +63,7 @@ public partial class FindRepositoriesViewModel(RepositorySession session, IRepos
                 catch (GitException ex)
                 {
                     failed++;
+                    Session.Record($"Add {path}", ex);
                     Session.Write($"{path}: {ex.Message}", ErrorText.KindOf(ex));
                 }
             }

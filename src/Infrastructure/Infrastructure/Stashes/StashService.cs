@@ -1,21 +1,19 @@
-using System.Globalization;
-
 namespace VersionSidekick.Infrastructure.Stashes;
 
 /// <summary>Stash operations using the installed Git.</summary>
 public class StashService(GitRunner runner) : GitServiceBase(runner), IStashService
 {
-    private const int FieldCount = 3;
+    private const int FieldCount = 4;
 
     public async Task<IReadOnlyList<Stash>> GetStashesAsync(string repository, CancellationToken ct = default)
     {
-        var fields = (await RunAsync(repository, ["stash", "list", "-z", "--no-show-signature", "--format=%H%x00%gs%x00%cI"], ct: ct)).Split('\0');
+        var fields = (await RunAsync(repository, ["stash", "list", "-z", "--no-show-signature", "--format=%H%x00%gs%x00%cI%x00%ct"], ct: ct)).Split('\0');
         return [.. fields.Chunk(FieldCount).Where(f => f.Length == FieldCount)
-            .Select((f, i) => new Stash(i, f[1], DateTimeOffset.Parse(f[2], CultureInfo.InvariantCulture), f[0]))];
+            .Select((f, i) => new Stash(i, f[1], GitDate.Parse(f[2], f[3]), f[0]))];
     }
 
     public Task<string> GetStashDiffAsync(string repository, Stash stash, CancellationToken ct = default) =>
-        RunAsync(repository, ["stash", "show", "--patch", "--include-untracked", .. DiffOptions, stash.Hash], ct: ct);
+        ReadDiffAsync(repository, ["stash", "show", "--patch", "--include-untracked", .. DiffOptions, stash.Hash], ct);
 
     public Task SaveStashAsync(string repository, string message, bool includeUntracked, CancellationToken ct = default)
     {

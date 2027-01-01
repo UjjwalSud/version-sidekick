@@ -11,7 +11,7 @@ Creates one folder with everything the app needs, .NET included. There is no ins
    dotnet publish src/Host/App -p:PublishProfile=FolderProfile
    ```
 
-3. The result is `src/Host/App/bin/VersionSidekick/`, about 142 MB. Delete this folder before publishing a new version, so that no old files stay in it.
+3. The result is `src/Host/App/bin/VersionSidekick/`, about 133 MB. Delete this folder before publishing a new version, so that no old files stay in it.
 
 The licences of the app, .NET and the packages are added automatically.
 
@@ -19,7 +19,7 @@ The licences of the app, .NET and the packages are added automatically.
 
 - **Copy the folder before starting the app.** Otherwise the app creates its `Data` folder in the published files.
 - Start `VersionSidekick.App.exe`.
-- **Share only a fresh copy.** `Data` lists the user's repository paths.
+- **Share only a fresh copy.** `Data` lists the user's repository paths, and contains the [application log](Local-Setup.md#application-log).
 - Windows may warn about an unknown publisher, because the files are not signed.
 
 ## Windows Explorer menu

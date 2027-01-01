@@ -16,18 +16,21 @@ public class SettingsStore : ISettingsStore
     private static readonly TimeSpan ReplaceWait = TimeSpan.FromMilliseconds(50);
     private readonly string _file;
     private readonly string _lockName;
+    private readonly IAppLog? _log;
 
     /// <summary>Changes that could not be saved yet.</summary>
     private readonly List<Func<AppSettings, AppSettings>> _unsaved = [];
     private bool _isLoaded;
 
     /// <param name="file">Where the settings are kept.</param>
-    public SettingsStore(string file)
+    /// <param name="log">Where problems with the file are recorded.</param>
+    public SettingsStore(string file, IAppLog? log = null)
     {
+        _log = log;
         _file = Path.GetFullPath(file);
         _lockName = "VersionSidekick-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_file.ToUpperInvariant())));
         Current = new AppSettings();
-        if (!TryLocked(() => Current = Read().Settings)) LoadProblem = "Your settings could not be read, so VersionSidekick started with its defaults. The file was not changed.";
+        if (!TryLocked("Read settings", () => Current = Read().Settings)) LoadProblem = "Your settings could not be read, so VersionSidekick started with its defaults. The file was not changed.";
     }
 
     public AppSettings Current { get; private set; }
@@ -39,7 +42,7 @@ public class SettingsStore : ISettingsStore
     public bool Update(Func<AppSettings, AppSettings> change)
     {
         _unsaved.Add(change);
-        var isSaved = TryLocked(() =>
+        var isSaved = TryLocked("Save settings", () =>
         {
             var (settings, text) = Read();
             foreach (var unsaved in _unsaved) settings = unsaved(settings);
@@ -53,12 +56,16 @@ public class SettingsStore : ISettingsStore
     }
 
     /// <summary>Runs while no other window uses the file. Returns false if the file could not be read or written.</summary>
-    private bool TryLocked(Action action)
+    private bool TryLocked(string operation, Action action)
     {
         using var mutex = new Mutex(initiallyOwned: false, _lockName);
         try
         {
-            if (!mutex.WaitOne(LockWait)) return false;
+            if (!mutex.WaitOne(LockWait))
+            {
+                _log?.Write(LogLevel.Warning, operation, "Another window was using the settings file for too long.");
+                return false;
+            }
         }
         catch (AbandonedMutexException)
         {
@@ -71,6 +78,7 @@ public class SettingsStore : ISettingsStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            _log?.Write(LogLevel.Warning, operation, ex);
             return false;
         }
         finally
@@ -88,7 +96,11 @@ public class SettingsStore : ISettingsStore
         if (settings is null)
         {
             // Moved instead of copied, so that the next save does not make it the backup.
-            if (text is not null) File.Move(_file, _file + ".bad", overwrite: true);
+            if (text is not null)
+            {
+                File.Move(_file, _file + ".bad", overwrite: true);
+                _log?.Write(LogLevel.Warning, "Read settings", "The settings file was damaged, and was kept as settings.json.bad.");
+            }
             settings = _isLoaded ? Current : Parse(ReadText(Backup));
             if (text is not null && !_isLoaded)
             {

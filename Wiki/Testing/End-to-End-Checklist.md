@@ -26,6 +26,9 @@
 | No commits, no remote, no upstream, detached HEAD | Pass (automated) |
 | Push rejected or refused; switch, pull or stash that would lose work | Pass (automated) |
 | Long paths (with `core.longpaths`), non-English names, very large comparison | Pass (automated) |
+| A changed file of 109 MB | Pass (window): at most 10 MB more memory while it is read. Before `MG-0025`, about 440 MB |
+| A hook that leaves a program running; images of more than 50 MB | Pass (automated) |
+| Closing during an operation asks first | Pass (automated and window). Shutting down Windows meanwhile: **not checked** |
 | 60,000 commits | Pass (window): opens in 0.7 s; the UI never paused longer than 0.2 s |
 | Repository list: find, add, locate, remove; refresh, fetch and pull several, with failures and cancelling | Pass (automated) |
 | Folders: create, rename, remove, reorder, empty ones, restart, and settings from before folders; dragging into, out of and between them | Pass (automated) |
@@ -46,9 +49,14 @@
 | `Shift`+wheel, a real sideways wheel, and one click on the taskbar | Pass (owner) |
 | The real Explorer menu | Pass (owner) |
 | Selecting part of a line with a real mouse | Pass (owner) |
+| Application log: all fields, a new day, 30 days, several threads and windows, no permission to write, repeated errors, made-up secrets | Pass (automated); start, end and a missing repository also seen in the published program |
+| An unexpected error in an operation, in the background and in the window: recorded, explained, and the app stays usable | Pass (automated and window) |
+| Commits and stashes with time zones that do not exist | Pass (automated); the published program opens such a repository at every start |
+| Repositories on a computer that does not answer | Pass (window): longest UI pause at start about 0.1 s, and 0.5 s once on a busy computer. Before `MG-0025`, up to 42 s |
 | 50 repositories in the list | Pass (window): refreshes in 4 to 6 s; the UI never paused longer than 0.9 s |
 | Start with 50 small repositories, all in folders | Pass (measured without the window): the open one is ready in 0.35 to 0.5 s, about as fast as without folders, and all counts in 3 s |
 | Dragging into and out of folders with a real mouse | Signed off by the owner with `MG-0021`; no separate result recorded |
 | Push to GitHub and fetch from a private repository, with a saved sign-in | Pass (owner) |
 | Pull from a private repository; sign-in window; SSH key | **Not checked** (`FU-001`) |
-| 150% and 200% scaling; keyboard only; screen reader | **Not checked** (`FU-006`) |
+| Changing the scale of the window to 150%, 125%, 200% and back to 100% | Pass (window, with the message that Windows sends); pictures at 150% and 100% looked at |
+| A real screen at another scale; keyboard only; screen reader | **Not checked** (`FU-006`) |

@@ -1,7 +1,7 @@
 # Architecture Overview
 
 - **Status:** Active
-- **Last Verified:** 2026-12-27
+- **Last Verified:** 2027-01-01
 - **Reference:** a clean architecture with one service per module, with MVVM for the desktop UI
 
 ## Projects
@@ -46,6 +46,7 @@ Each module has its own folder, with the same name, in every project where it ha
 | `Stashes` | `IStashService` | Save, list, apply, drop |
 | `Conflicts` | `IConflictService` | Resolve, continue and abort |
 | `Settings` | `ISettingsStore` | Theme, layout, tree or list view, editor, recent repositories, the repository list and its folders, saved in `settings.json`. It is in the `Data` folder next to the program, or if that folder cannot be written to, in `%LocalAppData%\VersionSidekick`. `DataFolder` decides, also for files added later. Each save applies only its own change to the latest file, under a lock shared by all windows, and keeps the previous version as `settings.json.bak`. A damaged file is kept as `settings.json.bad` and the backup is loaded. The dummy provider keeps settings in memory |
+| `Logs` | `IAppLog` | The application log: one file per day in `Data/Logs`, kept for 30 days (`D-024`). Entries wait in a queue, and a background task writes them. A failure of the log is ignored. `LogCleaner` removes secrets first. The dummy provider keeps entries in memory |
 
 - Code used by several modules in one project goes in its `Common` folder.
 - Enums are in `Domain/Enums/<Module>`.
@@ -77,9 +78,14 @@ The app works in its own folder, never in a repository, because Windows does not
 
 ## Conventions
 
+- `app.manifest` tells Windows that the app draws itself at the scale of each screen (`PerMonitorV2`). A control that keeps measured text must drop it in `OnDpiChanged`, as `CodeLine` does.
 - Each library registers its own services in its `Startup.cs`.
 - Git calls are asynchronous, take a `CancellationToken` and never block the UI. Network operations report progress.
+- `GitRunner` runs Git on a background thread. Services also look for folders and files on a background thread, because that can take 20 seconds on a drive that is not connected.
 - Expected failures raise a `GitException` with a `GitErrorKind` and Git's original message. Both providers use the same kinds.
+- Failures go to the application log through `RepositorySession`: `RunAsync` records those of an operation, `ShowError` records and shows others, and `Record` only records. Git Output is separate, and shows Git's complete text.
+- `RepositorySession` handles any exception of an operation, and is always ready again afterwards. `ErrorHandler` in `App/Services` handles what nothing else has handled: it records the error, tells the user and keeps the app open.
+- Never give the log file contents, comparisons, commit messages, Git settings or environment variables.
 - VersionSidekick requires Git for Windows, and never reads or stores passwords or tokens.
 
 ## Adding a feature

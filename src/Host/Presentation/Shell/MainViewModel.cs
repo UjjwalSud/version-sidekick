@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace VersionSidekick.Presentation.Shell;
 
@@ -64,8 +65,8 @@ public partial class MainViewModel : ScreenViewModel
     /// <summary>Opens the repository of the given folder, or the most recent one.</summary>
     public async Task StartAsync(string? folder = null)
     {
-        if ((folder ?? Repositories.Recent.FirstOrDefault()?.FullPath) is { } path) await Repositories.OpenAsync(path);
-        if (Session.Repository is null) Show(DocumentKind.Repositories);
+        var path = folder ?? Repositories.Recent.FirstOrDefault()?.FullPath;
+        if (path is null || !await Repositories.OpenAsync(path)) Show(DocumentKind.Repositories);
         _ = Repositories.RefreshUnreadAsync();
         if (Session.Settings.LoadProblem is { } problem)
         {
@@ -124,6 +125,11 @@ public partial class MainViewModel : ScreenViewModel
         if (ActiveDocument == document) ActiveDocument = Sync;
         Documents.Remove(document);
     }
+
+    /// <summary>Runs before the window closes. Asks first during an operation, because its result would never be seen.</summary>
+    [RelayCommand]
+    private void Closing(CancelEventArgs e) => e.Cancel = Session.IsBusy && !Session.Dialogs.Confirm("Close VersionSidekick",
+        $"{Session.Command} is still running. If you close now, it may stop halfway, and you will not see whether it worked.", "Close anyway");
 
     /// <summary>Runs when the window becomes active, because files may have changed meanwhile.</summary>
     [RelayCommand]

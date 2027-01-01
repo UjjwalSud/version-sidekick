@@ -3,6 +3,7 @@ using VersionSidekick.Infrastructure.Dummy.Branches;
 using VersionSidekick.Infrastructure.Dummy.Changes;
 using VersionSidekick.Infrastructure.Dummy.Conflicts;
 using VersionSidekick.Infrastructure.Dummy.History;
+using VersionSidekick.Infrastructure.Dummy.Logs;
 using VersionSidekick.Infrastructure.Dummy.Repositories;
 using VersionSidekick.Infrastructure.Dummy.Settings;
 using VersionSidekick.Infrastructure.Dummy.Stashes;
@@ -24,6 +25,7 @@ public static class Startup
         .AddSingleton<IStashService, DummyStashService>()
         .AddSingleton<IConflictService, DummyConflictService>()
         .AddSingleton<IWorktreeService, DummyWorktreeService>()
+        .AddSingleton<IAppLog, DummyAppLog>()
         .AddSingleton<ISettingsStore, DummySettingsStore>()
         .AddSingleton<IRecentRepositories, DummyRecentRepositories>();
 }

@@ -21,6 +21,7 @@ using VersionSidekick.App.Views.Shell;
 using VersionSidekick.App.Views.Worktrees;
 using VersionSidekick.Presentation.Diffs;
 using VersionSidekick.Presentation.Output;
+using VersionSidekick.Infrastructure.Dummy.Logs;
 using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Dialogs;
@@ -83,6 +84,7 @@ public class MainWindowTests
         CheckDiffSidesScrollTogether(window, main);
         CheckCopy(window, main, desktop);
         CheckImages(window, main, desktop);
+        CheckLargeImage(window, main);
         CheckOutput(window, main);
         CheckDeletedFiles(window, main);
         CheckRepositories(main);
@@ -110,8 +112,43 @@ public class MainWindowTests
         CheckWorktree(window, main, desktop);
 
         CheckThemes(window, main);
-        window.Close();
+        CheckClosing(window, main, desktop);
+        CheckUnexpectedErrors(application, window, services);
         application.Shutdown();
+    }
+
+    private static void CheckClosing(Window window, MainViewModel main, FakeDesktop desktop)
+    {
+        var end = new TaskCompletionSource();
+        var operation = main.Session.RunAsync("git push", "Push completed", _ => end.Task);
+        desktop.Accept = false;
+        window.Close();
+        Assert.True(window.IsVisible);
+        Assert.Equal("Close VersionSidekick", desktop.Asked[^1]);
+        desktop.Accept = true;
+        end.SetResult();
+        Wait(operation);
+    }
+
+    /// <summary>Closes the window, because an error without a window must end the app.</summary>
+    private static void CheckUnexpectedErrors(System.Windows.Application application, Window window, IServiceProvider services)
+    {
+        var log = (DummyAppLog)services.GetRequiredService<IAppLog>();
+        var session = services.GetRequiredService<RepositorySession>();
+        new ErrorHandler(log, session).Attach(application);
+        var before = log.Entries.Count;
+        Fail("Seen");
+        Assert.Equal("Something went wrong. The details are in the application log.", session.Notification);
+        Assert.Equal((before + 1, "Seen"), (log.Entries.Count, log.Entries.Last().Message));
+        window.Close();
+        Assert.Throws<InvalidOperationException>(() => Fail("Without a window"));
+        Assert.Equal("Without a window", log.Entries.Last().Message);
+
+        void Fail(string message)
+        {
+            application.Dispatcher.BeginInvoke(() => throw new InvalidOperationException(message));
+            Pump(TimeSpan.FromMilliseconds(50));
+        }
     }
 
     private static void CheckDeletedFiles(Window window, MainViewModel main)
@@ -290,6 +327,15 @@ public class MainWindowTests
     }
 
     /// <summary>Characters that are wider than others are still found where they are drawn.</summary>
+    private static void CheckLargeImage(Window window, MainViewModel main)
+    {
+        Wait(main.History.Review.Diff.ShowFileAsync(new FileChange("large.png", ChangeKind.Added), "Parent commit", "abc", _ => Task.FromResult(""),
+            _ => Task.FromResult(new ImageVersions(null, ImageVersions.TooLarge))));
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.NotNull(Find<TextBlock>(window, t => t.IsVisible && t.Text == "This image is too large to show."));
+        Assert.NotNull(Find<TextBlock>(window, t => t.IsVisible && t.Text == "More than 50 MB"));
+    }
+
     private static void CheckWideCharacters()
     {
         var line = new CodeLine { Line = new DiffLineViewModel(1, "\tx = \"日本😀語\";", DiffLineKind.Context, []) };

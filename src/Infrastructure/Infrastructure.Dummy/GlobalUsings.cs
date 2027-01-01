@@ -23,3 +23,6 @@ global using VersionSidekick.Application.Settings;
 global using VersionSidekick.Application.Worktrees;
 global using VersionSidekick.Domain.Enums.Worktrees;
 global using VersionSidekick.Domain.Worktrees;
+global using VersionSidekick.Domain.Enums.Logs;
+global using VersionSidekick.Application.Logs;
+global using VersionSidekick.Domain.Logs;

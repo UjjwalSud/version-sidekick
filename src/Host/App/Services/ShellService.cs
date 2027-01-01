@@ -4,6 +4,8 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Win32;
+using VersionSidekick.Application.Logs;
+using VersionSidekick.Domain.Enums.Logs;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Common.Interfaces;
 
@@ -11,7 +13,8 @@ namespace VersionSidekick.App.Services;
 
 /// <summary>Other programs and the clipboard.</summary>
 /// <param name="canOpenWindows">False on sample data, which another window would not have.</param>
-public class ShellService(bool canOpenWindows) : IShellService
+/// <param name="log">Where programs that do not start are recorded.</param>
+public class ShellService(bool canOpenWindows, IAppLog log) : IShellService
 {
     private const string AppPaths = @"Software\Microsoft\Windows\CurrentVersion\App Paths\";
     private const string VisualStudioCode = "Code.exe";
@@ -55,9 +58,10 @@ public class ShellService(bool canOpenWindows) : IShellService
         {
             Clipboard.SetText(text);
         }
-        catch (COMException)
+        catch (COMException ex)
         {
             // Another program is holding the clipboard. The user can copy again.
+            log.Write(LogLevel.Warning, "Copy to the clipboard", ex);
         }
     }
 
@@ -86,7 +90,7 @@ public class ShellService(bool canOpenWindows) : IShellService
         return null;
     }
 
-    private static bool Run(ProcessStartInfo program)
+    private bool Run(ProcessStartInfo program)
     {
         program.UseShellExecute = false;
         try
@@ -94,8 +98,9 @@ public class ShellService(bool canOpenWindows) : IShellService
             Process.Start(program)?.Dispose();
             return true;
         }
-        catch (Win32Exception)
+        catch (Win32Exception ex)
         {
+            log.Write(LogLevel.Warning, $"Start {program.FileName}", ex);
             return false;
         }
     }

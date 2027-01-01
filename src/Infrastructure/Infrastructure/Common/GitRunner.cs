@@ -4,36 +4,63 @@ using System.Text;
 
 namespace VersionSidekick.Infrastructure.Common;
 
-/// <summary>Runs git.exe without a console window or terminal prompts.</summary>
+/// <summary>
+/// Runs git.exe without a console window or terminal prompts. Everything happens on a background thread,
+/// because looking for a folder on a drive that is not connected can take many seconds.
+/// </summary>
 public class GitRunner
 {
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
 
+    /// <summary>A program that a hook left running can keep the output open. Git's own output is already there when Git ends.</summary>
+    private static readonly TimeSpan OutputWait = TimeSpan.FromSeconds(2);
+
+    /// <param name="maxLength">If the output is longer, in characters, Git is stopped and the rest is left out. Only for commands that change nothing.</param>
     public async Task<GitResult> RunAsync(
         string workingDirectory,
         IReadOnlyCollection<string> arguments,
         string? input = null,
         IProgress<string>? progress = null,
+        int maxLength = int.MaxValue,
         CancellationToken ct = default)
     {
-        var (exitCode, output, error) = await RunAsync(workingDirectory, arguments, reader => reader.ReadToEndAsync(ct), input, progress, ct);
-        return new GitResult(exitCode, output, error);
+        var output = new TextOutput(maxLength);
+        var (exitCode, error) = await RunAsync(workingDirectory, arguments, async reader =>
+        {
+            await output.ReadAsync(reader, ct);
+            return !output.IsCutOff;
+        }, input, progress, ct);
+        return new GitResult(output.IsCutOff ? 0 : exitCode, output.ToString(), error);
     }
 
-    /// <summary>For output that is not text, such as an image.</summary>
-    public Task<(int ExitCode, byte[] Output, string Error)> RunForBytesAsync(string workingDirectory, IReadOnlyCollection<string> arguments, CancellationToken ct = default) =>
-        RunAsync(workingDirectory, arguments, async reader =>
-        {
-            using var bytes = new MemoryStream();
-            await reader.BaseStream.CopyToAsync(bytes, ct);
-            return bytes.ToArray();
-        }, null, null, ct);
-
-    private static async Task<(int ExitCode, T Output, string Error)> RunAsync<T>(string workingDirectory, IReadOnlyCollection<string> arguments,
-        Func<StreamReader, Task<T>> read, string? input, IProgress<string>? progress, CancellationToken ct)
+    /// <summary>For output that is not text, such as an image. The output is null if it has more than <paramref name="maxLength"/> bytes.</summary>
+    public async Task<(int ExitCode, byte[]? Output, string Error)> RunForBytesAsync(string workingDirectory, IReadOnlyCollection<string> arguments, int maxLength, CancellationToken ct = default)
     {
-        ct.ThrowIfCancellationRequested();
+        using var output = new MemoryStream();
+        var isCutOff = false;
+        var (exitCode, error) = await RunAsync(workingDirectory, arguments, async reader =>
+        {
+            var buffer = new byte[81_920];
+            int count;
+            while (!isCutOff && (count = await reader.BaseStream.ReadAsync(buffer, ct)) > 0)
+            {
+                lock (output) output.Write(buffer, 0, count);
+                isCutOff = output.Length > maxLength;
+            }
+            return !isCutOff;
+        }, null, null, ct);
+        if (isCutOff) return (0, null, error);
+        lock (output) return (exitCode, output.ToArray(), error);
+    }
 
+    /// <param name="read">Reads the output. Returns false if the rest is not wanted.</param>
+    private static Task<(int ExitCode, string Error)> RunAsync(string workingDirectory, IReadOnlyCollection<string> arguments,
+        Func<StreamReader, Task<bool>> read, string? input, IProgress<string>? progress, CancellationToken ct) =>
+        Task.Run(() => RunCoreAsync(workingDirectory, arguments, read, input, progress, ct), ct);
+
+    private static async Task<(int ExitCode, string Error)> RunCoreAsync(string workingDirectory, IReadOnlyCollection<string> arguments,
+        Func<StreamReader, Task<bool>> read, string? input, IProgress<string>? progress, CancellationToken ct)
+    {
         // Windows reports a missing working directory with the same error as a missing git.exe.
         if (!Directory.Exists(workingDirectory))
             throw new GitException(GitErrorKind.FolderNotFound, $"The folder '{workingDirectory}' does not exist.");
@@ -83,16 +110,26 @@ public class GitRunner
 
         try
         {
-            var output = read(process.StandardOutput);
-            var error = ReadErrorAsync(process.StandardError, progress, ct);
+            var error = new TextOutput(progress: progress);
+            var reading = Task.WhenAll(ReadOutputAsync(), error.ReadAsync(process.StandardError, ct));
+            // The output can end later than Git, and then nobody waits for it.
+            _ = reading.ContinueWith(t => t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
             await WriteInputAsync(process.StandardInput, input, ct);
-            await Task.WhenAll(output, error, process.WaitForExitAsync(ct)).WaitAsync(ct);
-            return (process.ExitCode, await output, await error);
+            await process.WaitForExitAsync(ct);
+            await Task.WhenAny(reading, Task.Delay(OutputWait, ct));
+            ct.ThrowIfCancellationRequested();
+            if (reading.IsCompleted) await reading;
+            return (process.ExitCode, error.ToString());
         }
         catch (OperationCanceledException)
         {
             process.Kill(entireProcessTree: true);
             throw;
+        }
+
+        async Task ReadOutputAsync()
+        {
+            if (!await read(process.StandardOutput)) process.Kill(entireProcessTree: true);
         }
     }
 
@@ -108,29 +145,5 @@ public class GitRunner
         {
             // Git exited before reading its input; the exit code reports the real problem.
         }
-    }
-
-    /// <summary>Collects error output, reporting each line. Git ends progress updates with a carriage return.</summary>
-    private static async Task<string> ReadErrorAsync(StreamReader reader, IProgress<string>? progress, CancellationToken ct)
-    {
-        var all = new StringBuilder();
-        var line = new StringBuilder();
-        var buffer = new char[1024];
-        int count;
-        while ((count = await reader.ReadAsync(buffer, ct)) > 0)
-        {
-            all.Append(buffer, 0, count);
-            foreach (var c in buffer.AsSpan(0, count))
-            {
-                if (c is not ('\r' or '\n'))
-                    line.Append(c);
-                else if (line.Length > 0)
-                {
-                    progress?.Report(line.ToString().Trim());
-                    line.Clear();
-                }
-            }
-        }
-        return all.ToString();
     }
 }

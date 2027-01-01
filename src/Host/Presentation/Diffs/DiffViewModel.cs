@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
 namespace VersionSidekick.Presentation.Diffs;
@@ -5,7 +6,6 @@ namespace VersionSidekick.Presentation.Diffs;
 /// <summary>The comparison of one file.</summary>
 public partial class DiffViewModel(RepositorySession session, DiffSettings settings) : ObservableObject
 {
-    private const int MaxLength = 5_000_000;
     private CancellationTokenSource? _loading;
     private (string?, string, string, string, string) _shown;
 
@@ -80,10 +80,10 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
         catch (OperationCanceledException)
         {
         }
-        catch (GitException ex)
+        catch (Exception ex)
         {
             SetContent(DiffContent.Empty);
-            session.ShowError(ex);
+            session.ShowError($"Compare {path}", ex);
         }
         finally
         {
@@ -95,8 +95,10 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     {
         var name = Name;
         var text = await load(ct);
-        if (ct.IsCancellationRequested || IsShown(text, out var shown)) return;
-        if (text.Length > MaxLength) text = DiffParser.TooLarge;
+        // A hash, because keeping the text would double the memory of a large comparison.
+        var hash = await Task.Run(() => Hash(MemoryMarshal.AsBytes(text.AsSpan())), ct);
+        if (ct.IsCancellationRequested || IsShown(hash, out var shown)) return;
+        if (text.Length > DiffLimits.MaxText) text = DiffParser.TooLarge;
         var content = await Task.Run(() => DiffParser.Parse(text, name, showFileNames), ct);
         if (ct.IsCancellationRequested) return;
         SetContent(content);
@@ -106,15 +108,18 @@ public partial class DiffViewModel(RepositorySession session, DiffSettings setti
     private async Task ShowImagesAsync(FileChange file, Func<CancellationToken, Task<ImageVersions>> load, CancellationToken ct)
     {
         var images = await load(ct);
-        if (ct.IsCancellationRequested || IsShown($"{Hash(images.Before)} {Hash(images.After)}", out var shown)) return;
+        var hash = await Task.Run(() => $"{HashImage(images.Before)} {HashImage(images.After)}", ct);
+        if (ct.IsCancellationRequested || IsShown(hash, out var shown)) return;
         var isConflict = file.Kind == ChangeKind.Conflicted;
         SetContent(DiffContent.Empty,
             new DiffImage(isConflict ? "Ours" : $"Before · {Before}", images.Before),
             new DiffImage(isConflict ? "Theirs" : $"After · {After}", images.After));
         _shown = shown;
 
-        static string Hash(byte[]? data) => data is null ? "" : Convert.ToHexString(SHA256.HashData(data));
+        static string HashImage(byte[]? data) => data is null ? "" : Hash(data);
     }
+
+    private static string Hash(ReadOnlySpan<byte> data) => Convert.ToHexString(SHA256.HashData(data));
 
     /// <summary>Reloading the same comparison must not lose the user's place in it.</summary>
     private bool IsShown(string content, out (string?, string, string, string, string) shown)

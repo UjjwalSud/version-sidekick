@@ -11,7 +11,7 @@ Known gaps and deferred work. A followup is not approval to start. Use the [Foll
 | `FU-003` | Live methods without tests | In the live provider, `GetVersionAsync` and the amend option of `CommitAsync` are implemented but untested. | Done: both tested | `MG-0003` |
 | `FU-004` | Freshness of incoming changes | The preview is only as recent as the last fetch. The UI should fetch first or show the time. | Done: the status bar shows the last fetch in this session | `MG-0002` |
 | `FU-005` | No CI | Build and tests run only on the development machine. | Not Started | Not assigned |
-| `FU-006` | Checks needing a person | Real 150% and 200% display scaling, every workflow with the keyboard alone, and a screen reader. | Not Started | Not assigned |
+| `FU-006` | Checks needing a person | Two real screens with different scales (the window itself was checked at 125%, 150% and 200% in `MG-0025`), every workflow with the keyboard alone, and a screen reader. | Not Started | Not assigned |
 | `FU-007` | Remember window layout and theme | Panel sizes and the theme return to their defaults on restart. | Done: saved in `settings.json` | `MG-0003` |
 | `FU-008` | Copy text from the comparison | Lines in the code comparison could not be selected. | Done: whole lines can be selected and copied | `MG-0014` |
 | `FU-009` | Installer and download | The app can be published as one folder. There is no download on GitHub and no installer yet. If an installer is added, use `AppIcon.ico` for it and its shortcuts. | In progress: publish profile and version 0.1.0 built; the download waits | `MG-0009` |

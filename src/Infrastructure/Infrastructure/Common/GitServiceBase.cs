@@ -17,15 +17,22 @@ public abstract class GitServiceBase(GitRunner runner)
     protected async Task<string> RunAsync(string repository, IReadOnlyCollection<string> arguments, string? input = null,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
-        var result = await Runner.RunAsync(repository, arguments, input, progress, ct);
+        var result = await Runner.RunAsync(repository, arguments, input, progress, ct: ct);
+        return result.ExitCode == 0 ? result.Output : throw GitErrors.Create(result);
+    }
+
+    /// <summary>Reads a comparison. A very long one is cut off after <see cref="DiffLimits.MaxText"/>.</summary>
+    protected async Task<string> ReadDiffAsync(string repository, IReadOnlyCollection<string> arguments, CancellationToken ct)
+    {
+        var result = await Runner.RunAsync(repository, arguments, maxLength: DiffLimits.MaxText, ct: ct);
         return result.ExitCode == 0 ? result.Output : throw GitErrors.Create(result);
     }
 
     /// <summary>Reads a file as it would be checked out, also when Git LFS keeps it elsewhere. The name is one that Git knows, such as "HEAD:a.png".</summary>
-    protected async Task<byte[]> ReadFileAsync(string repository, string name, CancellationToken ct)
+    protected async Task<byte[]> ReadImageAsync(string repository, string name, CancellationToken ct)
     {
-        var (exitCode, output, error) = await Runner.RunForBytesAsync(repository, ["cat-file", "--filters", name], ct);
-        return exitCode == 0 ? output : throw GitErrors.Create(new GitResult(exitCode, "", error));
+        var (exitCode, output, error) = await Runner.RunForBytesAsync(repository, ["cat-file", "--filters", name], DiffLimits.MaxImage, ct);
+        return exitCode == 0 ? output ?? ImageVersions.TooLarge : throw GitErrors.Create(new GitResult(exitCode, "", error));
     }
 
     /// <summary>Passes file names through standard input, because long lists exceed the Windows command-line limit.</summary>
@@ -38,11 +45,11 @@ public abstract class GitServiceBase(GitRunner runner)
     }
 
     /// <summary>Fails if the folder is no longer a repository. Git would use a repository further up instead.</summary>
-    protected static void CheckRepository(string folder)
+    protected static Task CheckRepositoryAsync(string folder, CancellationToken ct) => Task.Run(() =>
     {
         if (Directory.Exists(folder) && !RepositoryFinder.IsRepository(folder))
             throw new GitException(GitErrorKind.NotARepository, $"The folder '{folder}' is not a Git repository.");
-    }
+    }, ct);
 
     protected static string[] Paths(FileChange file) => file.OldPath is null ? [file.Path] : [file.OldPath, file.Path];
 

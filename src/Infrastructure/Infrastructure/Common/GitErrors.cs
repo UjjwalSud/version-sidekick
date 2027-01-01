@@ -62,9 +62,11 @@ public static partial class GitErrors
         foreach (var (text, kind) in Rules)
         {
             if (message.Contains(text, StringComparison.OrdinalIgnoreCase))
-                return new GitException(kind, message);
+                return new GitException(kind, message) { IsGitOutput = true };
         }
-        return new GitException(GitErrorKind.Other, message.Length > 0 ? message : $"Git failed with exit code {result.ExitCode}.");
+        return message.Length > 0
+            ? new GitException(GitErrorKind.Other, message) { IsGitOutput = true }
+            : new GitException(GitErrorKind.Other, $"Git failed with exit code {result.ExitCode}.");
     }
 
     /// <summary>Removes the user name and password from addresses such as https://user:token@host.</summary>

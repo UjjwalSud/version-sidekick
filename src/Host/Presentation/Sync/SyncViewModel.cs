@@ -127,7 +127,16 @@ public partial class SyncViewModel(RepositorySession session, ISyncService sync,
 
     private async Task PublishAsync()
     {
-        var remotes = await sync.GetRemotesAsync(Repository);
+        IReadOnlyList<string> remotes;
+        try
+        {
+            remotes = await sync.GetRemotesAsync(Repository);
+        }
+        catch (GitException ex)
+        {
+            Session.ShowError("Publish branch", ex);
+            return;
+        }
         if (remotes.Count == 0)
         {
             Session.Warn("This repository has no remote to publish to.");

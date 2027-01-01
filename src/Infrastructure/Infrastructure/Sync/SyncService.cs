@@ -19,7 +19,7 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
 
     public async Task<PullOutcome> PullForwardAsync(string repository, IProgress<string>? progress = null, CancellationToken ct = default)
     {
-        CheckRepository(repository);
+        await CheckRepositoryAsync(repository, ct);
         if (!await HasUpstreamAsync(repository, ct)) return PullOutcome.NothingToPullFrom;
         await FetchAsync(repository, progress, ct);
         // The fetch may have found that the branch was deleted on the remote.
@@ -47,7 +47,7 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
 
     public async Task<IReadOnlyList<string>> GetRemotesAsync(string repository, CancellationToken ct = default)
     {
-        CheckRepository(repository);
+        await CheckRepositoryAsync(repository, ct);
         return await GetRemoteNamesAsync(repository, ct);
     }
 
@@ -63,7 +63,7 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
         FileChangeParser.Parse(await RunAsync(repository, [.. DiffCommand, "--name-status", "-z", SyncDiffRange(direction)], ct: ct));
 
     public Task<string> GetSyncFileDiffAsync(string repository, SyncDirection direction, FileChange file, CancellationToken ct = default) =>
-        RunAsync(repository, [.. DiffCommand, SyncDiffRange(direction), "--", .. Paths(file)], ct: ct);
+        ReadDiffAsync(repository, [.. DiffCommand, SyncDiffRange(direction), "--", .. Paths(file)], ct);
 
     private async Task<bool> HasUpstreamAsync(string repository, CancellationToken ct) =>
         (await Runner.RunAsync(repository, ["rev-parse", "--verify", "--quiet", "@{upstream}^{commit}"], ct: ct)).ExitCode == 0;

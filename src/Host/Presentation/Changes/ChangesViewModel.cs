@@ -223,7 +223,7 @@ public partial class ChangesViewModel(RepositorySession session, IChangeService 
         }
         catch (GitException ex)
         {
-            Session.ShowError(ex);
+            Session.ShowError("Read the last commit message", ex);
         }
     }
 

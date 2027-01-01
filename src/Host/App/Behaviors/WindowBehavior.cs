@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -15,6 +16,10 @@ public static class WindowBehavior
     public static readonly DependencyProperty ActivatedCommandProperty = DependencyProperty.RegisterAttached(
         "ActivatedCommand", typeof(ICommand), typeof(WindowBehavior), new PropertyMetadata(null, OnActivatedCommandChanged));
 
+    /// <summary>Runs before the window closes, and can stop that with its <see cref="CancelEventArgs"/>.</summary>
+    public static readonly DependencyProperty ClosingCommandProperty = DependencyProperty.RegisterAttached(
+        "ClosingCommand", typeof(ICommand), typeof(WindowBehavior), new PropertyMetadata(null, OnClosingCommandChanged));
+
     /// <summary>Closes a dialog when its ViewModel sets a result.</summary>
     public static readonly DependencyProperty DialogResultProperty = DependencyProperty.RegisterAttached(
         "DialogResult", typeof(bool?), typeof(WindowBehavior), new PropertyMetadata(null, (d, e) => ((Window)d).DialogResult = (bool?)e.NewValue));
@@ -26,6 +31,10 @@ public static class WindowBehavior
     public static ICommand? GetActivatedCommand(DependencyObject element) => (ICommand?)element.GetValue(ActivatedCommandProperty);
 
     public static void SetActivatedCommand(DependencyObject element, ICommand? value) => element.SetValue(ActivatedCommandProperty, value);
+
+    public static ICommand? GetClosingCommand(DependencyObject element) => (ICommand?)element.GetValue(ClosingCommandProperty);
+
+    public static void SetClosingCommand(DependencyObject element, ICommand? value) => element.SetValue(ClosingCommandProperty, value);
 
     public static bool? GetDialogResult(DependencyObject element) => (bool?)element.GetValue(DialogResultProperty);
 
@@ -47,6 +56,15 @@ public static class WindowBehavior
             if (window.IsActive && window.WindowState != WindowState.Minimized) GetActivatedCommand(window)?.Execute(null);
         });
     }
+
+    private static void OnClosingCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var window = (Window)d;
+        window.Closing -= OnClosing;
+        if (e.NewValue is not null) window.Closing += OnClosing;
+    }
+
+    private static void OnClosing(object? sender, CancelEventArgs e) => GetClosingCommand((Window)sender!)?.Execute(e);
 
     private static void OnTitleBarChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
