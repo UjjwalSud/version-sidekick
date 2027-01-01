@@ -11,12 +11,12 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
         if (file.Kind == ChangeKind.Untracked)
         {
             // --no-index exits with 1 when the files differ, which is the normal case here.
-            var result = await Runner.RunAsync(repository, [.. DiffCommand, "--no-index", "--", "/dev/null", file.Path], ct: ct);
+            var result = await Runner.RunAsync(repository, [.. DiffCommand, "--no-index", "--", "/dev/null", file.Path], maxLength: DiffLimits.MaxText, ct: ct);
             return result.ExitCode <= 1 ? result.Output : throw GitErrors.Create(result);
         }
 
         string[] cached = staged ? ["--cached"] : [];
-        return await RunAsync(repository, [.. DiffCommand, .. cached, "--", .. Paths(file)], ct: ct);
+        return await ReadDiffAsync(repository, [.. DiffCommand, .. cached, "--", .. Paths(file)], ct);
     }
 
     public async Task<ImageVersions> GetImagesAsync(string repository, FileChange file, bool staged, CancellationToken ct = default)
@@ -26,9 +26,9 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
 
         var oldPath = file.OldPath ?? file.Path;
         var before = file.Kind is ChangeKind.Added or ChangeKind.Untracked ? null
-            : await ReadFileAsync(repository, staged ? $"HEAD:{oldPath}" : $":0:{oldPath}", ct);
+            : await ReadImageAsync(repository, staged ? $"HEAD:{oldPath}" : $":0:{oldPath}", ct);
         var after = file.Kind == ChangeKind.Deleted ? null
-            : staged ? await ReadFileAsync(repository, $":0:{file.Path}", ct) : await ReadWorkingFileAsync();
+            : staged ? await ReadImageAsync(repository, $":0:{file.Path}", ct) : await ReadWorkingFileAsync();
         return new ImageVersions(before, after);
 
         // Git keeps "ours" as number 2 and "theirs" as number 3. A side that deleted the file has none.
@@ -36,15 +36,15 @@ public class ChangeService(GitRunner runner) : GitServiceBase(runner), IChangeSe
         {
             var name = $":{(side == ConflictSide.Ours ? 2 : 3)}:{file.Path}";
             var exists = (await Runner.RunAsync(repository, ["rev-parse", "--verify", "--quiet", name], ct: ct)).ExitCode == 0;
-            return exists ? await ReadFileAsync(repository, name, ct) : null;
+            return exists ? await ReadImageAsync(repository, name, ct) : null;
         }
 
         Task<byte[]?> ReadWorkingFileAsync() => Task.Run(async () =>
         {
-            var path = Path.Combine(repository, file.Path);
+            var info = new FileInfo(Path.Combine(repository, file.Path));
             try
             {
-                return File.Exists(path) ? await File.ReadAllBytesAsync(path, ct) : null;
+                return !info.Exists ? null : info.Length > DiffLimits.MaxImage ? ImageVersions.TooLarge : await File.ReadAllBytesAsync(info.FullName, ct);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

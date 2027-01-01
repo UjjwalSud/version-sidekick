@@ -98,6 +98,9 @@
                 <DataTrigger Binding="{Binding Data}" Value="{x:Null}">
                     <Setter TargetName="NoPicture" Property="Text" Value="Empty" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding IsTooLarge}" Value="True">
+                    <Setter TargetName="NoPicture" Property="Text" Value="This image is too large to show." />
+                </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
     </UserControl.Resources>

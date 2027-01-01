@@ -13,7 +13,7 @@ public class StashService(GitRunner runner) : GitServiceBase(runner), IStashServ
     }
 
     public Task<string> GetStashDiffAsync(string repository, Stash stash, CancellationToken ct = default) =>
-        RunAsync(repository, ["stash", "show", "--patch", "--include-untracked", .. DiffOptions, stash.Hash], ct: ct);
+        ReadDiffAsync(repository, ["stash", "show", "--patch", "--include-untracked", .. DiffOptions, stash.Hash], ct);
 
     public Task SaveStashAsync(string repository, string message, bool includeUntracked, CancellationToken ct = default)
     {

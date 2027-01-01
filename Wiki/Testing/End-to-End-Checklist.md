@@ -26,6 +26,9 @@
 | No commits, no remote, no upstream, detached HEAD | Pass (automated) |
 | Push rejected or refused; switch, pull or stash that would lose work | Pass (automated) |
 | Long paths (with `core.longpaths`), non-English names, very large comparison | Pass (automated) |
+| A changed file of 109 MB | Pass (window): at most 10 MB more memory while it is read. Before `MG-0025`, about 440 MB |
+| A hook that leaves a program running; images of more than 50 MB | Pass (automated) |
+| Closing during an operation asks first | Pass (automated and window). Shutting down Windows meanwhile: **not checked** |
 | 60,000 commits | Pass (window): opens in 0.7 s; the UI never paused longer than 0.2 s |
 | Repository list: find, add, locate, remove; refresh, fetch and pull several, with failures and cancelling | Pass (automated) |
 | Folders: create, rename, remove, reorder, empty ones, restart, and settings from before folders; dragging into, out of and between them | Pass (automated) |

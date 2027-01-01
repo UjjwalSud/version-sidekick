@@ -92,6 +92,25 @@ public sealed class ImageTests : LiveServices
         await FailsAsync(GitErrorKind.Other, () => Changes.GetImagesAsync(repo, new FileChange("missing.png", ChangeKind.Modified), staged: true));
     }
 
+    [Fact]
+    public async Task Images_above_the_limit_are_not_read()
+    {
+        var repo = await Temp.CreateAsync();
+        Save(repo, "a.png", 1);
+        await CommitAsync(repo);
+        var size = Image(1)!.Length;
+        string[] command = ["cat-file", "--filters", "HEAD:a.png"];
+        Assert.Equal(Image(1), (await Runner.RunForBytesAsync(repo, command, size)).Output);
+        var (exitCode, output, _) = await Runner.RunForBytesAsync(repo, command, size - 1);
+        Assert.Equal((0, null), (exitCode, output));
+
+        // Only the length is set, which takes no time.
+        using (var file = new FileStream(Path.Combine(repo, "a.png"), FileMode.Open)) file.SetLength(DiffLimits.MaxImage + 1L);
+        var images = await Changes.GetImagesAsync(repo, new FileChange("a.png", ChangeKind.Modified), staged: false);
+        Assert.Equal(Image(1), images.Before);
+        Assert.Same(ImageVersions.TooLarge, images.After);
+    }
+
     private static async Task CommitAsync(string repo)
     {
         await GitAsync(repo, "add", "--all");

@@ -63,7 +63,7 @@ An image is shown as two pictures next to each other, at the owner's request (`M
 - **Sides:** **Before** and **After**, or **Ours** and **Theirs** in a conflict. A side without the file says **Empty**: before for an added image, after for a deleted one.
 - **Size:** a large image shrinks to fit, and a small one keeps its size. The size in pixels and in KB is above each picture.
 - **Where:** Git Changes, History and Incoming / outgoing. A stash shows all its files as one text, so an image there is only named.
-- **Limits:** of an animation only the first picture is shown. A damaged image, one with more than 40 million pixels, or a type that Windows cannot read says "This image cannot be shown."
+- **Limits:** of an animation only the first picture is shown. A damaged image, one with more than 40 million pixels, or a type that Windows cannot read says "This image cannot be shown." One of more than 50 MB is not read, and says "This image is too large to show."
 
 ## Additions to the reference
 

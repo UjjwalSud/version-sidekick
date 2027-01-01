@@ -1,5 +1,6 @@
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
+using VersionSidekick.App.Behaviors;
 using VersionSidekick.App.Services;
 using VersionSidekick.App.Views.Shell;
 using VersionSidekick.Application.Logs;
@@ -45,6 +46,13 @@ public partial class App : System.Windows.Application
         provider.GetRequiredService<MainWindow>().Show();
         _main = provider.GetRequiredService<MainViewModel>();
         await _main.StartAsync(options.Folder);
+    }
+
+    /// <summary>A question would hold up Windows, which is shutting down or signing out.</summary>
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        if (MainWindow is { } window) WindowBehavior.SetClosingCommand(window, null);
+        base.OnSessionEnding(e);
     }
 
     protected override void OnExit(ExitEventArgs e)

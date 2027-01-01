@@ -42,6 +42,9 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
     [ObservableProperty]
     public partial bool CanCancel { get; private set; }
 
+    /// <summary>The operation that runs now, or that ran last.</summary>
+    public string Command { get; private set; } = "";
+
     public string RepositoryName => Repository is null ? "No repository" : Path.GetFileName(Repository);
 
     public string BranchName => Status is null ? "No branch" : Status.Branch ?? "Detached HEAD";
@@ -69,7 +72,7 @@ public partial class RepositorySession(IDialogService dialogs, IShellService she
         using var cancellation = new CancellationTokenSource();
         try
         {
-            _operation = cancellation;
+            (_operation, Command) = (cancellation, command);
             IsBusy = true;
             CanCancel = canCancel;
             Message = $"{command}...";

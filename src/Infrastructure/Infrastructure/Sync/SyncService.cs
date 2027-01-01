@@ -63,7 +63,7 @@ public class SyncService(GitRunner runner) : GitServiceBase(runner), ISyncServic
         FileChangeParser.Parse(await RunAsync(repository, [.. DiffCommand, "--name-status", "-z", SyncDiffRange(direction)], ct: ct));
 
     public Task<string> GetSyncFileDiffAsync(string repository, SyncDirection direction, FileChange file, CancellationToken ct = default) =>
-        RunAsync(repository, [.. DiffCommand, SyncDiffRange(direction), "--", .. Paths(file)], ct: ct);
+        ReadDiffAsync(repository, [.. DiffCommand, SyncDiffRange(direction), "--", .. Paths(file)], ct);
 
     private async Task<bool> HasUpstreamAsync(string repository, CancellationToken ct) =>
         (await Runner.RunAsync(repository, ["rev-parse", "--verify", "--quiet", "@{upstream}^{commit}"], ct: ct)).ExitCode == 0;

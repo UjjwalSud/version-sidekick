@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using static VersionSidekick.Tests.Common.TempRepositories;
 
 namespace VersionSidekick.Tests.Infrastructure;
 
@@ -30,6 +31,52 @@ public sealed class ResponsivenessTests : LiveServices
         end.Cancel();
         // They end later, in the background.
         foreach (var task in tasks) _ = task.ContinueWith(t => t.Exception, TaskScheduler.Default);
+    }
+
+    [Fact]
+    public async Task A_program_that_a_hook_leaves_running_is_not_waited_for()
+    {
+        // It works in another folder, so that the repository can be deleted after the test.
+        const string leaveRunning = "#!/bin/sh\n(cd / && sleep 15) &\n";
+        var repo = await Temp.CreateAsync();
+        Write(repo, "a.txt", "a");
+        await GitAsync(repo, "add", "a.txt");
+
+        Write(repo, ".git/hooks/pre-commit", leaveRunning + "echo 'Tests must pass' >&2\nexit 1\n");
+        var time = Stopwatch.StartNew();
+        var error = await Assert.ThrowsAsync<GitException>(() => Changes.CommitAsync(repo, "Refused"));
+        Assert.Contains("Tests must pass", error.Message);
+        Assert.InRange(time.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+
+        File.Delete(Path.Combine(repo, ".git", "hooks", "pre-commit"));
+        Write(repo, ".git/hooks/post-commit", leaveRunning);
+        time.Restart();
+        await Changes.CommitAsync(repo, "Accepted");
+        Assert.InRange(time.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+        Assert.Equal("Accepted", Assert.Single(await History.GetCommitsAsync(repo, 0, 5)).Subject);
+    }
+
+    [Fact]
+    public async Task Only_the_start_of_a_very_long_comparison_is_read()
+    {
+        var repo = await Temp.CreateAsync();
+        await CommitFileAsync(repo, "big.txt", "small\n", "First");
+        var line = new string('ü', 99) + "\n";
+        Write(repo, "big.txt", string.Concat(Enumerable.Repeat(line, 80_000)));
+        Write(repo, "new.txt", string.Concat(Enumerable.Repeat(line, 80_000)));
+
+        foreach (var file in (await Repositories.GetStatusAsync(repo)).Unstaged) Check(await Changes.GetFileDiffAsync(repo, file, staged: false));
+        await GitAsync(repo, "add", "--all");
+        Check(await Changes.GetFileDiffAsync(repo, new FileChange("big.txt", ChangeKind.Modified), staged: true));
+        await GitAsync(repo, "commit", "-m", "Big");
+        Check(await History.GetCommitFileDiffAsync(repo, "HEAD", new FileChange("big.txt", ChangeKind.Modified)));
+        Assert.Empty(Directory.GetFiles(Path.Combine(repo, ".git"), "*.lock"));
+
+        static void Check(string diff)
+        {
+            Assert.StartsWith("diff --git", diff);
+            Assert.InRange(diff.Length, DiffLimits.MaxText + 1, DiffLimits.MaxText + 10_000);
+        }
     }
 
     [Fact]

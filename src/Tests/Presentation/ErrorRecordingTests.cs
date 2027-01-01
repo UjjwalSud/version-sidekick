@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using VersionSidekick.Infrastructure.Dummy.Logs;
 using VersionSidekick.Presentation.Common;
@@ -125,6 +126,34 @@ public sealed class ErrorRecordingTests : IDisposable
         Assert.Contains("could not be created", _main.Session.Notification);
         Assert.Contains(_main.Output.Lines, l => l is { Kind: OutputKind.Error } && l.Text.Contains("could not be created"));
         Assert.Single(Entries);
+    }
+
+    [Fact]
+    public async Task Closing_during_an_operation_asks_first()
+    {
+        Assert.False(IsStopped());
+        Assert.Empty(_desktop.Asked);
+
+        var end = new TaskCompletionSource();
+        var operation = _main.Session.RunAsync("git push", "Push completed", _ => end.Task);
+        _desktop.Accept = false;
+        Assert.True(IsStopped());
+        Assert.Equal("git push is still running. If you close now, it may stop halfway, and you will not see whether it worked.", _desktop.Message);
+        _desktop.Accept = true;
+        Assert.False(IsStopped());
+        Assert.Equal(2, _desktop.Asked.Count);
+
+        end.SetResult();
+        await operation;
+        Assert.False(IsStopped());
+        Assert.Equal(2, _desktop.Asked.Count);
+
+        bool IsStopped()
+        {
+            var closing = new CancelEventArgs();
+            _main.ClosingCommand.Execute(closing);
+            return closing.Cancel;
+        }
     }
 
     [Fact]

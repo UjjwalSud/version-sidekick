@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0025` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `fix/MG-0025-reliability`
 - **Owner:** Engineering Owner
-- **Status:** Approved (Phase 1 signed off; Phases 2 and 3 wait for approval)
+- **Status:** Implementing (Phase 3)
 - **Last Verified:** 2027-01-01 (Phase 1 implemented and tested)
-- **Last Checkpoint:** `CHG-009`. Phase 1 signed off 2027-01-01. Next is `CHG-010`, after approval of Phase 2
+- **Last Checkpoint:** `CHG-009`. Phase 1 signed off 2027-01-01. Phase 2 signed off 2027-01-01. Next is `CHG-014`
 
 ## Objective
 
@@ -170,10 +170,10 @@ Settings files and repositories are not affected.
 | CHG-008 | Handle failures in `PublishAsync` and `InitAsync` (`A-05`, `A-11`) | One test for each | Done |
 | CHG-009 | Wiki: `D-024`, Architecture Overview, Local Setup, Publishing, End-to-End Checklist | Links checked | Done |
 | **Phase 2** | | | |
-| CHG-010 | Wait at most 2 seconds for output after Git has ended (`A-04`) | Test with a hook that leaves a program running | Pending |
-| CHG-011 | Stop reading a comparison at the limit, and keep a hash instead of the text (`A-06`) | Test; the audit's memory measurement repeated | Pending |
-| CHG-012 | Do not read images above 50 MB (`A-13`) | Test with a small limit | Pending |
-| CHG-013 | Ask before closing during an operation (`A-07`) | Test of the ViewModel; seen in the window | Pending |
+| CHG-010 | Wait at most 2 seconds for output after Git has ended (`A-04`) | Test with a hook that leaves a program running | Done |
+| CHG-011 | Stop reading a comparison at the limit, and keep a hash instead of the text (`A-06`) | Test; the audit's memory measurement repeated | Done |
+| CHG-012 | Do not read images above 50 MB (`A-13`) | Test with a small limit | Done |
+| CHG-013 | Ask before closing during an operation (`A-07`) | Test of the ViewModel; seen in the window | Done |
 | **Phase 3** | | | |
 | CHG-014 | Manifest with `PerMonitorV2` (`A-08`) | Setting read from the running program; the owner looks at two screens with different scales | Pending |
 | CHG-015 | Publish only English .NET messages (`A-14`) | Published folder about 9 MB smaller, and it starts | Pending |
@@ -191,14 +191,17 @@ Phase 1:
 - [x] Git Output shows the same as before.
 - [x] Starting with three repositories that cannot be reached causes no UI pause above 0.5 s.
 
-Phases 2 and 3:
+Phase 2:
 
-- [ ] A commit with the hook from `A-04` ends within 3 seconds.
-- [ ] A 109 MB text file adds less than 50 MB of memory.
-- [ ] Closing during an operation asks first.
+- [x] A commit with the hook from `A-04` ends within 3 seconds.
+- [x] A 109 MB text file adds less than 50 MB of memory.
+- [x] Closing during an operation asks first.
+
+Phase 3:
+
 - [ ] Text is sharp on two screens with different scales, checked by the owner.
 
-Every phase (checked for Phase 1):
+Every phase (checked for Phases 1 and 2):
 
 - [x] Memory and handles in the repeated-work check are not clearly higher than in the audit.
 - [x] All tests pass, and the build has no warnings.
@@ -235,14 +238,38 @@ Revert the commit of the phase. Nothing is migrated. Log files that are left beh
 
 **Not checked:** a real drive that disconnects while the app is open, and a whole working day of use.
 
+### Phase 2, 2027-01-01
+
+| Check | Result |
+|---|---|
+| Build | No warnings, no errors |
+| Tests | 332 of 332 passed, 4 of them new |
+| Commit with a hook that leaves a 12-second program running | 2.3 s, twice. Before: 12.9 s. What the hook printed is still shown |
+| A changed file of 109 MB | Private memory 91 → 101 MB at most, 73 MB afterwards. Before: 87 → 526 MB, and 218 MB of it stayed in use |
+| Closing the real window during an operation | Asks, and stays open when the answer is no |
+| Published program | Starts, opens the repositories and closes normally |
+| Refresh of the small repository, 30 times | Median 343 ms, longest UI pause 18 ms |
+| Repeated work, 61 rounds | Managed memory 7.7 → 9.6 MB, private 81 → 91 MB, handles 616 → 612. About the same as in the audit |
+| UI pauses during repeated work | Longest 597 ms while the app was also being published, and 236 ms in a run of 15 rounds on a quiet computer |
+
+**Good to know**
+
+- The program that a hook leaves running keeps two background threads of the app waiting until it ends. They use almost nothing.
+- An image above 50 MB is read up to the limit before the app stops, because only then is the size of a file in Git LFS known. An image in the working folder is not read at all.
+
+**Not checked:** shutting down Windows during an operation, and images above 50 MB from Git LFS.
+
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
 | v1 | 2027-01-01 | One file with the last error | Not approved; the owner asked for a log instead |
 | v2 | 2027-01-01 | The log in Phase 1, with new change numbers. The screen moved to `MG-0026` | Approved: start Phase 1, without committing. Phases 2 and 3 wait for their own approval |
+| v2 | 2027-01-01 | Phase 2, on the same branch | Approved |
+| v2 | 2027-01-01 | Phase 3, on the same branch | Approved |
 
 ## Completion Status
 
 - **Phase 1:** signed off by the owner 2027-01-01
-- **Owner Completion Sign-Off:** Pending (Phases 2 and 3)
+- **Phase 2:** signed off by the owner 2027-01-01
+- **Owner Completion Sign-Off:** Pending (Phase 3)

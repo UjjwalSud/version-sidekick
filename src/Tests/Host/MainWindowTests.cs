@@ -84,6 +84,7 @@ public class MainWindowTests
         CheckDiffSidesScrollTogether(window, main);
         CheckCopy(window, main, desktop);
         CheckImages(window, main, desktop);
+        CheckLargeImage(window, main);
         CheckOutput(window, main);
         CheckDeletedFiles(window, main);
         CheckRepositories(main);
@@ -111,8 +112,22 @@ public class MainWindowTests
         CheckWorktree(window, main, desktop);
 
         CheckThemes(window, main);
+        CheckClosing(window, main, desktop);
         CheckUnexpectedErrors(application, window, services);
         application.Shutdown();
+    }
+
+    private static void CheckClosing(Window window, MainViewModel main, FakeDesktop desktop)
+    {
+        var end = new TaskCompletionSource();
+        var operation = main.Session.RunAsync("git push", "Push completed", _ => end.Task);
+        desktop.Accept = false;
+        window.Close();
+        Assert.True(window.IsVisible);
+        Assert.Equal("Close VersionSidekick", desktop.Asked[^1]);
+        desktop.Accept = true;
+        end.SetResult();
+        Wait(operation);
     }
 
     /// <summary>Closes the window, because an error without a window must end the app.</summary>
@@ -312,6 +327,15 @@ public class MainWindowTests
     }
 
     /// <summary>Characters that are wider than others are still found where they are drawn.</summary>
+    private static void CheckLargeImage(Window window, MainViewModel main)
+    {
+        Wait(main.History.Review.Diff.ShowFileAsync(new FileChange("large.png", ChangeKind.Added), "Parent commit", "abc", _ => Task.FromResult(""),
+            _ => Task.FromResult(new ImageVersions(null, ImageVersions.TooLarge))));
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.NotNull(Find<TextBlock>(window, t => t.IsVisible && t.Text == "This image is too large to show."));
+        Assert.NotNull(Find<TextBlock>(window, t => t.IsVisible && t.Text == "More than 50 MB"));
+    }
+
     private static void CheckWideCharacters()
     {
         var line = new CodeLine { Line = new DiffLineViewModel(1, "\tx = \"日本😀語\";", DiffLineKind.Context, []) };

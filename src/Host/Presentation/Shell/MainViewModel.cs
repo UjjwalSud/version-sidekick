@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace VersionSidekick.Presentation.Shell;
 
@@ -124,6 +125,11 @@ public partial class MainViewModel : ScreenViewModel
         if (ActiveDocument == document) ActiveDocument = Sync;
         Documents.Remove(document);
     }
+
+    /// <summary>Runs before the window closes. Asks first during an operation, because its result would never be seen.</summary>
+    [RelayCommand]
+    private void Closing(CancelEventArgs e) => e.Cancel = Session.IsBusy && !Session.Dialogs.Confirm("Close VersionSidekick",
+        $"{Session.Command} is still running. If you close now, it may stop halfway, and you will not see whether it worked.", "Close anyway");
 
     /// <summary>Runs when the window becomes active, because files may have changed meanwhile.</summary>
     [RelayCommand]
