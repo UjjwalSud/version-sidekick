@@ -26,4 +26,4 @@ In the `Logs` folder inside that `Data` folder, with one file per day, such as `
 - **What is not:** operations that were cancelled, file contents, commit messages, and the output of hooks and servers. Passwords and tokens are removed, and your user folder is shown as `%USERPROFILE%`. Look through a file before you share it, because no cleaning can recognise every secret, and names of repositories, folders and branches stay.
 - **How long:** today and the 30 days before. Older files are deleted automatically.
 - **The same error** within one minute is written once.
-- To see the last entries: `Get-Content Data\Logs\2027-01-01.jsonl -Tail 5 -Encoding utf8`
+- **To see it:** **Tools > Application logs**. Without the app: `Get-Content Data\Logs\2027-01-01.jsonl -Tail 5 -Encoding utf8`

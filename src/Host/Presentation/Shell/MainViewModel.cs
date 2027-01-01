@@ -10,11 +10,11 @@ public partial class MainViewModel : ScreenViewModel
 
     public MainViewModel(RepositorySession session, IRepositoryService repositoryService, ExplorerViewModel explorer, ChangesViewModel changes,
         BranchesViewModel branches, SyncViewModel sync, HistoryViewModel history, WorkingTreeViewModel working, StashesViewModel stashes,
-        RepositoriesViewModel repositories, WorktreesViewModel worktrees, SettingsViewModel settings, OutputViewModel output) : base(session)
+        RepositoriesViewModel repositories, WorktreesViewModel worktrees, SettingsViewModel settings, LogsViewModel logs, OutputViewModel output) : base(session)
     {
         _repositoryService = repositoryService;
         (Explorer, Changes, Branches, Output) = (explorer, changes, branches, output);
-        (Sync, History, Working, Stashes, Repositories, Worktrees, Settings) = (sync, history, working, stashes, repositories, worktrees, settings);
+        (Sync, History, Working, Stashes, Repositories, Worktrees, Settings, Logs) = (sync, history, working, stashes, repositories, worktrees, settings, logs);
         Documents = [sync, history, working];
         ActiveDocument = sync;
         (ExplorerWidth, ChangesWidth) = (session.Settings.Current.ExplorerWidth, session.Settings.Current.ChangesWidth);
@@ -47,6 +47,8 @@ public partial class MainViewModel : ScreenViewModel
     public WorktreesViewModel Worktrees { get; }
 
     public SettingsViewModel Settings { get; }
+
+    public LogsViewModel Logs { get; }
 
     public ObservableCollection<DocumentViewModel> Documents { get; }
 
@@ -96,6 +98,7 @@ public partial class MainViewModel : ScreenViewModel
             DocumentKind.Repositories => Repositories,
             DocumentKind.Stashes => Stashes,
             DocumentKind.Settings => Settings,
+            DocumentKind.Logs => Logs,
             _ => Sync,
         };
         if (kind is DocumentKind.Incoming or DocumentKind.Outgoing) Sync.IsIncoming = kind == DocumentKind.Incoming;
@@ -143,9 +146,11 @@ public partial class MainViewModel : ScreenViewModel
         if (value is null) return;
         if (value != Working) Changes.ClearSelection();
         if (value == Repositories) _ = Repositories.RefreshShownAsync();
+        if (value == Logs) _ = Logs.RefreshAsync();
+        else Logs.Release();
         Explorer.SetDocument(value == History ? DocumentKind.History : value == Working ? DocumentKind.Working
             : value == Stashes ? DocumentKind.Stashes : value == Repositories ? DocumentKind.Repositories
-            : value == Settings ? DocumentKind.Settings : DocumentKind.Incoming);
+            : value == Settings ? DocumentKind.Settings : value == Logs ? DocumentKind.Logs : DocumentKind.Incoming);
     }
 
     partial void OnIsBranchPickerOpenChanged(bool value)

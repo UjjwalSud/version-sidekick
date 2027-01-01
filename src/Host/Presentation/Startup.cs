@@ -20,6 +20,7 @@ public static class Startup
         .AddSingleton<RepositoriesViewModel>()
         .AddSingleton<WorktreesViewModel>()
         .AddSingleton<SettingsViewModel>()
+        .AddSingleton<LogsViewModel>()
         .AddSingleton<ExplorerViewModel>()
         .AddSingleton<MainViewModel>();
 }

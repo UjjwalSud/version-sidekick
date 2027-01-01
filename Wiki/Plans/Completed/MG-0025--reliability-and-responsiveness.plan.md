@@ -37,7 +37,7 @@ For the log, requested by the owner 2027-01-01:
 | L8 | Never contains credentials, tokens or other sensitive information |
 | L9 | Separate from Git Output. No logging package, database or telemetry |
 
-The screen that shows the log is a ticket of its own, [MG-0026](../Active/MG-0026--application-logs-screen.plan.md).
+The screen that shows the log is a ticket of its own, [MG-0026](MG-0026--application-logs-screen.plan.md).
 
 ## Current Implementation
 

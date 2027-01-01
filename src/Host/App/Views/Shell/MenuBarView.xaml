@@ -33,6 +33,7 @@
                 <MenuItem Header="S_tashes" Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.Stashes}" />
             </MenuItem>
             <MenuItem Header="_Tools">
+                <MenuItem Header="_Application logs" Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.Logs}" />
                 <MenuItem Header="_Settings" Command="{Binding ShowCommand}" CommandParameter="{x:Static s:DocumentKind.Settings}" />
             </MenuItem>
             <MenuItem Header="_Help">

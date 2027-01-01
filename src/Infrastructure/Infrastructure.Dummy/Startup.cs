@@ -5,6 +5,7 @@ using VersionSidekick.Infrastructure.Dummy.Conflicts;
 using VersionSidekick.Infrastructure.Dummy.History;
 using VersionSidekick.Infrastructure.Dummy.Logs;
 using VersionSidekick.Infrastructure.Dummy.Repositories;
+using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Infrastructure.Dummy.Settings;
 using VersionSidekick.Infrastructure.Dummy.Stashes;
 using VersionSidekick.Infrastructure.Dummy.Sync;
@@ -25,7 +26,7 @@ public static class Startup
         .AddSingleton<IStashService, DummyStashService>()
         .AddSingleton<IConflictService, DummyConflictService>()
         .AddSingleton<IWorktreeService, DummyWorktreeService>()
-        .AddSingleton<IAppLog, DummyAppLog>()
+        .AddSingleton<IAppLog>(_ => new DummyAppLog(SampleLog.Create()))
         .AddSingleton<ISettingsStore, DummySettingsStore>()
         .AddSingleton<IRecentRepositories, DummyRecentRepositories>();
 }

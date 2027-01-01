@@ -3,7 +3,7 @@
 - **Ticket Number:** `MG-0028` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `feat/MG-0028-stage-and-undo-a-line`, created when the work starts
 - **Owner:** Engineering Owner
-- **Status:** Awaiting-Approval
+- **Status:** Approved (starts after `MG-0027` is signed off and merged)
 - **Last Verified:** 2027-01-01 (current code read; no code changed, and no Git command tried yet)
 - **Last Checkpoint:** None
 
@@ -106,7 +106,7 @@ None yet.
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
-| v1 | | | Pending |
+| v1 | 2027-01-01 | The whole plan, after `MG-0027` | Approved |
 
 ## Completion Status
 
