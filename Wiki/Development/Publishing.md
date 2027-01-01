@@ -11,7 +11,7 @@ Creates one folder with everything the app needs, .NET included. There is no ins
    dotnet publish src/Host/App -p:PublishProfile=FolderProfile
    ```
 
-3. The result is `src/Host/App/bin/VersionSidekick/`, about 142 MB. Delete this folder before publishing a new version, so that no old files stay in it.
+3. The result is `src/Host/App/bin/VersionSidekick/`, about 133 MB. Delete this folder before publishing a new version, so that no old files stay in it.
 
 The licences of the app, .NET and the packages are added automatically.
 

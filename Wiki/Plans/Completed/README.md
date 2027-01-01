@@ -27,3 +27,4 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0022` | [New README and Screenshots, and Images in the Comparison](MG-0022--new-readme.plan.md) |
 | `MG-0023` | [Blue Theme and File Type Icons](MG-0023--themes-and-file-icons.plan.md) |
 | `MG-0024` | [Strike Out Deleted Files](MG-0024--strike-out-deleted-files.plan.md) |
+| `MG-0025` | [Reliability and Responsiveness](MG-0025--reliability-and-responsiveness.plan.md) |

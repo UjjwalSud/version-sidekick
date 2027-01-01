@@ -58,4 +58,5 @@
 | Dragging into and out of folders with a real mouse | Signed off by the owner with `MG-0021`; no separate result recorded |
 | Push to GitHub and fetch from a private repository, with a saved sign-in | Pass (owner) |
 | Pull from a private repository; sign-in window; SSH key | **Not checked** (`FU-001`) |
-| 150% and 200% scaling; keyboard only; screen reader | **Not checked** (`FU-006`) |
+| Changing the scale of the window to 150%, 125%, 200% and back to 100% | Pass (window, with the message that Windows sends); pictures at 150% and 100% looked at |
+| A real screen at another scale; keyboard only; screen reader | **Not checked** (`FU-006`) |

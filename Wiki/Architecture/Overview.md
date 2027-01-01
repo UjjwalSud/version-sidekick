@@ -78,6 +78,7 @@ The app works in its own folder, never in a repository, because Windows does not
 
 ## Conventions
 
+- `app.manifest` tells Windows that the app draws itself at the scale of each screen (`PerMonitorV2`). A control that keeps measured text must drop it in `OnDpiChanged`, as `CodeLine` does.
 - Each library registers its own services in its `Startup.cs`.
 - Git calls are asynchronous, take a `CancellationToken` and never block the UI. Network operations report progress.
 - `GitRunner` runs Git on a background thread. Services also look for folders and files on a background thread, because that can take 20 seconds on a drive that is not connected.

@@ -3,9 +3,9 @@
 - **Ticket Number:** `MG-0025` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `fix/MG-0025-reliability`
 - **Owner:** Engineering Owner
-- **Status:** Implementing (Phase 3)
+- **Status:** Completed
 - **Last Verified:** 2027-01-01 (Phase 1 implemented and tested)
-- **Last Checkpoint:** `CHG-009`. Phase 1 signed off 2027-01-01. Phase 2 signed off 2027-01-01. Next is `CHG-014`
+- **Last Checkpoint:** `CHG-015`. All three phases signed off 2027-01-01
 
 ## Objective
 
@@ -37,7 +37,7 @@ For the log, requested by the owner 2027-01-01:
 | L8 | Never contains credentials, tokens or other sensitive information |
 | L9 | Separate from Git Output. No logging package, database or telemetry |
 
-The screen that shows the log is a ticket of its own, [MG-0026](MG-0026--application-logs-screen.plan.md).
+The screen that shows the log is a ticket of its own, [MG-0026](../Active/MG-0026--application-logs-screen.plan.md).
 
 ## Current Implementation
 
@@ -175,8 +175,8 @@ Settings files and repositories are not affected.
 | CHG-012 | Do not read images above 50 MB (`A-13`) | Test with a small limit | Done |
 | CHG-013 | Ask before closing during an operation (`A-07`) | Test of the ViewModel; seen in the window | Done |
 | **Phase 3** | | | |
-| CHG-014 | Manifest with `PerMonitorV2` (`A-08`) | Setting read from the running program; the owner looks at two screens with different scales | Pending |
-| CHG-015 | Publish only English .NET messages (`A-14`) | Published folder about 9 MB smaller, and it starts | Pending |
+| CHG-014 | Manifest with `PerMonitorV2` (`A-08`) | Setting read from the running program; the owner looks at two screens with different scales | Done |
+| CHG-015 | Publish only English .NET messages (`A-14`) | Published folder about 9 MB smaller, and it starts | Done |
 
 ## Acceptance Criteria
 
@@ -199,9 +199,9 @@ Phase 2:
 
 Phase 3:
 
-- [ ] Text is sharp on two screens with different scales, checked by the owner.
+- [ ] Text is sharp on two screens with different scales, checked by the owner. **Moved to `FU-006`:** both screens of the owner use 100%. The window was checked at other scales without such a screen.
 
-Every phase (checked for Phases 1 and 2):
+Every phase:
 
 - [x] Memory and handles in the repeated-work check are not clearly higher than in the audit.
 - [x] All tests pass, and the build has no warnings.
@@ -259,6 +259,19 @@ Revert the commit of the phase. Nothing is migrated. Log files that are left beh
 
 **Not checked:** shutting down Windows during an operation, and images above 50 MB from Git LFS.
 
+### Phase 3, 2027-01-01
+
+| Check | Result |
+|---|---|
+| Build | No warnings, no errors |
+| Tests | 333 of 333 passed, 1 of them new: the program contains the manifest |
+| Setting read from the published program | 2, "per monitor". Before: 1, "system" |
+| The real window told to change to 150%, 125%, 200% and back to 100% | It draws itself at each scale. Pictures at 150% and 100% are sharp, and nothing is misplaced |
+| Published folder | 133 MB instead of 141 MB. Only the translations of .NET messages in 13 languages are gone |
+| Published program | Starts in 1.25 s (6.3 s the very first time after publishing), 70 MB private memory, as in the audit |
+
+**Not checked:** a real screen with another scale. Both screens of the development computer use 100%.
+
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
@@ -272,4 +285,5 @@ Revert the commit of the phase. Nothing is migrated. Log files that are left beh
 
 - **Phase 1:** signed off by the owner 2027-01-01
 - **Phase 2:** signed off by the owner 2027-01-01
-- **Owner Completion Sign-Off:** Pending (Phase 3)
+- **Phase 3:** signed off by the owner 2027-01-01
+- **Owner Completion Sign-Off:** 2027-01-01

@@ -11,7 +11,7 @@
 
 Let the user see what went wrong, and copy it for a bug report, without searching for files.
 
-**Starts when:** Phase 1 of [MG-0025](MG-0025--reliability-and-responsiveness.plan.md), which writes the log, is signed off and merged into `main`.
+**Starts when:** Phase 1 of [MG-0025](../Completed/MG-0025--reliability-and-responsiveness.plan.md), which writes the log, is signed off and merged into `main`.
 
 ## Requirements
 
