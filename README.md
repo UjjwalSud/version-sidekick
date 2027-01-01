@@ -21,7 +21,7 @@ If you know the Git windows in Visual Studio, you will find your way around quic
 
 ### See what changed, then commit
 
-Compare files side by side or in one column, with the colours you know from your code editor. Stage the files you want, write a message and commit. Forgot something? Amend the last commit. You can also select code with the mouse and copy it. Images are shown as pictures, the old one next to the new one.
+Compare files side by side or in one column, with the colours you know from your code editor. Stage the files you want, write a message and commit. Forgot something? Amend the last commit. You can also select code with the mouse and copy it. Images are shown as pictures, the old one next to the new one. Deleted files have a line through their name.
 
 ### Look before you pull or push
 
@@ -52,6 +52,7 @@ Put them in folders, like solution folders in Visual Studio, and drag them into 
 - **Stashes:** put changes aside, look at them and bring them back
 - **Conflicts:** keep your side or theirs, or edit the file, then finish or abort the merge
 - **Windows Explorer:** turn on **Open in VersionSidekick** in the settings, then right-click any folder
+- **Application logs:** if something goes wrong, open **Tools > Application logs** to see what happened. Filter by day or by severity, and copy the details. The logs stay on your computer and are deleted after about 30 days
 - **Themes:** a light one, a dark one, and a blue one for everyone who misses Visual Studio 2017. Pick one with the sun button in the toolbar
 
 ![The main window in the blue theme](Wiki/Design/Screenshots/main-blue.png)
@@ -110,10 +111,10 @@ Want to change something? Start with [Contributing](CONTRIBUTING.md). The [Wiki]
 This is an early preview, so please keep this in mind:
 
 - SSH keys and signing in for the first time are not fully tested. A sign-in that Git has already saved works with GitHub.
-- I have not checked it yet with high display scaling, only the keyboard, or a screen reader.
+- I have not checked it yet on a real screen with high display scaling, with only the keyboard, or with a screen reader.
 - You can stage whole files, not single lines.
 
-Found a problem or have an idea? [Open an issue](https://github.com/UjjwalSud/version-sidekick/issues).
+Found a problem or have an idea? [Open an issue](https://github.com/UjjwalSud/version-sidekick/issues). If it is an error, **Copy details** in **Tools > Application logs** gives you the text to add. Read it before you post it, because it can contain the names of your repositories and folders.
 
 ## License
 

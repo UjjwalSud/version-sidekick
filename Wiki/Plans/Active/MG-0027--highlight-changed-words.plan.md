@@ -3,7 +3,7 @@
 - **Ticket Number:** `MG-0027` (see [Tickets.csv](../../Tickets/Tickets.csv))
 - **Branch:** `feat/MG-0027-highlight-changed-words`, created when the work starts
 - **Owner:** Engineering Owner
-- **Status:** Awaiting-Approval
+- **Status:** Approved (starts after `MG-0026` is signed off and merged)
 - **Last Verified:** 2027-01-01 (current code read; no code changed)
 - **Last Checkpoint:** None
 
@@ -99,7 +99,7 @@ None yet.
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
-| v1 | | | Pending |
+| v1 | 2027-01-01 | The whole plan, before `MG-0028` | Approved |
 
 ## Completion Status
 

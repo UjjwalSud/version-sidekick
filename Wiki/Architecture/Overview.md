@@ -46,7 +46,7 @@ Each module has its own folder, with the same name, in every project where it ha
 | `Stashes` | `IStashService` | Save, list, apply, drop |
 | `Conflicts` | `IConflictService` | Resolve, continue and abort |
 | `Settings` | `ISettingsStore` | Theme, layout, tree or list view, editor, recent repositories, the repository list and its folders, saved in `settings.json`. It is in the `Data` folder next to the program, or if that folder cannot be written to, in `%LocalAppData%\VersionSidekick`. `DataFolder` decides, also for files added later. Each save applies only its own change to the latest file, under a lock shared by all windows, and keeps the previous version as `settings.json.bak`. A damaged file is kept as `settings.json.bad` and the backup is loaded. The dummy provider keeps settings in memory |
-| `Logs` | `IAppLog` | The application log: one file per day in `Data/Logs`, kept for 30 days (`D-024`). Entries wait in a queue, and a background task writes them. A failure of the log is ignored. `LogCleaner` removes secrets first. The dummy provider keeps entries in memory |
+| `Logs` | `IAppLog` | The application log: one file per day in `Data/Logs`, kept for 30 days (`D-024`). Entries wait in a queue, and a background task writes them. A failure of the log is ignored. `LogCleaner` removes secrets first. Reading a day keeps only the newest entries that were asked for. The dummy provider keeps entries in memory. The Application logs document reads one day after another, only as many as it needs, and releases the entries when it is left |
 
 - Code used by several modules in one project goes in its `Common` folder.
 - Enums are in `Domain/Enums/<Module>`.

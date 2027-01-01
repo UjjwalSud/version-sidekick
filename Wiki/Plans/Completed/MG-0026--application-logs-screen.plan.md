@@ -1,11 +1,11 @@
 # MG-0026 — Application Logs Screen
 
 - **Ticket Number:** `MG-0026` (see [Tickets.csv](../../Tickets/Tickets.csv))
-- **Branch:** `feat/MG-0026-application-logs-screen`, created when the work starts
+- **Branch:** `feat/MG-0026-application-logs-screen`
 - **Owner:** Engineering Owner
-- **Status:** Approved (starts after Phase 1 of `MG-0025` is signed off and merged)
-- **Last Verified:** 2027-01-01 (design and current code read; no code changed)
-- **Last Checkpoint:** None
+- **Status:** Completed
+- **Last Verified:** 2027-01-01
+- **Last Checkpoint:** `CHG-005`. Signed off 2027-01-01
 
 ## Objective
 
@@ -27,6 +27,7 @@ Requested by the owner 2027-01-01.
 | R6 | Clear the log, after a question |
 | R7 | Load entries only when needed, so that they take little memory |
 | R8 | Separate from Git Output |
+| R9 | More periods to choose from, such as yesterday, if that is a small change and not slow. Added by the owner 2027-01-01, after seeing the screen |
 
 ## Current Implementation
 
@@ -54,7 +55,7 @@ A document **Application logs**, opened with **Tools > Application logs**. It ca
 
 | Part | How |
 |---|---|
-| Date | A list of the days that have a file, the newest first. One day is shown at a time |
+| Date | **Today**, **Yesterday**, **Last 7 days**, **All days**, and then every earlier day that has a file. At first, only days with a file were listed, one at a time (changed for R9) |
 | Severity | The same buttons as **All / Favourites** in Repositories |
 | List | The newest entry first, with reused rows as in the other lists. Severity is written as a word and coloured as in Git Output: `Bad` for errors, `Info` for warnings |
 | Details | All fields of the selected entry, as text that can be selected. **Copy details** copies them all |
@@ -68,7 +69,7 @@ A document **Application logs**, opened with **Tools > Application logs**. It ca
 ## Out of Scope
 
 - Searching for text, sending logs, or showing new entries live. **Refresh** reads the day again.
-- Showing several days at once.
+- A period with a start and an end that the user types in, or a calendar to choose them. It would need a new control in three themes (R9).
 - A setting for the 30 days.
 
 ## Applicable Rules, Decisions and Followups
@@ -94,18 +95,19 @@ A document **Application logs**, opened with **Tools > Application logs**. It ca
 
 | CHG ID | Change | Verification | Status |
 |---|---|---|---|
-| CHG-001 | `IAppLog`: list the days, read a day by severity in steps of 200, clear; live and dummy version with sample entries | Tests: newest first, filter, next 200, damaged line, file in use, clear deletes only log files | Pending |
-| CHG-002 | `LogsViewModel` and `LogEntryViewModel`: filters, details, copy, open folder, clear | Tests on sample data: each action; clearing asks, and does nothing if the user says no; entries are released when leaving | Pending |
-| CHG-003 | `LogsView`, icon, menu item, `DocumentKind.Logs` | The window test opens it in all three themes without binding errors; looked at in the window | Pending |
-| CHG-004 | Wiki: Design, Architecture Overview, End-to-End Checklist; README if the owner wants it there | Links checked | Pending |
+| CHG-001 | `IAppLog`: list the days, read a day by severity in steps of 200, clear; live and dummy version with sample entries | Tests: newest first, filter, next 200, damaged line, file in use, clear deletes only log files | Done |
+| CHG-002 | `LogsViewModel` and `LogEntryViewModel`: filters, details, copy, open folder, clear | Tests on sample data: each action; clearing asks, and does nothing if the user says no; entries are released when leaving | Done |
+| CHG-003 | `LogsView`, icon, menu item, `DocumentKind.Logs` | The window test opens it in all three themes without binding errors; looked at in the window | Done |
+| CHG-004 | Wiki: Design, Architecture Overview, End-to-End Checklist; README if the owner wants it there | Links checked | Done. The README was added at the request of the owner with the sign-off |
+| CHG-005 | The periods of R9. `IAppLog` stays as it is; `LogsViewModel` reads one day after another until it has enough | Tests: each period, today without entries, older entries that continue on earlier days; measured with a month of large files | Done |
 
 ## Acceptance Criteria
 
-- [ ] All requirements R1 to R8 work on real files and with `--dummy`.
-- [ ] A day with 10,000 entries opens without a UI pause above 0.2 s, and adds less than 20 MB of memory.
-- [ ] Memory returns to about the earlier value after leaving the screen.
-- [ ] Clearing never deletes anything but log files.
-- [ ] All tests pass, and the build has no warnings.
+- [x] All requirements R1 to R9 work on real files and with `--dummy`. Windows Explorer itself was not opened.
+- [x] A day with 10,000 entries opens without a UI pause above 0.2 s, and adds less than 20 MB of memory.
+- [x] Memory returns to about the earlier value after leaving the screen.
+- [x] Clearing never deletes anything but log files.
+- [x] All tests pass, and the build has no warnings.
 
 ## Rollback
 
@@ -113,14 +115,34 @@ Revert the commit. The log is still written.
 
 ## Verification Results
 
-None yet.
+2027-01-01:
+
+- **Tests:** 348 of 348 pass, 15 of them new. The build has no warnings.
+- **Window:** looked at in all three themes, on sample data. The window test opens the screen, selects an entry, shows older entries and filters, without binding errors.
+- **A day with 10,000 entries (31 MB),** in the real window, four times in a row:
+
+| Measured | Result |
+|---|---|
+| Opening | 0.14 to 0.4 s; longest UI pause 37 ms |
+| Memory of the app's own objects | 5.4 MB before, 7.1 MB while shown, 5.4 MB after leaving |
+| Before unused memory was collected | At most 7.2 MB more than before opening |
+| Memory of the whole program | 63 MB before the first time, 62 MB after the last |
+
+**A month of 31 days with 2,000 entries each (193 MB),** for R9: **All days** opens in 0.2 s. A severity with one entry per day, for which every file is read, takes 2.6 to 2.8 s in the background. The longest UI pause was 48 ms, and the memory of the app's own objects was again 5.4 MB after leaving.
+
+**Found and fixed while measuring:** about 7 MB stayed in memory after leaving the screen, because WPF holds on to a replaced list for a while. The list is now emptied instead of replaced.
+
+**Small change to the writing of the log:** after **Clear**, an error that was recorded less than a minute ago is recorded again. Otherwise, a user who clears the log and repeats the problem would see nothing.
+
+**Not checked:** Windows Explorer opening the folder, the keyboard alone, and a screen reader (`FU-006`).
 
 ## Approval History
 
 | Revision | Date | Approved Scope | Decision |
 |---|---|---|---|
 | v1 | 2027-01-01 | The whole plan, after Phase 1 of `MG-0025` is signed off and merged | Approved |
+| v2 | 2027-01-01 | R9 and `CHG-005`, requested by the owner during the review | Approved with the request |
 
 ## Completion Status
 
-- **Owner Completion Sign-Off:** Pending
+- **Owner Completion Sign-Off:** 2027-01-01

@@ -50,6 +50,10 @@
 | The real Explorer menu | Pass (owner) |
 | Selecting part of a line with a real mouse | Pass (owner) |
 | Application log: all fields, a new day, 30 days, several threads and windows, no permission to write, repeated errors, made-up secrets | Pass (automated); start, end and a missing repository also seen in the published program |
+| Application logs screen: periods, severities, older entries, details, copying, clearing, damaged lines, a file in use | Pass (automated); looked at in all three themes |
+| Application logs screen with 10,000 entries in one day (31 MB) | Pass (window): opens in 0.4 s or less, longest UI pause 37 ms |
+| Application logs screen with 31 days of 2,000 entries each (193 MB) | Pass (window): **All days** in 0.2 s; 2.8 s, in the background, for a severity that is so rare that every file is read. Longest UI pause 48 ms |
+| **Open folder** in the Application logs screen | Pass (automated, for the messages); Windows Explorer itself was not opened |
 | An unexpected error in an operation, in the background and in the window: recorded, explained, and the app stays usable | Pass (automated and window) |
 | Commits and stashes with time zones that do not exist | Pass (automated); the published program opens such a repository at every start |
 | Repositories on a computer that does not answer | Pass (window): longest UI pause at start about 0.1 s, and 0.5 s once on a busy computer. Before `MG-0025`, up to 42 s |

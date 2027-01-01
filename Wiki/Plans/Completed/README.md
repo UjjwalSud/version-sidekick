@@ -28,3 +28,4 @@ Plans the owner has signed off. See the [Plans Index](../INDEX.md).
 | `MG-0023` | [Blue Theme and File Type Icons](MG-0023--themes-and-file-icons.plan.md) |
 | `MG-0024` | [Strike Out Deleted Files](MG-0024--strike-out-deleted-files.plan.md) |
 | `MG-0025` | [Reliability and Responsiveness](MG-0025--reliability-and-responsiveness.plan.md) |
+| `MG-0026` | [Application Logs Screen](MG-0026--application-logs-screen.plan.md) |

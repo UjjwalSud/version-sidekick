@@ -92,6 +92,7 @@ The reference does not show these version 1 features. They use the same styles.
 | Unpushed commits | Bold, with an **↑** in front, in History; the tooltip says "Not pushed yet" |
 | Counts of incoming and outgoing commits | Bold when above zero, everywhere they are shown |
 | Git Output | An empty line after each operation. Errors use the colour `Bad`, warnings `Info` (blue): nothing is broken, but the user must do something first. The text can be selected; right-click for **Copy**, **Select all** and **Clear** |
+| Application logs | **Tools > Application logs**, a document that can be closed like Settings. The period is **Today**, **Yesterday**, **Last 7 days**, **All days**, or one earlier day that has entries. The newest entry comes first, with its date if there are several days. Entries can be filtered by severity. 200 entries are shown, and **Show older** adds 200 more. The colours are those of Git Output. The selected entry is shown completely below the list, with **Copy details**. **Open folder** shows the files, and **Clear…** deletes the logs of all days after a question. New entries appear with **Refresh** |
 | Sideways scrolling | `Shift`+wheel, or a sideways wheel or touchpad, over anything with a horizontal scroll bar |
 | Windows Explorer menu | Settings: **On** or **Off** adds or removes **Open in VersionSidekick** for folders |
 | Progress and cancel | Status bar |

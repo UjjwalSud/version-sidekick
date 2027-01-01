@@ -180,6 +180,103 @@ public sealed class AppLogTests : IDisposable
         Assert.Equal("This is a file.", File.ReadAllText(Logs));
     }
 
+    [Fact]
+    public async Task Entries_are_read_by_day_and_level_with_the_newest_first()
+    {
+        var log = new AppLog(Logs, _clock);
+        Assert.Empty(await log.GetDaysAsync());
+        Assert.Empty(await log.ReadAsync(Day(1), null, 10));
+        var error = Throw(new FormatException("First line\nSecond line"));
+        log.Write(LogLevel.Information, "1", "text");
+        log.Write(LogLevel.Error, "2", error);
+        log.Write(LogLevel.Warning, "3", "text");
+        log.Write(LogLevel.Error, "4", "text");
+        _clock.Now += TimeSpan.FromDays(1);
+        log.Write(LogLevel.Error, "5", "text");
+        log.Close();
+        ReadLines(Path.Combine(Logs, "2027-01-02.jsonl"), 1);
+        File.WriteAllText(Path.Combine(Logs, "2027-01-03.txt"), "");
+        File.WriteAllText(Path.Combine(Logs, "notes.jsonl"), "");
+
+        Assert.Equal([Day(2), Day(1)], await log.GetDaysAsync());
+        Assert.Equal(["4", "3", "2", "1"], await ReadAsync(null, 10));
+        Assert.Equal(["4", "2"], await ReadAsync(LogLevel.Error, 10));
+        Assert.Equal(["1"], await ReadAsync(LogLevel.Information, 10));
+        Assert.Equal(["4", "3"], await ReadAsync(null, 2));
+        Assert.Empty(await log.ReadAsync(Day(3), null, 10));
+        var entry = (await log.ReadAsync(Day(1), null, 10))[2];
+        Assert.Equal((LogLevel.Error, "System.FormatException", "First line\nSecond line", TimeSpan.FromHours(5.5)),
+            (entry.Level, entry.ExceptionType, entry.Message, entry.Time.Offset));
+        Assert.Contains(nameof(Throw), entry.StackTrace);
+
+        async Task<IEnumerable<string>> ReadAsync(LogLevel? level, int count) => (await log.ReadAsync(Day(1), level, count)).Select(e => e.Operation);
+    }
+
+    [Fact]
+    public async Task Damaged_lines_are_skipped()
+    {
+        var log = new AppLog(Logs, _clock);
+        log.Write(LogLevel.Error, "Good", "text");
+        log.Close();
+        var good = ReadLines(Today, 1)[0];
+        File.AppendAllLines(Today, ["", "null", "[]", "{}", "not JSON", good[..40], good.Replace("\"Error\"", "\"Unknown\""), good.Replace("\"Error\"", "7"),
+            good.Replace("\"text\"", "null"), good.Replace("Good", "Also good")]);
+        Assert.Equal(["Also good", "Good"], (await log.ReadAsync(Day(1), null, 100)).Select(e => e.Operation));
+    }
+
+    [Fact]
+    public async Task The_log_can_be_read_while_a_window_writes()
+    {
+        AppLog writer = new(Logs, _clock), reader = new(Logs, _clock);
+        var writing = Task.Run(async () =>
+        {
+            for (var i = 0; i < 300; i++)
+            {
+                writer.Write(LogLevel.Error, $"{i}", "text");
+                if (i % 10 == 0) await Task.Delay(1);
+            }
+        });
+        while (!writing.IsCompleted) await reader.ReadAsync(Day(1), null, 1_000);
+        await writing;
+        writer.Close();
+        ReadLines(Today, 300);
+        Assert.Equal(300, (await reader.ReadAsync(Day(1), null, 1_000)).Count);
+
+        using var other = new FileStream(Today, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        await Assert.ThrowsAsync<IOException>(() => reader.ReadAsync(Day(1), null, 1));
+    }
+
+    [Fact]
+    public async Task Clearing_deletes_only_log_files()
+    {
+        string[] others = ["2020-01-01.txt", "2020-01-01-copy.jsonl", "notes.jsonl", "settings.json"];
+        Directory.CreateDirectory(Path.Combine(Logs, "2020-01-01.jsonl.d"));
+        foreach (var name in others.Concat(["2026-12-31.jsonl", "2027-06-01.jsonl"])) File.WriteAllText(Path.Combine(Logs, name), "");
+        var log = new AppLog(Logs, _clock);
+        log.Write(LogLevel.Error, "Same", "text");
+        ReadLines(Today, 1);
+
+        using (new FileStream(Today, FileMode.Open, FileAccess.Read, FileShare.Read)) Assert.False(await log.ClearAsync());
+        Assert.True(await log.ClearAsync());
+        Assert.Equal(others.Order(), Directory.GetFiles(Logs).Select(f => Path.GetFileName(f)!).Order());
+        Assert.True(Directory.Exists(Path.Combine(Logs, "2020-01-01.jsonl.d")));
+        Assert.Empty(await log.GetDaysAsync());
+
+        // The log goes on, also with an error that was recorded a moment ago.
+        log.Write(LogLevel.Error, "Same", "text");
+        log.Close();
+        Assert.Contains("Same", Assert.Single(ReadLines(Today, 1)));
+    }
+
+    [Fact]
+    public async Task Clearing_without_a_folder_works()
+    {
+        Assert.True(await new AppLog(Logs, _clock).ClearAsync());
+        Assert.False(Directory.Exists(Logs));
+    }
+
+    private static DateOnly Day(int day) => new(2027, 1, day);
+
     private static Exception Throw(Exception error)
     {
         try

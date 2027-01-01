@@ -12,6 +12,7 @@
         xmlns:repositories="clr-namespace:VersionSidekick.App.Views.Repositories"
         xmlns:stashes="clr-namespace:VersionSidekick.App.Views.Stashes"
         xmlns:settings="clr-namespace:VersionSidekick.App.Views.Settings"
+        xmlns:logs="clr-namespace:VersionSidekick.App.Views.Logs"
         xmlns:worktrees="clr-namespace:VersionSidekick.App.Views.Worktrees"
         xmlns:s="clr-namespace:VersionSidekick.Presentation.Common;assembly=VersionSidekick.Presentation"
         xmlns:changesVm="clr-namespace:VersionSidekick.Presentation.Changes;assembly=VersionSidekick.Presentation"
@@ -20,6 +21,7 @@
         xmlns:repositoriesVm="clr-namespace:VersionSidekick.Presentation.Repositories;assembly=VersionSidekick.Presentation"
         xmlns:stashesVm="clr-namespace:VersionSidekick.Presentation.Stashes;assembly=VersionSidekick.Presentation"
         xmlns:settingsVm="clr-namespace:VersionSidekick.Presentation.Settings;assembly=VersionSidekick.Presentation"
+        xmlns:logsVm="clr-namespace:VersionSidekick.Presentation.Logs;assembly=VersionSidekick.Presentation"
         Title="{Binding Session.RepositoryName, StringFormat=VersionSidekick — {0}}"
         Icon="/VersionSidekick.App;component/Assets/AppIcon.ico"
         Width="1280" Height="800" MinWidth="960" MinHeight="480" WindowStartupLocation="CenterScreen"
@@ -54,6 +56,7 @@
         <DataTemplate DataType="{x:Type repositoriesVm:RepositoriesViewModel}"><repositories:RepositoriesView /></DataTemplate>
         <DataTemplate DataType="{x:Type stashesVm:StashesViewModel}"><stashes:StashesView /></DataTemplate>
         <DataTemplate DataType="{x:Type settingsVm:SettingsViewModel}"><settings:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type logsVm:LogsViewModel}"><logs:LogsView /></DataTemplate>
     </Window.Resources>
 
     <Border BorderBrush="{DynamicResource Line}">

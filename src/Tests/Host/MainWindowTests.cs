@@ -26,6 +26,7 @@ using VersionSidekick.Infrastructure.Dummy.SampleData;
 using VersionSidekick.Presentation.Common;
 using VersionSidekick.Presentation.Dialogs;
 using VersionSidekick.Presentation.Explorer;
+using VersionSidekick.Presentation.Logs;
 using VersionSidekick.Presentation.Shell;
 
 namespace VersionSidekick.Tests.Host;
@@ -89,6 +90,7 @@ public class MainWindowTests
         CheckDeletedFiles(window, main);
         CheckRepositories(main);
         CheckReordering(window, main);
+        CheckLogs(window, main, services.GetRequiredService<IAppLog>());
 
         // The largest sample has 1500 changed files. Only the visible ones may be created.
         Wait(main.Repositories.OpenAsync(SampleRepositories.Folder + "large-history"));
@@ -149,6 +151,43 @@ public class MainWindowTests
             application.Dispatcher.BeginInvoke(() => throw new InvalidOperationException(message));
             Pump(TimeSpan.FromMilliseconds(50));
         }
+    }
+
+    private static void CheckLogs(Window window, MainViewModel main, IAppLog log)
+    {
+        for (var i = 0; i < 450; i++) log.Write(LogLevel.Information, "Test", $"Entry {i}");
+        log.Write(LogLevel.Error, "Newest", new InvalidOperationException("Failed"));
+        main.ShowCommand.Execute(DocumentKind.Logs);
+        Pump(TimeSpan.FromMilliseconds(200));
+        var list = Find<ListBox>(window, l => l.IsVisible && System.Windows.Automation.AutomationProperties.GetName(l) == "Log entries")!;
+        Assert.Equal(LogsViewModel.Step, list.Items.Count);
+        Assert.InRange(Count<ListBoxItem>(list), 1, 60);
+        Assert.Same(window.FindResource("Bad"), Find<TextBlock>(list, t => t.Text == "Error")!.Foreground);
+        Assert.Same(window.FindResource("Text"), Find<TextBlock>(list, t => t.Text == "Information")!.Foreground);
+        Assert.Equal("Today", ((LogPeriodViewModel)Find<ComboBox>(window, c => c.IsVisible && System.Windows.Automation.AutomationProperties.GetName(c) == "Period")!.SelectedItem).Title);
+
+        list.SelectedIndex = 0;
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.Contains("System.InvalidOperationException", Find<TextBox>(window, t => t.IsVisible && t.IsReadOnly)!.Text);
+
+        // The place in the list is kept when older entries are added.
+        var scroll = Find<ScrollViewer>(list)!;
+        scroll.ScrollToEnd();
+        Pump(TimeSpan.FromMilliseconds(100));
+        var place = scroll.VerticalOffset;
+        Find<Button>(window, b => b.IsVisible && b.Content is "Show older")!.Command.Execute(null);
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.Equal(2 * LogsViewModel.Step, list.Items.Count);
+        Assert.True(place > 0);
+        Assert.Equal(place, scroll.VerticalOffset, 1.0);
+
+        Find<RadioButton>(window, r => r.IsVisible && r.Content is "Errors")!.IsChecked = true;
+        Pump(TimeSpan.FromMilliseconds(100));
+        Assert.All(main.Logs.Entries, e => Assert.Equal("Error", e.Severity));
+        Assert.Equal("Newest", main.Logs.Selected!.Operation);
+        Assert.Null(Find<Button>(window, b => b.IsVisible && b.Content is "Show older"));
+        main.CloseCommand.Execute(main.Logs);
+        Assert.Empty(main.Logs.Entries);
     }
 
     private static void CheckDeletedFiles(Window window, MainViewModel main)
